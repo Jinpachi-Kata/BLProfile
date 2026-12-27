@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLProfile — Entrar</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="box">
+    <h1>BLProfile</h1>
+    <p>Conta por nickname. Economia em ¥ ditada pelo ADM.</p>
+
+    <div class="tabs">
+      <button type="button" class="tab active" data-mode="login">Entrar</button>
+      <button type="button" class="tab" data-mode="register">Criar conta</button>
+    </div>
+
+    <form id="auth-form">
+      <label for="nickname">Nickname</label>
+      <input id="nickname" name="nickname" type="text" autocomplete="username" required placeholder="ex: isagi" />
+
+      <label for="password">Senha (mín. 6 caracteres)</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="••••••••" />
+
+      <button type="submit" id="submit-btn">Entrar</button>
+    </form>
+
+    <div id="status"></div>
+  </main>
+
+  <!-- Biblioteca oficial do Supabase + nossa configuração -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script>
+    let mode = "login";
+    const tabs = document.querySelectorAll(".tab");
+    const submitBtn = document.getElementById("submit-btn");
+    const form = document.getElementById("auth-form");
+    const statusEl = document.getElementById("status");
+
+    // Se já estiver logado, manda direto pro perfil
+    db.auth.getSession().then(({ data }) => {
+      if (data.session) window.location.href = "perfil.html";
+    });
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        mode = tab.dataset.mode;
+        tabs.forEach((t) => t.classList.toggle("active", t === tab));
+        submitBtn.textContent = mode === "login" ? "Entrar" : "Criar conta";
+        statusEl.textContent = "";
+      });
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rawNick = document.getElementById("nickname").value.trim().toLowerCase();
+      const password = document.getElementById("password").value;
+
+      if (!/^[a-z0-9._-]{3,20}$/.test(rawNick)) {
+        statusEl.textContent = "Use de 3 a 20 caracteres (letras, números, . ou _).";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      statusEl.textContent = mode === "login" ? "Entrando..." : "Criando conta...";
+      const email = nickToEmail(rawNick);
+
+      if (mode === "register") {
+        // 1. Cria o usuário no Auth
+        const { data, error } = await db.auth.signUp({ email, password });
+        if (error) {
+          statusEl.textContent = "Erro ao criar: " + error.message;
+          submitBtn.disabled = false;
+          return;
+        }
+
+        // 2. Cria a linha dele na tabela profiles com 0 ¥
+        const { error: profileError } = await db.from("profiles").insert({
+          id: data.user.id,
+          username: rawNick,
+          role: "user",
+          balance: 0
+        });
+
+        if (profileError) {
+          statusEl.textContent = "Conta criada, mas erro no perfil: " + profileError.message;
+          submitBtn.disabled = false;
+          return;
+        }
+
+        statusEl.textContent = "Conta criada! Indo para o perfil...";
+        window.location.href = "perfil.html";
+      } else {
+        // Login normal
+        const { error } = await db.auth.signInWithPassword({ email, password });
+        if (error) {
+          statusEl.textContent = "Nickname ou senha inválidos.";
+          submitBtn.disabled = false;
+          return;
+        }
+
+        statusEl.textContent = "Login feito! Indo para o perfil...";
+        window.location.href = "perfil.html";
+      }
+    });
+  </script>
+</body>
+</html>

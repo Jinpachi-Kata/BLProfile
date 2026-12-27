@@ -1,0 +1,564 @@
+:root {
+  --bg: #0b1120;
+  --card: #111827;
+  --text: #f3f4f6;
+  --muted: #94a3b8;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --border: #1e293b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.box {
+  width: 100%;
+  max-width: 380px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+h1 {
+  margin: 0 0 4px;
+  font-size: 1.6rem;
+  color: #60a5fa;
+}
+
+p { margin: 0 0 20px; color: var(--muted); font-size: 0.92rem; }
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.tab {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+label { display: block; font-size: 0.85rem; margin-bottom: 6px; color: var(--muted); }
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1rem;
+  outline: none;
+}
+
+input:focus {
+  border-color: var(--accent);
+}
+
+button[type="submit"] {
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button[type="submit"]:hover {
+  background: var(--accent-hover);
+}
+
+#status {
+  margin-top: 14px;
+  font-size: 0.88rem;
+  color: #93c5fd;
+  min-height: 1.2em;
+}
+
+/* === ESTILOS DO PERFIL E PAINEL === */
+body.dashboard {
+  display: block;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-small {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-small.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.btn-small.danger {
+  border-color: #334155;
+  color: var(--muted);
+}
+
+.profile-card {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.banner {
+  height: 90px;
+  background: linear-gradient(135deg, #1e3a8a, #2563eb);
+}
+
+.profile-info {
+  padding: 18px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.user-title {
+  font-size: 0.8rem;
+  color: #60a5fa;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.username-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.username-row h2 {
+  margin: 2px 0;
+  font-size: 1.4rem;
+}
+
+.badge-adm {
+  background: #1d4ed8;
+  color: #dbeafe;
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.wallet {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 10px 16px;
+  border-radius: 12px;
+  text-align: right;
+}
+
+.wallet span {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.wallet strong {
+  font-size: 1.35rem;
+  color: #60a5fa;
+}
+
+.section-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.section-card h3 {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+  color: #93c5fd;
+}
+
+.empty-msg {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* === PAINEL ADM === */
+.grid-adm {
+  display: grid;
+  gap: 16px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 120px auto;
+  gap: 8px;
+  align-items: center;
+}
+
+@media (max-width: 560px) {
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+select,
+textarea {
+  width: 100%;
+  padding: 11px 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-family: inherit;
+  outline: none;
+}
+
+select:focus,
+textarea:focus,
+.section-card input:focus {
+  border-color: var(--accent);
+}
+
+.section-card input {
+  margin-bottom: 12px;
+}
+
+.user-list {
+  display: grid;
+  gap: 10px;
+}
+
+.user-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.user-meta strong {
+  color: #f3f4f6;
+}
+
+.user-meta small {
+  display: block;
+  color: var(--muted);
+}
+
+.pay-box {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.pay-box input {
+  width: 95px;
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+}
+
+.adm-msg {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: #93c5fd;
+  min-height: 1.2em;
+}
+
+/* === LOJINHA === */
+.filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.filter-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.filter-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.item-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.item-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #60a5fa;
+  background: rgba(37, 99, 235, 0.14);
+  padding: 3px 8px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.item-card h4 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+
+.item-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.item-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.item-price {
+  font-weight: 700;
+  color: #60a5fa;
+}
+
+/* === INVENTÁRIO NO PERFIL === */
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.inv-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inv-card strong {
+  font-size: 0.95rem;
+}
+
+.inv-card small {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.profile-card.has-frame {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.35), 0 12px 30px rgba(37, 99, 235, 0.25);
+}
+
+/* === RARIDADES (PALETA AZUL) === */
+.rarity-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.rarity-comum {
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.14);
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
+.rarity-raro {
+  color: #7dd3fc;
+  background: rgba(14, 165, 233, 0.16);
+  border-color: rgba(56, 189, 248, 0.38);
+}
+
+.rarity-épico {
+  color: #93c5fd;
+  background: rgba(37, 99, 235, 0.22);
+  border-color: rgba(96, 165, 250, 0.48);
+}
+
+.rarity-lendário {
+  color: #bae6fd;
+  background: linear-gradient(135deg, rgba(29, 78, 216, 0.45), rgba(6, 182, 212, 0.28));
+  border-color: rgba(103, 232, 249, 0.65);
+}
+
+.rarity-limited {
+  color: #e0f2fe;
+  background: rgba(2, 132, 199, 0.35);
+  border-color: #38bdf8;
+}
+
+.rarity-egoist {
+  color: #eff6ff;
+  background: linear-gradient(135deg, #1d4ed8, #0284c7);
+  border-color: #93c5fd;
+}
+
+.rarity-new-gen {
+  color: #ecfeff;
+  background: linear-gradient(135deg, #0369a1, #0891b2);
+  border-color: #67e8f9;
+}
+
+.rarity-word-class {
+  color: #ffffff;
+  background: linear-gradient(135deg, #1e3a8a, #2563eb 55%, #06b6d4);
+  border-color: #bfdbfe;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+}
+
+.item-meta-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+
+/* === ALINHAMENTO À ESQUERDA NO PERFIL === */
+.profile-card,
+.section-card,
+.section-card h3,
+.empty-msg,
+.inv-card,
+.inv-card > div {
+  text-align: left;
+}
+
+.profile-card {
+  align-items: flex-start;
+}
+
+#equipped-title {
+  text-align: left;
+  align-self: flex-start;
+}
+
+.inv-card {
+  align-items: flex-start;
+}
+
+.inv-card strong,
+.inv-card small {
+  display: block;
+  text-align: left;
+}
+
+
+/* === FORÇAR ALINHAMENTO À ESQUERDA (BLPROFILE) === */
+body.dashboard .profile-card,
+body.dashboard .section-card,
+body.dashboard .section-card *,
+body.dashboard .inv-grid,
+body.dashboard .inv-card,
+body.dashboard #equipped-title {
+  text-align: left !important;
+}
+
+body.dashboard .profile-card,
+body.dashboard .section-card {
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+}
+
+body.dashboard .inv-grid {
+  justify-content: start !important;
+  justify-items: start !important;
+}
+
+body.dashboard .inv-card {
+  margin-left: 0 !important;
+  margin-right: auto !important;
+}

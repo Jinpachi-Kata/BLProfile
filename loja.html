@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLProfile — Lojinha</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .slot-empty {
+      border-style: dashed;
+      opacity: 0.65;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      min-height: 150px;
+    }
+    .rot-timer {
+      font-size: 0.85rem;
+      color: #93c5fd;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body class="dashboard">
+  <header class="topbar">
+    <strong style="color: #60a5fa; font-size: 1.2rem;">BLProfile • Loja</strong>
+    <nav class="nav-links">
+      <a href="perfil.html" class="btn-small">Meu Perfil</a>
+      <a href="admin.html" id="adm-link" class="btn-small" style="display: none;">Painel ADM</a>
+      <button type="button" id="logout-btn" class="btn-small danger">Sair</button>
+    </nav>
+  </header>
+
+  <section class="section-card" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+    <div>
+      <h3 style="margin: 0;">Vitrine Rotativa (9 slots)</h3>
+      <p id="shop-status" class="empty-msg">Carregando rotação...</p>
+      <div id="rot-timer" class="rot-timer">Próxima rotação: --:--:--</div>
+    </div>
+    <div class="wallet">
+      <span>Seu saldo</span>
+      <strong id="balance">0 ¥</strong>
+    </div>
+  </section>
+
+  <div class="filters">
+    <button type="button" class="filter-btn active" data-cat="all">Tudo (9 slots)</button>
+    <button type="button" class="filter-btn" data-cat="cosmetic">Cosméticos (3)</button>
+    <button type="button" class="filter-btn" data-cat="consumable">Consumíveis (3)</button>
+    <button type="button" class="filter-btn" data-cat="collectible">Colecionáveis (3)</button>
+  </div>
+
+  <main id="shop-grid" class="shop-grid"></main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script>
+    const labels = {
+      consumable: "Consumível",
+      collectible: "Colecionável",
+      cosmetic: "Cosmético"
+    };
+
+    const UNIQUE_RARITIES = new Set(["Limited", "Egoist", "New Gen", "Word Class"]);
+    const CATEGORIES = ["cosmetic", "consumable", "collectible"];
+
+    let slotsByCat = { cosmetic: [], consumable: [], collectible: [] };
+    let itemsById = new Map();
+    let expiresAtMs = 0;
+    let currentFilter = "all";
+    let currentBalance = 0;
+    let currentUserId = null;
+    let claimedUniqueIds = new Map();
+
+    const shopGrid = document.getElementById("shop-grid");
+    const statusEl = document.getElementById("shop-status");
+    const balanceEl = document.getElementById("balance");
+    const timerEl = document.getElementById("rot-timer");
+
+    function rarityClass(rarity) {
+      return "rarity-" + String(rarity || "Comum").toLowerCase().replace(/\s+/g, "-");
+    }
+
+    function escapeJs(str) {
+      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    async function loadUniqueOwners() {
+      const { data, error } = await db
+        .from("inventory")
+        .select("item_id, user_id, quantity, shop_items!inner(rarity)")
+        .gt("quantity", 0)
+        .in("shop_items.rarity", ["Limited", "Egoist", "New Gen", "Word Class"]);
+
+      if (error) {
+        claimedUniqueIds = new Map();
+        return;
+      }
+      claimedUniqueIds = new Map((data || []).map((row) => [row.item_id, row.user_id]));
+    }
+
+    async function loadRotationAndItems() {
+      await db.rpc("refresh_shop_rotation", { p_force: false });
+
+      const { data: rot } = await db
+        .from("shop_rotation")
+        .select("slots, expires_at")
+        .eq("id", 1)
+        .single();
+
+      if (rot) {
+        slotsByCat = {
+          cosmetic: Array.isArray(rot.slots?.cosmetic) ? rot.slots.cosmetic : [],
+          consumable: Array.isArray(rot.slots?.consumable) ? rot.slots.consumable : [],
+          collectible: Array.isArray(rot.slots?.collectible) ? rot.slots.collectible : []
+        };
+        expiresAtMs = new Date(rot.expires_at).getTime();
+      }
+
+      const allIds = [...new Set([
+        ...slotsByCat.cosmetic,
+        ...slotsByCat.consumable,
+        ...slotsByCat.collectible
+      ])];
+
+      itemsById = new Map();
+      if (allIds.length) {
+        const { data: items, error } = await db
+          .from("shop_items")
+          .select("*")
+          .in("id", allIds);
+
+        if (error) {
+          statusEl.textContent = "Erro ao carregar itens: " + error.message;
+          return;
+        }
+        (items || []).forEach((it) => itemsById.set(it.id, it));
+      }
+    }
+
+    async function initShop() {
+      const { data: sessionData } = await db.auth.getSession();
+      if (!sessionData.session) {
+        window.location.href = "index.html";
+        return;
+      }
+
+      currentUserId = sessionData.session.user.id;
+
+      const { data: profile } = await db
+        .from("profiles")
+        .select("role, balance")
+        .eq("id", currentUserId)
+        .single();
+
+      if (profile) {
+        currentBalance = profile.balance;
+        balanceEl.textContent = currentBalance + " ¥";
+        if (profile.role === "admin") {
+          document.getElementById("adm-link").style.display = "inline-block";
+        }
+      }
+
+      await loadUniqueOwners();
+      await loadRotationAndItems();
+      renderSlots();
+    }
+
+    function renderSlotCard(cat, itemId, slotIdx) {
+      const item = itemId ? itemsById.get(itemId) : null;
+      if (!item || item.active === false || item.available === false) {
+        return `
+          <article class="item-card slot-empty">
+            <div>
+              <span class="item-tag">${labels[cat]} • Slot ${slotIdx + 1}</span>
+              <h4>Slot vago</h4>
+              <p>Nenhum item disponível neste sorteio.</p>
+            </div>
+          </article>
+        `;
+      }
+
+      const rarity = item.rarity || "Comum";
+      const isUnique = UNIQUE_RARITIES.has(rarity);
+      const ownerId = claimedUniqueIds.get(item.id);
+      const ownedByMe = isUnique && ownerId === currentUserId;
+      const ownedByOther = isUnique && ownerId && ownerId !== currentUserId;
+      const cantAfford = currentBalance < item.price;
+      const disabled = cantAfford || ownedByMe || ownedByOther;
+
+      let btnLabel = "Comprar";
+      if (ownedByMe) btnLabel = "Já é seu";
+      else if (ownedByOther) btnLabel = "Esgotado (Único)";
+      else if (cantAfford) btnLabel = "Sem ¥";
+
+      const slotText = item.cosmetic_slot ? ` • ${item.cosmetic_slot}` : "";
+
+      return `
+        <article class="item-card">
+          <div>
+            <div class="item-meta-row">
+              <span class="item-tag">${labels[cat]}${slotText}</span>
+              <span class="rarity-badge ${rarityClass(rarity)}">${rarity}</span>
+            </div>
+            <h4>${item.name}</h4>
+            <p>${item.description || "Sem descrição."}</p>
+          </div>
+          <div class="item-footer">
+            <span class="item-price">${item.price} ¥</span>
+            <button
+              type="button"
+              class="btn-small primary"
+              ${disabled ? "disabled style='opacity:0.45;cursor:not-allowed;'" : ""}
+              onclick="buyItem('${item.id}', '${escapeJs(item.name)}')"
+            >
+              ${btnLabel}
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderSlots() {
+      const cats = currentFilter === "all" ? CATEGORIES : [currentFilter];
+      const cards = [];
+      let filledCount = 0;
+
+      cats.forEach((cat) => {
+        const ids = slotsByCat[cat] || [];
+        for (let i = 0; i < 3; i++) {
+          const id = ids[i] || null;
+          if (id && itemsById.get(id)?.available !== false) filledCount++;
+          cards.push(renderSlotCard(cat, id, i));
+        }
+      });
+
+      statusEl.textContent = `${filledCount} de ${cats.length * 3} slot(s) preenchido(s).`;
+      shopGrid.innerHTML = cards.join("");
+    }
+
+    window.buyItem = async (itemId, itemName) => {
+      statusEl.textContent = `Comprando ${itemName}...`;
+      const { data, error } = await db.rpc("buy_item", { target_item_id: itemId });
+
+      if (error) {
+        statusEl.textContent = "Erro na compra: " + error.message;
+        await loadUniqueOwners();
+        renderSlots();
+        return;
+      }
+
+      const row = Array.isArray(data) ? data[0] : data;
+      currentBalance = row?.new_balance ?? currentBalance;
+      balanceEl.textContent = currentBalance + " ¥";
+      statusEl.textContent = `Comprou "${itemName}"! Agora você tem ${row?.new_quantity ?? 1}x no inventário.`;
+
+      await loadUniqueOwners();
+      renderSlots();
+    };
+
+    setInterval(async () => {
+      if (!expiresAtMs) return;
+      const diff = expiresAtMs - Date.now();
+      if (diff <= 0) {
+        timerEl.textContent = "Atualizando rotação...";
+        await loadRotationAndItems();
+        renderSlots();
+        return;
+      }
+      const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+      timerEl.textContent = `Próxima rotação em: ${h}:${m}:${s}`;
+    }, 1000);
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.dataset.cat;
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        renderSlots();
+      });
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await db.auth.signOut();
+      window.location.href = "index.html";
+    });
+
+    initShop();
+  </script>
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLProfile — Perfil Público</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .search-bar input {
+      margin: 0;
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+    .quick-players {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .player-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: #93c5fd;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .player-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .trade-offer-list {
+      display: grid;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+      margin: 10px 0 14px;
+    }
+    .trade-pick-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .trade-pick-row input[type="number"] {
+      width: 74px;
+      margin: 0;
+      padding: 6px 8px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="dashboard">
+  <header class="topbar">
+    <strong style="color: #60a5fa; font-size: 1.2rem;">BLProfile • Vitrine</strong>
+    <nav class="nav-links">
+      <a href="perfil.html" class="btn-small">Meu Perfil</a>
+      <a href="loja.html" class="btn-small primary">Lojinha</a>
+      <a href="admin.html" id="adm-link" class="btn-small" style="display: none;">Painel ADM</a>
+    </nav>
+  </header>
+
+  <section class="section-card">
+    <form id="search-form" class="search-bar">
+      <input
+        id="search-nick"
+        type="text"
+        placeholder="Buscar jogador por @nickname (ex: kata, katanerfado)..."
+        autocomplete="off"
+      />
+      <button type="submit" class="btn-small primary" style="width: auto; padding: 10px 14px;">
+        Buscar
+      </button>
+    </form>
+    <div id="quick-players" class="quick-players"></div>
+  </section>
+
+  <p id="public-status" class="empty-msg" style="margin-bottom: 14px;">Carregando perfil público...</p>
+
+  <section class="profile-card" id="profile-frame" style="display: none;">
+    <div class="banner" id="profile-banner"></div>
+    <div class="profile-info">
+      <div>
+        <div class="user-title" id="equipped-title">Sem título equipado</div>
+        <div class="username-row">
+          <h2 id="username">@jogador</h2>
+          <span class="badge-adm" id="adm-badge" style="display: none;">ADM</span>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <button type="button" id="open-trade-btn" class="btn-small primary" style="display: none;">
+          Propor Trade
+        </button>
+        <div class="wallet">
+          <span>Saldo público</span>
+          <strong id="balance">0 ¥</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Caixa de proposta inicial de Trade -->
+  <section class="section-card" id="trade-composer" style="display: none; border-color: #2563eb;">
+    <h3 id="trade-composer-title">Propor Trade</h3>
+    <p class="empty-msg" style="margin-bottom: 12px;">
+      Escolha o que você oferece agora. Depois o outro jogador responde com a oferta dele e os dois confirmam.
+    </p>
+
+    <label for="offer-yen">Dinheiro (¥) que você oferece (seu saldo: <span id="my-yen-avail">0</span> ¥)</label>
+    <input id="offer-yen" type="number" min="0" value="0" />
+
+    <label>Seus itens disponíveis para ofertar (coloque a quantidade):</label>
+    <div id="my-trade-items" class="trade-offer-list"></div>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button type="button" id="send-trade-btn" class="btn-small primary">Enviar Proposta</button>
+      <button type="button" id="cancel-composer-btn" class="btn-small danger">Fechar</button>
+    </div>
+    <div id="trade-composer-msg" class="adm-msg"></div>
+  </section>
+
+  <section class="section-card" id="sec-collectibles" style="display: none;">
+    <h3>Colecionáveis</h3>
+    <div id="collectibles-list"><p class="empty-msg">Nenhum colecionável na vitrine ainda.</p></div>
+  </section>
+
+  <section class="section-card" id="sec-cosmetics" style="display: none;">
+    <h3>Cosméticos</h3>
+    <div id="cosmetics-list"><p class="empty-msg">Nenhum cosmético exibido ainda.</p></div>
+  </section>
+
+  <section class="section-card" id="sec-consumables" style="display: none;">
+    <h3>Consumíveis</h3>
+    <div id="consumables-list"><p class="empty-msg">Nenhum consumível no inventário.</p></div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script>
+    const UNIQUE_RARITIES = new Set(["Limited", "Egoist", "New Gen", "Word Class"]);
+
+    const statusEl = document.getElementById("public-status");
+    const searchInput = document.getElementById("search-nick");
+    const quickPlayersEl = document.getElementById("quick-players");
+    const collectiblesEl = document.getElementById("collectibles-list");
+    const cosmeticsEl = document.getElementById("cosmetics-list");
+    const consumablesEl = document.getElementById("consumables-list");
+
+    const openTradeBtn = document.getElementById("open-trade-btn");
+    const tradeComposer = document.getElementById("trade-composer");
+    const myTradeItemsEl = document.getElementById("my-trade-items");
+    const offerYenInput = document.getElementById("offer-yen");
+    const composerMsg = document.getElementById("trade-composer-msg");
+
+    let cachedPlayers = [];
+    let currentMe = null;
+    let currentTarget = null;
+    let myInventory = [];
+
+    function rarityClass(rarity) {
+      return "rarity-" + String(rarity || "Comum").toLowerCase().replace(/\s+/g, "-");
+    }
+
+    function normalizeNick(raw) {
+      return String(raw || "").trim().toLowerCase().replace(/^@/, "");
+    }
+
+    function getTargetNick() {
+      const params = new URLSearchParams(window.location.search);
+      return normalizeNick(params.get("u") || params.get("user"));
+    }
+
+    function setUrlNick(nick) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("u", nick);
+      window.history.replaceState({}, "", url);
+    }
+
+    function hideProfileSections() {
+      document.getElementById("profile-frame").style.display = "none";
+      document.getElementById("sec-collectibles").style.display = "none";
+      document.getElementById("sec-cosmetics").style.display = "none";
+      document.getElementById("sec-consumables").style.display = "none";
+      document.getElementById("adm-badge").style.display = "none";
+      openTradeBtn.style.display = "none";
+      tradeComposer.style.display = "none";
+    }
+
+    function renderQuickPlayers(activeNick) {
+      if (!cachedPlayers.length) {
+        quickPlayersEl.innerHTML = "";
+        return;
+      }
+
+      quickPlayersEl.innerHTML = cachedPlayers.map((p) => {
+        const isActive = p.username === activeNick;
+        return `
+          <button type="button" class="player-chip ${isActive ? "active" : ""}" data-nick="${p.username}">
+            @${p.username}${p.role === "admin" ? " ★" : ""}
+          </button>
+        `;
+      }).join("");
+
+      quickPlayersEl.querySelectorAll(".player-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nick = btn.dataset.nick;
+          searchInput.value = nick;
+          setUrlNick(nick);
+          viewPlayer(nick);
+        });
+      });
+    }
+
+    function renderPublicGroup(targetEl, rows, emptyText) {
+      if (!rows.length) {
+        targetEl.innerHTML = `<p class="empty-msg">${emptyText}</p>`;
+        return;
+      }
+
+      targetEl.innerHTML = `<div class="inv-grid">${rows.map(({ quantity, shop_items: item }) => {
+        const rarity = item.rarity || "Comum";
+        const uniqueTag = UNIQUE_RARITIES.has(rarity) ? `<span class="item-tag">Único</span>` : "";
+
+        return `
+          <div class="inv-card">
+            <div class="item-meta-row">
+              <span class="rarity-badge ${rarityClass(rarity)}">${rarity}</span>
+              ${uniqueTag}
+              ${quantity > 1 ? `<span class="badge-adm">x${quantity}</span>` : ""}
+            </div>
+            <div>
+              <strong>${item.name}</strong>
+              <small>${item.description || ""}</small>
+            </div>
+          </div>
+        `;
+      }).join("")}</div>`;
+    }
+
+    function renderMyOfferPicker() {
+      document.getElementById("my-yen-avail").textContent = currentMe?.balance ?? 0;
+      offerYenInput.max = currentMe?.balance ?? 0;
+      offerYenInput.value = 0;
+      composerMsg.textContent = "";
+
+      if (!myInventory.length) {
+        myTradeItemsEl.innerHTML = `<p class="empty-msg">Você não possui itens no inventário para ofertar.</p>`;
+        return;
+      }
+
+      myTradeItemsEl.innerHTML = myInventory.map(({ quantity, shop_items: item }) => {
+        const rarity = item.rarity || "Comum";
+        return `
+          <div class="trade-pick-row">
+            <div>
+              <span class="rarity-badge ${rarityClass(rarity)}">${rarity}</span>
+              <strong style="display:block; margin-top:4px;">${item.name}</strong>
+              <small style="color:var(--muted);">Você tem: ${quantity}</small>
+            </div>
+            <input
+              type="number"
+              class="offer-qty-input"
+              data-item-id="${item.id}"
+              min="0"
+              max="${quantity}"
+              value="0"
+            />
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function viewPlayer(rawNick) {
+      const targetNick = normalizeNick(rawNick);
+      renderQuickPlayers(targetNick);
+
+      if (!targetNick) {
+        hideProfileSections();
+        statusEl.textContent = "Digite um nickname ou toque em um jogador acima.";
+        return;
+      }
+
+      statusEl.textContent = `Buscando @${targetNick}...`;
+      hideProfileSections();
+
+      const { data: target, error } = await db
+        .from("profiles")
+        .select("id, username, role, balance, equipped_title, equipped_frame, equipped_banner")
+        .eq("username", targetNick)
+        .maybeSingle();
+
+      if (error) {
+        statusEl.textContent = "Erro ao buscar perfil: " + error.message;
+        return;
+      }
+
+      if (!target) {
+        statusEl.textContent = `Jogador @${targetNick} não encontrado.`;
+        return;
+      }
+
+      currentTarget = target;
+      document.title = `BLProfile — @${target.username}`;
+      statusEl.textContent = `Exibindo vitrine pública de @${target.username}.`;
+
+      document.getElementById("profile-frame").style.display = "block";
+      document.getElementById("username").textContent = "@" + target.username;
+      document.getElementById("balance").textContent = (target.balance ?? 0) + " ¥";
+      document.getElementById("equipped-title").textContent = target.equipped_title || "Sem título equipado";
+
+      if (target.role === "admin") {
+        document.getElementById("adm-badge").style.display = "inline-block";
+      }
+
+      if (currentMe && target.id !== currentMe.id) {
+        openTradeBtn.style.display = "inline-block";
+      }
+
+      document.getElementById("profile-frame").classList.toggle("has-frame", Boolean(target.equipped_frame));
+      document.getElementById("profile-banner").style.filter = target.equipped_banner
+        ? "hue-rotate(18deg) brightness(1.15)"
+        : "";
+
+      const { data: inv, error: invError } = await db
+        .from("inventory")
+        .select("quantity, shop_items(id, name, description, category, rarity)")
+        .eq("user_id", target.id)
+        .gt("quantity", 0);
+
+      document.getElementById("sec-collectibles").style.display = "block";
+      document.getElementById("sec-cosmetics").style.display = "block";
+      document.getElementById("sec-consumables").style.display = "block";
+
+      if (invError) {
+        collectiblesEl.innerHTML = `<p class="empty-msg">Inventário restrito por RLS (${invError.message}).</p>`;
+        cosmeticsEl.innerHTML = "";
+        consumablesEl.innerHTML = "";
+        return;
+      }
+
+      const items = (inv || []).filter((r) => r.shop_items);
+      renderPublicGroup(
+        collectiblesEl,
+        items.filter((r) => r.shop_items.category === "collectible"),
+        "Nenhum colecionável na vitrine ainda."
+      );
+      renderPublicGroup(
+        cosmeticsEl,
+        items.filter((r) => r.shop_items.category === "cosmetic"),
+        "Nenhum cosmético exibido ainda."
+      );
+      renderPublicGroup(
+        consumablesEl,
+        items.filter((r) => r.shop_items.category === "consumable"),
+        "Nenhum consumível no inventário."
+      );
+    }
+
+    openTradeBtn.addEventListener("click", () => {
+      if (!currentTarget) return;
+      document.getElementById("trade-composer-title").textContent = `Propor Trade para @${currentTarget.username}`;
+      renderMyOfferPicker();
+      tradeComposer.style.display = "block";
+      tradeComposer.scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("cancel-composer-btn").addEventListener("click", () => {
+      tradeComposer.style.display = "none";
+    });
+
+    document.getElementById("send-trade-btn").addEventListener("click", async () => {
+      if (!currentTarget || !currentMe) return;
+
+      const yen = Math.max(0, Math.floor(Number(offerYenInput.value) || 0));
+      if (yen > (currentMe.balance ?? 0)) {
+        composerMsg.textContent = "Você não tem esse saldo em ¥.";
+        return;
+      }
+
+      const items = [];
+      let invalidQty = false;
+      myTradeItemsEl.querySelectorAll(".offer-qty-input").forEach((inp) => {
+        const qty = Math.max(0, Math.floor(Number(inp.value) || 0));
+        const max = Number(inp.max) || 0;
+        if (qty > max) invalidQty = true;
+        if (qty > 0) items.push({ item_id: inp.dataset.itemId, quantity: qty });
+      });
+
+      if (invalidQty) {
+        composerMsg.textContent = "Quantidade maior do que você possui.";
+        return;
+      }
+
+      if (yen === 0 && items.length === 0) {
+        composerMsg.textContent = "Ofereça pelo menos 1 item ou algum valor em ¥.";
+        return;
+      }
+
+      composerMsg.textContent = "Enviando proposta de trade...";
+      const { error } = await db.rpc("create_trade", {
+        target_receiver_id: currentTarget.id,
+        offer_yen: yen,
+        offer_items: items
+      });
+
+      if (error) {
+        composerMsg.textContent = "Erro: " + error.message;
+        return;
+      }
+
+      composerMsg.textContent = "Proposta enviada! Acompanhe no seu Perfil.";
+      setTimeout(() => {
+        window.location.href = "perfil.html";
+      }, 900);
+    });
+
+    async function initPublicPage() {
+      const { data: sessionData } = await db.auth.getSession();
+      if (!sessionData.session) {
+        window.location.href = "index.html";
+        return;
+      }
+
+      const myId = sessionData.session.user.id;
+      const { data: me } = await db
+        .from("profiles")
+        .select("id, role, username, balance")
+        .eq("id", myId)
+        .single();
+
+      currentMe = me;
+      if (me?.role === "admin") {
+        document.getElementById("adm-link").style.display = "inline-block";
+      }
+
+      const { data: myInv } = await db
+        .from("inventory")
+        .select("quantity, shop_items(id, name, rarity, category)")
+        .eq("user_id", myId)
+        .gt("quantity", 0);
+
+      myInventory = (myInv || []).filter((r) => r.shop_items);
+
+      const { data: players } = await db
+        .from("profiles")
+        .select("username, role")
+        .order("username", { ascending: true })
+        .limit(30);
+
+      cachedPlayers = players || [];
+
+      const initialNick = getTargetNick() || me?.username || "";
+      searchInput.value = initialNick;
+      if (initialNick) setUrlNick(initialNick);
+      await viewPlayer(initialNick);
+    }
+
+    document.getElementById("search-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nick = normalizeNick(searchInput.value);
+      if (nick) setUrlNick(nick);
+      viewPlayer(nick);
+    });
+
+    initPublicPage();
+  </script>
+</body>
+</html>

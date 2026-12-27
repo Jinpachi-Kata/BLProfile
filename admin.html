@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLProfile — Painel ADM</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .item-manage-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .item-manage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .item-manage-grid input,
+    .item-manage-grid select {
+      margin: 0;
+    }
+    .force-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .force-row input {
+      width: 90px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="dashboard">
+  <header class="topbar">
+    <strong style="color: #60a5fa; font-size: 1.2rem;">BLProfile • ADM</strong>
+    <nav class="nav-links">
+      <a href="perfil.html" class="btn-small">Meu Perfil</a>
+      <a href="loja.html" class="btn-small">Lojinha</a>
+      <button type="button" id="logout-btn" class="btn-small danger">Sair</button>
+    </nav>
+  </header>
+
+  <main class="grid-adm">
+    <section class="section-card">
+      <h3>Folha de Pagamento (Salário em ¥)</h3>
+      <div id="users-list" class="user-list">
+        <p class="empty-msg">Carregando súditos...</p>
+      </div>
+      <div id="pay-status" class="adm-msg"></div>
+    </section>
+
+    <section class="section-card">
+      <h3>Cadastrar Item na Lojinha</h3>
+      <form id="item-form">
+        <label for="item-name">Nome do item</label>
+        <input id="item-name" type="text" required placeholder="ex: Poção de Foco" />
+
+        <label for="item-desc">Descrição</label>
+        <textarea id="item-desc" rows="2" placeholder="O que isso faz ou onde aparece..."></textarea>
+
+        <label for="item-price">Preço (¥)</label>
+        <input id="item-price" type="number" min="0" value="100" required />
+
+        <label for="item-category">Categoria</label>
+        <select id="item-category" required>
+          <option value="consumable">Consumível</option>
+          <option value="collectible">Colecionável</option>
+          <option value="cosmetic">Cosmético</option>
+        </select>
+
+        <label for="item-rarity">Raridade</label>
+        <select id="item-rarity" required>
+          <option value="Comum">Comum (ilimitado)</option>
+          <option value="Raro">Raro (ilimitado)</option>
+          <option value="Épico">Épico (ilimitado)</option>
+          <option value="Lendário">Lendário (ilimitado)</option>
+          <option value="Limited">Limited (único)</option>
+          <option value="Egoist">Egoist (único)</option>
+          <option value="New Gen">New Gen (único)</option>
+          <option value="Word Class">Word Class (único)</option>
+        </select>
+
+        <div id="chance-wrap" style="display: none;">
+          <label for="item-chance">% de aparecer na loja (0.5 a 100 — Limitadas)</label>
+          <input id="item-chance" type="number" min="0.5" max="100" step="0.5" value="5" />
+        </div>
+
+        <div id="cosmetic-wrap" style="display: none;">
+          <label for="item-slot">Slot do cosmético</label>
+          <select id="item-slot">
+            <option value="title">Título</option>
+            <option value="frame">Moldura</option>
+            <option value="banner">Banner</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-small primary" style="width: 100%; padding: 11px;">
+          Adicionar à loja
+        </button>
+      </form>
+      <div id="item-status" class="adm-msg"></div>
+    </section>
+
+    <section class="section-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <h3 style="margin:0;">Gerenciar Itens da Loja</h3>
+        <button type="button" class="btn-small primary" onclick="forceReroll()">Forçar Novo Sorteio (4h)</button>
+      </div>
+      <div id="manage-items-list" class="user-list">
+        <p class="empty-msg">Carregando itens...</p>
+      </div>
+      <div id="manage-status" class="adm-msg"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script>
+    const LIMITED_RARITIES = new Set(["Limited", "Egoist", "New Gen", "Word Class"]);
+    const FIXED_CHANCES = { "Comum": 80, "Raro": 45, "Épico": 25, "Lendário": 15 };
+
+    const usersListEl = document.getElementById("users-list");
+    const payStatusEl = document.getElementById("pay-status");
+    const itemForm = document.getElementById("item-form");
+    const categoryEl = document.getElementById("item-category");
+    const rarityEl = document.getElementById("item-rarity");
+    const chanceWrap = document.getElementById("chance-wrap");
+    const cosmeticWrap = document.getElementById("cosmetic-wrap");
+    const itemStatusEl = document.getElementById("item-status");
+    const manageListEl = document.getElementById("manage-items-list");
+    const manageStatusEl = document.getElementById("manage-status");
+
+    categoryEl.addEventListener("change", () => {
+      cosmeticWrap.style.display = categoryEl.value === "cosmetic" ? "block" : "none";
+    });
+
+    rarityEl.addEventListener("change", () => {
+      chanceWrap.style.display = LIMITED_RARITIES.has(rarityEl.value) ? "block" : "none";
+    });
+
+    async function guardAdmin() {
+      const { data: sessionData } = await db.auth.getSession();
+      if (!sessionData.session) {
+        window.location.href = "index.html";
+        return null;
+      }
+      const { data: me, error } = await db
+        .from("profiles")
+        .select("role")
+        .eq("id", sessionData.session.user.id)
+        .single();
+
+      if (error || me?.role !== "admin") {
+        alert("Acesso negado: você não é ADM.");
+        window.location.href = "perfil.html";
+        return null;
+      }
+      return me;
+    }
+
+    async function loadUsers() {
+      const { data: users, error } = await db
+        .from("profiles")
+        .select("id, username, role, balance")
+        .order("username", { ascending: true });
+
+      if (error) {
+        usersListEl.innerHTML = `<p class="empty-msg">Erro: ${error.message}</p>`;
+        return;
+      }
+
+      usersListEl.innerHTML = users.map((u) => `
+        <div class="user-row">
+          <div class="user-meta">
+            <strong>@${u.username}</strong>
+            <small>${u.role.toUpperCase()} • Saldo atual: ${u.balance} ¥</small>
+          </div>
+          <div class="pay-box">
+            <input type="number" min="1" placeholder="Salário" id="pay-${u.id}" />
+            <button type="button" class="btn-small primary" onclick="sendSalary('${u.id}', ${u.balance}, '${u.username}')">
+              Pagar
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.sendSalary = async (userId, _currentBalance, username) => {
+      const input = document.getElementById("pay-" + userId);
+      const amount = Number(input.value);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        payStatusEl.textContent = "Digite um valor maior que 0.";
+        return;
+      }
+
+      const { data: newBalance, error } = await db.rpc("pay_salary", {
+        target_user_id: userId,
+        amount
+      });
+
+      if (error) {
+        payStatusEl.textContent = "Erro ao pagar @" + username + ": " + error.message;
+        return;
+      }
+
+      payStatusEl.textContent = `Pago +${amount} ¥ para @${username} (novo saldo: ${newBalance} ¥).`;
+      input.value = "";
+      loadUsers();
+    };
+
+    itemForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("item-name").value.trim();
+      const description = document.getElementById("item-desc").value.trim() || null;
+      const price = Number(document.getElementById("item-price").value);
+      const category = categoryEl.value;
+      const rarity = rarityEl.value;
+      const cosmetic_slot = category === "cosmetic" ? document.getElementById("item-slot").value : null;
+
+      const isLimited = LIMITED_RARITIES.has(rarity);
+      const rawChance = isLimited ? Number(document.getElementById("item-chance").value || 5) : FIXED_CHANCES[rarity];
+      const drop_chance = Math.min(100, Math.max(0.5, rawChance));
+
+      const { error } = await db.from("shop_items").insert({
+        name,
+        description,
+        price,
+        category,
+        rarity,
+        cosmetic_slot,
+        drop_chance,
+        available: true
+      });
+
+      if (error) {
+        itemStatusEl.textContent = "Erro ao criar item: " + error.message;
+        return;
+      }
+
+      itemStatusEl.textContent = `Item "${name}" (${rarity} • ${drop_chance}%) adicionado.`;
+      itemForm.reset();
+      chanceWrap.style.display = "none";
+      cosmeticWrap.style.display = "none";
+      loadManageItems();
+    });
+
+    async function loadManageItems() {
+      const { data: items, error } = await db
+        .from("shop_items")
+        .select("*")
+        .order("category", { ascending: true })
+        .order("name", { ascending: true });
+
+      if (error) {
+        manageListEl.innerHTML = `<p class="empty-msg">Erro: ${error.message}</p>`;
+        return;
+      }
+
+      const rarities = ["Comum", "Raro", "Épico", "Lendário", "Limited", "Egoist", "New Gen", "Word Class"];
+
+      manageListEl.innerHTML = (items || []).map((it) => {
+        const isLim = LIMITED_RARITIES.has(it.rarity);
+        const forcedActive = it.forced_next_rotation || (it.forced_until && new Date(it.forced_until) > new Date());
+
+        return `
+          <div class="item-manage-card" id="card-${it.id}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>${it.name} <span class="item-tag">${it.category}</span></strong>
+              <small style="color:#93c5fd;">${forcedActive ? "FORÇADO ATIVO" : `Chance: ${it.drop_chance}%`}</small>
+            </div>
+
+            <div class="item-manage-grid">
+              <input type="text" id="name-${it.id}" value="${(it.name || "").replace(/"/g, "&quot;")}" placeholder="Nome" />
+              <input type="number" id="price-${it.id}" min="0" value="${it.price}" placeholder="Preço ¥" />
+              <select id="rarity-${it.id}" onchange="onManageRarityChange('${it.id}')">
+                ${rarities.map((r) => `<option value="${r}" ${r === it.rarity ? "selected" : ""}>${r}</option>`).join("")}
+              </select>
+              <input
+                type="number"
+                id="chance-${it.id}"
+                min="0.5"
+                max="100"
+                step="0.5"
+                value="${it.drop_chance}"
+                ${isLim ? "" : "disabled"}
+                title="Apenas raridades limitadas"
+              />
+            </div>
+
+            <input type="text" id="desc-${it.id}" value="${(it.description || "").replace(/"/g, "&quot;")}" placeholder="Descrição" style="margin:0;" />
+
+            <div class="force-row">
+              <label style="display:flex; align-items:center; gap:6px; margin:0; font-size:0.85rem;">
+                <input type="checkbox" id="avail-${it.id}" ${it.available !== false ? "checked" : ""} style="width:auto; margin:0;" />
+                Disponível no sorteio
+              </label>
+
+              <button type="button" class="btn-small primary" onclick="saveItem('${it.id}')">Salvar</button>
+              <button type="button" class="btn-small" onclick="forceItem('${it.id}', 'next_rotation')">Forçar próx. rotação</button>
+
+              <input type="number" id="hours-${it.id}" min="0.5" step="0.5" value="4" placeholder="Horas" />
+              <button type="button" class="btn-small" onclick="forceItem('${it.id}', 'hours')">Forçar X h</button>
+              <button type="button" class="btn-small danger" onclick="forceItem('${it.id}', 'clear')">Limpar forçado</button>
+              <button type="button" class="btn-small danger" onclick="deleteItem('${it.id}', '${(it.name || "").replace(/'/g, "\\'")}')">Excluir</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.onManageRarityChange = (id) => {
+      const r = document.getElementById("rarity-" + id).value;
+      const chanceInp = document.getElementById("chance-" + id);
+      if (LIMITED_RARITIES.has(r)) {
+        chanceInp.disabled = false;
+      } else {
+        chanceInp.disabled = true;
+        chanceInp.value = FIXED_CHANCES[r] ?? 50;
+      }
+    };
+
+    window.saveItem = async (id) => {
+      const { error } = await db.rpc("adm_update_shop_item", {
+        p_item_id: id,
+        p_name: document.getElementById("name-" + id).value.trim(),
+        p_description: document.getElementById("desc-" + id).value.trim(),
+        p_price: Number(document.getElementById("price-" + id).value),
+        p_rarity: document.getElementById("rarity-" + id).value,
+        p_drop_chance: Number(document.getElementById("chance-" + id).value),
+        p_available: document.getElementById("avail-" + id).checked
+      });
+      if (error) return (manageStatusEl.textContent = "Erro ao salvar: " + error.message);
+      manageStatusEl.textContent = "Item atualizado.";
+      loadManageItems();
+    };
+
+    window.forceItem = async (id, mode) => {
+      const hours = Number(document.getElementById("hours-" + id)?.value || 4);
+      const { error } = await db.rpc("adm_force_shop_item", {
+        p_item_id: id,
+        p_mode: mode,
+        p_hours: hours
+      });
+      if (error) return (manageStatusEl.textContent = "Erro ao forçar: " + error.message);
+      manageStatusEl.textContent = "Regra de aparição atualizada.";
+      loadManageItems();
+    };
+
+    window.deleteItem = async (id, name) => {
+      if (!confirm(`Excluir "${name}" da loja?`)) return;
+      const { error } = await db.rpc("adm_delete_shop_item", { p_item_id: id });
+      if (error) return (manageStatusEl.textContent = "Erro ao excluir: " + error.message);
+      manageStatusEl.textContent = `"${name}" excluído.`;
+      loadManageItems();
+    };
+
+    window.forceReroll = async () => {
+      const { error } = await db.rpc("refresh_shop_rotation", { p_force: true });
+      if (error) return (manageStatusEl.textContent = "Erro ao sortear: " + error.message);
+      manageStatusEl.textContent = "Novo sorteio de 4 horas executado!";
+      loadManageItems();
+    };
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await db.auth.signOut();
+      window.location.href = "index.html";
+    });
+
+    (async () => {
+      const me = await guardAdmin();
+      if (me) {
+        loadUsers();
+        loadManageItems();
+      }
+    })();
+  </script>
+</body>
+</html>

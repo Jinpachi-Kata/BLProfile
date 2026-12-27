@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLProfile — Meu Perfil</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .search-bar input {
+      margin: 0;
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+    .quick-players {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .player-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: #93c5fd;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .player-chip:hover {
+      border-color: var(--accent);
+    }
+    .trade-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .trade-sides {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    @media (max-width: 580px) {
+      .trade-sides {
+        grid-template-columns: 1fr;
+      }
+    }
+    .trade-side {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .trade-side ul {
+      margin: 8px 0 0;
+      padding-left: 16px;
+      color: var(--text);
+      font-size: 0.86rem;
+    }
+    .btn-accept {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #fff;
+    }
+    .btn-accept:hover {
+      background: #15803d;
+    }
+    .btn-reject {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #fff;
+    }
+    .btn-reject:hover {
+      background: #b91c1c;
+    }
+    .counter-editor {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .counter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 0.88rem;
+    }
+    .counter-row input {
+      width: 70px;
+      margin: 0;
+      padding: 5px 8px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="dashboard">
+  <header class="topbar">
+    <strong style="color: #60a5fa; font-size: 1.2rem;">BLProfile</strong>
+    <nav class="nav-links">
+      <a href="usuario.html" class="btn-small">Jogadores</a>
+      <a href="loja.html" class="btn-small primary">Lojinha</a>
+      <a href="admin.html" id="adm-link" class="btn-small" style="display: none;">Painel ADM</a>
+      <button type="button" id="logout-btn" class="btn-small danger">Sair</button>
+    </nav>
+  </header>
+
+  <section class="section-card">
+    <form id="profile-search-form" class="search-bar">
+      <input
+        id="profile-search-nick"
+        type="text"
+        placeholder="Procurar outro jogador por @nickname (ex: kata, katanerfado)..."
+        autocomplete="off"
+      />
+      <button type="submit" class="btn-small primary" style="width: auto; padding: 10px 14px;">
+        Ver perfil
+      </button>
+    </form>
+    <div id="profile-quick-players" class="quick-players"></div>
+  </section>
+
+  <section class="profile-card" id="profile-frame">
+    <div class="banner" id="profile-banner"></div>
+    <div class="profile-info">
+      <div>
+        <div class="user-title" id="equipped-title">Sem título equipado</div>
+        <div class="username-row">
+          <h2 id="username">Carregando...</h2>
+          <span class="badge-adm" id="adm-badge" style="display: none;">ADM</span>
+        </div>
+      </div>
+
+      <div class="wallet">
+        <span>Saldo disponível</span>
+        <strong id="balance">0 ¥</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-card" id="trades-section">
+    <h3>Trades Pendentes</h3>
+    <div id="trades-list"><p class="empty-msg">Nenhuma trade pendente no momento.</p></div>
+  </section>
+
+  <section class="section-card">
+    <h3>Colecionáveis</h3>
+    <div id="collectibles-list"><p class="empty-msg">Nenhum colecionável na vitrine ainda.</p></div>
+  </section>
+
+  <section class="section-card">
+    <h3>Cosméticos</h3>
+    <div id="cosmetics-list"><p class="empty-msg">Nenhum cosmético comprado ainda.</p></div>
+  </section>
+
+  <section class="section-card">
+    <h3>Consumíveis</h3>
+    <div id="consumables-list"><p class="empty-msg">Sua mochila de consumíveis está vazia.</p></div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script>
+    const collectiblesEl = document.getElementById("collectibles-list");
+    const cosmeticsEl = document.getElementById("cosmetics-list");
+    const consumablesEl = document.getElementById("consumables-list");
+    const tradesListEl = document.getElementById("trades-list");
+    const searchForm = document.getElementById("profile-search-form");
+    const searchInput = document.getElementById("profile-search-nick");
+    const quickPlayersEl = document.getElementById("profile-quick-players");
+
+    let currentProfile = null;
+    let currentMyItems = [];
+
+    function normalizeNick(raw) {
+      return String(raw || "").trim().toLowerCase().replace(/^@/, "");
+    }
+
+    function goToPublicProfile(rawNick) {
+      const nick = normalizeNick(rawNick);
+      if (!nick) return;
+      window.location.href = `usuario.html?u=${encodeURIComponent(nick)}`;
+    }
+
+    async function loadQuickPlayers(currentUsername) {
+      const { data, error } = await db
+        .from("profiles")
+        .select("username, role")
+        .order("username", { ascending: true })
+        .limit(30);
+
+      if (error || !data?.length) {
+        quickPlayersEl.innerHTML = "";
+        return;
+      }
+
+      quickPlayersEl.innerHTML = data.map((p) => {
+        const tag = p.username === currentUsername ? " (você)" : p.role === "admin" ? " ★" : "";
+        return `<button type="button" class="player-chip" data-nick="${p.username}">@${p.username}${tag}</button>`;
+      }).join("");
+
+      quickPlayersEl.querySelectorAll(".player-chip").forEach((btn) => {
+        btn.addEventListener("click", () => goToPublicProfile(btn.dataset.nick));
+      });
+    }
+
+    function formatOfferList(yen, items, itemMap) {
+      const lines = [];
+      if (Number(yen) > 0) {
+        lines.push(`<li><strong>${Number(yen).toLocaleString("pt-BR")} ¥</strong></li>`);
+      }
+      (items || []).forEach((entry) => {
+        const meta = itemMap[entry.item_id];
+        const name = meta ? `${meta.name} (${meta.rarity || "Comum"})` : `Item #${entry.item_id.slice(0, 6)}`;
+        lines.push(`<li>${entry.quantity}x ${name}</li>`);
+      });
+      if (!lines.length) {
+        return `<p class="empty-msg" style="margin-top:6px;">Nada ofertado ainda.</p>`;
+      }
+      return `<ul>${lines.join("")}</ul>`;
+    }
+
+    async function loadTrades(userId) {
+      const { data: trades, error } = await db
+        .from("trades")
+        .select("*")
+        .eq("status", "pending")
+        .or(`sender_id.eq.${userId},receiver_id.eq.${userId}`)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        tradesListEl.innerHTML = `<p class="empty-msg">Erro ao carregar trades: ${error.message}</p>`;
+        return;
+      }
+
+      if (!trades?.length) {
+        tradesListEl.innerHTML = `<p class="empty-msg">Nenhuma trade pendente no momento.</p>`;
+        return;
+      }
+
+      const userIds = [...new Set(trades.flatMap((t) => [t.sender_id, t.receiver_id]))];
+      const itemIds = [
+        ...new Set(
+          trades.flatMap((t) => [...(t.sender_items || []), ...(t.receiver_items || [])].map((i) => i.item_id))
+        )
+      ];
+
+      const { data: profilesData } = await db
+        .from("profiles")
+        .select("id, username")
+        .in("id", userIds);
+
+      const nickMap = Object.fromEntries((profilesData || []).map((p) => [p.id, p.username]));
+
+      let itemMap = {};
+      if (itemIds.length) {
+        const { data: itemsData } = await db
+          .from("shop_items")
+          .select("id, name, rarity")
+          .in("id", itemIds);
+        itemMap = Object.fromEntries((itemsData || []).map((i) => [i.id, i]));
+      }
+
+      tradesListEl.innerHTML = trades.map((t) => {
+        const iAmSender = t.sender_id === userId;
+        const otherId = iAmSender ? t.receiver_id : t.sender_id;
+        const otherNick = nickMap[otherId] || "jogador";
+
+        const myYen = iAmSender ? t.sender_yen : t.receiver_yen;
+        const myItems = iAmSender ? t.sender_items : t.receiver_items;
+        const myAccepted = iAmSender ? t.sender_accepted : t.receiver_accepted;
+
+        const otherYen = iAmSender ? t.receiver_yen : t.sender_yen;
+        const otherItems = iAmSender ? t.receiver_items : t.sender_items;
+        const otherAccepted = iAmSender ? t.receiver_accepted : t.sender_accepted;
+
+        const myCurrentQtyMap = Object.fromEntries((myItems || []).map((x) => [x.item_id, x.quantity]));
+
+        const pickerHtml = currentMyItems.length
+          ? currentMyItems.map(({ quantity, shop_items: item }) => `
+              <div class="counter-row">
+                <span>${item.name} <small style="color:var(--muted);">(${item.rarity || "Comum"} • máx ${quantity})</small></span>
+                <input
+                  type="number"
+                  class="counter-qty"
+                  data-item-id="${item.id}"
+                  min="0"
+                  max="${quantity}"
+                  value="${Math.min(quantity, myCurrentQtyMap[item.id] || 0)}"
+                />
+              </div>
+            `).join("")
+          : `<p class="empty-msg">Você não tem itens para incluir.</p>`;
+
+        return `
+          <div class="trade-box" data-trade-id="${t.id}">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <strong>Negociação com @${otherNick}</strong>
+              <span class="item-tag">${iAmSender ? "Você iniciou" : "Proposta recebida"}</span>
+            </div>
+
+            <div class="trade-sides">
+              <div class="trade-side">
+                <strong style="color:#93c5fd;">Sua oferta ${myAccepted ? "✅ Aceito" : "⏳ Pendente"}</strong>
+                ${formatOfferList(myYen, myItems, itemMap)}
+              </div>
+              <div class="trade-side">
+                <strong style="color:#93c5fd;">Oferta de @${otherNick} ${otherAccepted ? "✅ Aceito" : "⏳ Pendente"}</strong>
+                ${formatOfferList(otherYen, otherItems, itemMap)}
+              </div>
+            </div>
+
+            <details class="counter-editor">
+              <summary style="cursor:pointer; color:#60a5fa; font-weight:600; font-size:0.9rem;">
+                Editar minha oferta / Contraproposta
+              </summary>
+              <div style="margin-top:10px;">
+                <label>Seu ¥ na troca (disponível: ${currentProfile.balance} ¥)</label>
+                <input type="number" class="counter-yen" min="0" max="${currentProfile.balance}" value="${myYen}" />
+                ${pickerHtml}
+                <button type="button" class="btn-small primary" onclick="saveCounterOffer('${t.id}')">
+                  Atualizar Minha Oferta
+                </button>
+              </div>
+            </details>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+              <button type="button" class="btn-small btn-accept" onclick="acceptTrade('${t.id}')">
+                ${myAccepted ? "Aguardando @" + otherNick : "Aceitar"}
+              </button>
+              <button type="button" class="btn-small btn-reject" onclick="cancelTrade('${t.id}')">
+                Recusar
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.saveCounterOffer = async (tradeId) => {
+      const box = document.querySelector(`.trade-box[data-trade-id="${tradeId}"]`);
+      if (!box) return;
+
+      const yen = Math.max(0, Math.floor(Number(box.querySelector(".counter-yen").value) || 0));
+      if (yen > currentProfile.balance) {
+        alert("Você não tem saldo em ¥ suficiente.");
+        return;
+      }
+
+      const items = [];
+      let overMax = false;
+      box.querySelectorAll(".counter-qty").forEach((inp) => {
+        const qty = Math.max(0, Math.floor(Number(inp.value) || 0));
+        const max = Number(inp.max) || 0;
+        if (qty > max) overMax = true;
+        if (qty > 0) items.push({ item_id: inp.dataset.itemId, quantity: qty });
+      });
+
+      if (overMax) {
+        alert("Quantidade maior do que você possui no inventário.");
+        return;
+      }
+
+      const { error } = await db.rpc("update_trade_offer", {
+        p_trade_id: tradeId,
+        p_yen: yen,
+        p_items: items
+      });
+
+      if (error) return alert("Erro ao atualizar oferta: " + error.message);
+      loadProfile();
+    };
+
+        window.acceptTrade = async (tradeId) => {
+      const { data, error } = await db.rpc("accept_trade", { p_trade_id: tradeId });
+      if (error) return alert("Erro ao aceitar trade: " + error.message);
+
+      if (data === "completed") {
+        alert("Trade concluída com sucesso! Itens e ¥ transferidos.");
+      } else {
+        alert("Seu aceite foi registrado. Aguardando o outro jogador aceitar.");
+      }
+      loadProfile();
+    };
+
+
+    window.cancelTrade = async (tradeId) => {
+      const { error } = await db.rpc("cancel_trade", { p_trade_id: tradeId });
+      if (error) return alert("Erro ao recusar trade: " + error.message);
+      loadProfile();
+    };
+
+    function renderGroup(targetEl, rows, emptyText, mode) {
+      if (!rows.length) {
+        targetEl.innerHTML = `<p class="empty-msg">${emptyText}</p>`;
+        return;
+      }
+
+      targetEl.innerHTML = `<div class="inv-grid">${rows.map(({ quantity, shop_items: item }) => {
+        let actionHtml = "";
+        if (mode === "cosmetic") {
+          actionHtml = `<button type="button" class="btn-small primary" onclick="equipCosmetic('${item.id}')">Equipar</button>`;
+        } else if (mode === "consumable") {
+          actionHtml = `<button type="button" class="btn-small primary" onclick="useConsumable('${item.id}', '${item.name.replace(/'/g, "\\'")}')">Usar</button>`;
+        }
+
+        return `
+          <div class="inv-card">
+            <div>
+              <strong>${item.name}</strong> ${quantity > 1 ? `<span class="badge-adm">x${quantity}</span>` : ""}
+              <small>${item.description || ""}</small>
+            </div>
+            ${actionHtml}
+          </div>
+        `;
+      }).join("")}</div>`;
+    }
+
+    window.equipCosmetic = async (itemId) => {
+      const { error } = await db.rpc("equip_cosmetic", { target_item_id: itemId });
+      if (error) return alert("Erro ao equipar: " + error.message);
+      loadProfile();
+    };
+
+    window.useConsumable = async (itemId, name) => {
+      const { error } = await db.rpc("use_consumable", { target_item_id: itemId });
+      if (error) return alert("Erro ao usar " + name + ": " + error.message);
+      loadProfile();
+    };
+
+    async function loadProfile() {
+      const { data: sessionData } = await db.auth.getSession();
+      if (!sessionData.session) {
+        window.location.href = "index.html";
+        return;
+      }
+
+      const userId = sessionData.session.user.id;
+      const { data: profile, error } = await db
+        .from("profiles")
+        .select("*")
+        .eq("id", userId)
+        .single();
+
+      if (error || !profile) {
+        alert("Erro ao carregar perfil.");
+        return;
+      }
+
+      currentProfile = profile;
+      document.getElementById("username").textContent = "@" + profile.username;
+      document.getElementById("balance").textContent = profile.balance + " ¥";
+
+      const titleEl = document.getElementById("equipped-title");
+      titleEl.textContent = profile.equipped_title || "Sem título equipado";
+
+      const frameEl = document.getElementById("profile-frame");
+      frameEl.classList.toggle("has-frame", Boolean(profile.equipped_frame));
+
+      const bannerEl = document.getElementById("profile-banner");
+      bannerEl.style.filter = profile.equipped_banner ? "hue-rotate(18deg) brightness(1.15)" : "";
+
+      if (profile.role === "admin") {
+        document.getElementById("adm-badge").style.display = "inline-block";
+        document.getElementById("adm-link").style.display = "inline-block";
+      }
+
+      await loadQuickPlayers(profile.username);
+
+      const { data: inv, error: invError } = await db
+        .from("inventory")
+        .select("quantity, shop_items(id, name, description, category, rarity, cosmetic_slot)")
+        .eq("user_id", userId);
+
+      if (invError) {
+        collectiblesEl.innerHTML = `<p class="empty-msg">Erro no inventário: ${invError.message}</p>`;
+        return;
+      }
+
+      const items = (inv || []).filter((r) => r.shop_items && r.quantity > 0);
+      currentMyItems = items;
+
+      await loadTrades(userId);
+
+      renderGroup(
+        collectiblesEl,
+        items.filter((r) => r.shop_items.category === "collectible"),
+        "Nenhum colecionável na vitrine ainda.",
+        "collectible"
+      );
+      renderGroup(
+        cosmeticsEl,
+        items.filter((r) => r.shop_items.category === "cosmetic"),
+        "Nenhum cosmético comprado ainda.",
+        "cosmetic"
+      );
+      renderGroup(
+        consumablesEl,
+        items.filter((r) => r.shop_items.category === "consumable"),
+        "Sua mochila de consumíveis está vazia.",
+        "consumable"
+      );
+    }
+
+    searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      goToPublicProfile(searchInput.value);
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await db.auth.signOut();
+      window.location.href = "index.html";
+    });
+
+    loadProfile();
+  </script>
+</body>
+</html>
