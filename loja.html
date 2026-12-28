@@ -19,12 +19,116 @@
       color: #93c5fd;
       margin-top: 4px;
     }
+    .item-banner-thumb,
+    .catalog-banner-thumb {
+      width: 100%;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #090d16;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .btn-bought-flash {
+      background: #16a34a !important;
+      border-color: #22c55e !important;
+      color: #ffffff !important;
+      opacity: 1 !important;
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.85);
+      transform: scale(1.03);
+      transition: background 0.15s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    .catalog-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .catalog-modal.open {
+      display: flex;
+    }
+    .catalog-panel {
+      width: min(940px, 100%);
+      max-height: 88vh;
+      overflow: auto;
+      background: var(--card, #0f172a);
+      border: 1px solid var(--border, #334155);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .catalog-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .catalog-filters,
+    .catalog-sort,
+    .catalog-subfilters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .catalog-subfilters {
+      margin-bottom: 14px;
+      padding: 8px 10px;
+      background: var(--bg, #020617);
+      border: 1px solid var(--border, #1e293b);
+      border-radius: 10px;
+    }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 12px;
+    }
+    .catalog-card {
+      background: var(--bg, #020617);
+      border: 1px solid var(--border, #1e293b);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 7px;
+    }
+    .catalog-type-pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #93c5fd;
+      background: rgba(37, 99, 235, 0.16);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      border-radius: 999px;
+      padding: 2px 9px;
+      margin-top: 4px;
+    }
+    .catalog-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #93c5fd;
+    }
+    .catalog-owner {
+      font-size: 0.8rem;
+      color: #fbbf24;
+    }
+    .catalog-unavailable {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border, #334155);
+    }
   </style>
 </head>
 <body class="dashboard">
   <header class="topbar">
     <strong style="color: #60a5fa; font-size: 1.2rem;">BLProfile • Loja</strong>
     <nav class="nav-links">
+      <button type="button" id="open-catalog-btn" class="btn-small" title="Catálogo">📕</button>
       <a href="perfil.html" class="btn-small">Meu Perfil</a>
       <a href="admin.html" id="adm-link" class="btn-small" style="display: none;">Painel ADM</a>
       <button type="button" id="logout-btn" class="btn-small danger">Sair</button>
@@ -52,6 +156,43 @@
 
   <main id="shop-grid" class="shop-grid"></main>
 
+  <div id="catalog-modal" class="catalog-modal" aria-hidden="true">
+    <div class="catalog-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <h3 style="margin:0;">📕 Catálogo de Itens</h3>
+        <button type="button" id="close-catalog-btn" class="btn-small danger">Fechar</button>
+      </div>
+
+      <div class="catalog-toolbar">
+        <div class="catalog-filters">
+          <button type="button" class="btn-small primary" data-cat="all">Todos</button>
+          <button type="button" class="btn-small" data-cat="cosmetic">Cosmético</button>
+          <button type="button" class="btn-small" data-cat="consumable">Consumível</button>
+          <button type="button" class="btn-small" data-cat="collectible">Colecionável</button>
+        </div>
+        <div class="catalog-sort">
+          <button type="button" class="btn-small primary" data-sort="asc">% &lt; (Mais raros)</button>
+          <button type="button" class="btn-small" data-sort="desc">% &gt; (Mais comuns)</button>
+        </div>
+      </div>
+
+      <div id="catalog-cosmetic-subfilters" class="catalog-subfilters" style="display: none;">
+        <span style="font-size:0.8rem; opacity:0.75; margin-right:4px;">Tipo de cosmético:</span>
+        <button type="button" class="btn-small primary" data-slot="all">Todos</button>
+        <button type="button" class="btn-small" data-slot="banner">Banner</button>
+        <button type="button" class="btn-small" data-slot="title">Título</button>
+        <button type="button" class="btn-small" data-slot="frame">Moldura</button>
+      </div>
+
+      <div id="catalog-available-list" class="catalog-grid"></div>
+
+      <div class="catalog-unavailable">
+        <h4 style="margin:0 0 10px;">Indisponíveis na Loja</h4>
+        <div id="catalog-unavailable-list" class="catalog-grid"></div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
   <script>
@@ -59,6 +200,12 @@
       consumable: "Consumível",
       collectible: "Colecionável",
       cosmetic: "Cosmético"
+    };
+
+    const slotLabels = {
+      banner: "Banner",
+      title: "Título",
+      frame: "Moldura"
     };
 
     const UNIQUE_RARITIES = new Set(["Limited", "Egoist", "New Gen", "Word Class"]);
@@ -71,11 +218,26 @@
     let currentBalance = 0;
     let currentUserId = null;
     let claimedUniqueIds = new Map();
+    const buyingIds = new Set();
+    const flashedBuyIds = new Set();
+
+    let catalogItems = [];
+    let ownersByItem = {};
+    let activeCatalogCat = "all";
+    let activeCatalogSlot = "all";
+    let catalogSortDir = "asc";
 
     const shopGrid = document.getElementById("shop-grid");
     const statusEl = document.getElementById("shop-status");
     const balanceEl = document.getElementById("balance");
     const timerEl = document.getElementById("rot-timer");
+
+    const catalogModal = document.getElementById("catalog-modal");
+    const openCatalogBtn = document.getElementById("open-catalog-btn");
+    const closeCatalogBtn = document.getElementById("close-catalog-btn");
+    const catalogSubfiltersEl = document.getElementById("catalog-cosmetic-subfilters");
+    const catalogAvailEl = document.getElementById("catalog-available-list");
+    const catalogUnavailEl = document.getElementById("catalog-unavailable-list");
 
     function rarityClass(rarity) {
       return "rarity-" + String(rarity || "Comum").toLowerCase().replace(/\s+/g, "-");
@@ -83,6 +245,44 @@
 
     function escapeJs(str) {
       return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatItemType(item) {
+      const base = labels[item.category] || item.category || "Item";
+      if (item.category === "cosmetic" && item.cosmetic_slot) {
+        const sub = slotLabels[item.cosmetic_slot] || item.cosmetic_slot;
+        return `${base} • ${sub}`;
+      }
+      return base;
+    }
+
+    function slugifyBanner(raw) {
+      return String(raw || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9-_]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    function getBannerPublicUrl(name) {
+      const slug = slugifyBanner(name);
+      if (!slug) return "";
+      return db.storage.from("profile-media").getPublicUrl(`banners/${slug}.webp`)?.data?.publicUrl || "";
+    }
+
+    function bannerThumbHtml(item, cls) {
+      if (item.category !== "cosmetic" || item.cosmetic_slot !== "banner") return "";
+      const url = getBannerPublicUrl(item.name);
+      if (!url) return "";
+      return `<img class="${cls}" src="${url}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.remove()" />`;
     }
 
     async function loadUniqueOwners() {
@@ -186,30 +386,34 @@
       const ownedByMe = isUnique && ownerId === currentUserId;
       const ownedByOther = isUnique && ownerId && ownerId !== currentUserId;
       const cantAfford = currentBalance < item.price;
-      const disabled = cantAfford || ownedByMe || ownedByOther;
+      const isBuying = buyingIds.has(item.id);
+      const isFlashed = flashedBuyIds.has(item.id);
+      const disabled = cantAfford || ownedByMe || ownedByOther || isBuying;
 
       let btnLabel = "Comprar";
-      if (ownedByMe) btnLabel = "Já é seu";
+      if (isFlashed) btnLabel = "Comprado ✓";
+      else if (isBuying) btnLabel = "Comprando...";
+      else if (ownedByMe) btnLabel = "Já é seu";
       else if (ownedByOther) btnLabel = "Esgotado (Único)";
       else if (cantAfford) btnLabel = "Sem ¥";
-
-      const slotText = item.cosmetic_slot ? ` • ${item.cosmetic_slot}` : "";
 
       return `
         <article class="item-card">
           <div>
+            ${bannerThumbHtml(item, "item-banner-thumb")}
             <div class="item-meta-row">
-              <span class="item-tag">${labels[cat]}${slotText}</span>
-              <span class="rarity-badge ${rarityClass(rarity)}">${rarity}</span>
+              <span class="item-tag">${escapeHtml(formatItemType(item))}</span>
+              <span class="rarity-badge ${rarityClass(rarity)}">${escapeHtml(rarity)}</span>
             </div>
-            <h4>${item.name}</h4>
-            <p>${item.description || "Sem descrição."}</p>
+            <h4>${escapeHtml(item.name)}</h4>
+            <p>${escapeHtml(item.description || "Sem descrição.")}</p>
           </div>
           <div class="item-footer">
             <span class="item-price">${item.price} ¥</span>
             <button
               type="button"
-              class="btn-small primary"
+              data-buy-btn="${item.id}"
+              class="btn-small primary${isFlashed ? " btn-bought-flash" : ""}"
               ${disabled ? "disabled style='opacity:0.45;cursor:not-allowed;'" : ""}
               onclick="buyItem('${item.id}', '${escapeJs(item.name)}')"
             >
@@ -238,9 +442,182 @@
       shopGrid.innerHTML = cards.join("");
     }
 
+    function triggerBuyFlash(itemId) {
+      flashedBuyIds.add(itemId);
+      shopGrid.querySelectorAll(`[data-buy-btn="${itemId}"]`).forEach((btn) => {
+        btn.classList.add("btn-bought-flash");
+        btn.textContent = "Comprado ✓";
+      });
+
+      setTimeout(() => {
+        flashedBuyIds.delete(itemId);
+        shopGrid.querySelectorAll(`[data-buy-btn="${itemId}"]`).forEach((btn) => {
+          btn.classList.remove("btn-bought-flash");
+        });
+        renderSlots();
+      }, 500);
+    }
+
+    async function loadCatalogData() {
+      catalogAvailEl.innerHTML = `<p class="empty-msg">Carregando catálogo...</p>`;
+      catalogUnavailEl.innerHTML = "";
+
+      const { data: items, error } = await db
+        .from("shop_items")
+        .select("id, name, description, price, category, rarity, cosmetic_slot, drop_chance, available");
+
+      if (error) {
+        catalogAvailEl.innerHTML = `<p class="empty-msg">Erro: ${escapeHtml(error.message)}</p>`;
+        return;
+      }
+
+      catalogItems = items || [];
+      const limitedIds = catalogItems
+        .filter((it) => UNIQUE_RARITIES.has(it.rarity))
+        .map((it) => it.id);
+
+      ownersByItem = {};
+      if (limitedIds.length) {
+        const { data: invRows, error: invErr } = await db
+          .from("inventory")
+          .select("item_id, quantity, profiles(username)")
+          .in("item_id", limitedIds)
+          .gt("quantity", 0);
+
+        if (!invErr && invRows) {
+          for (const row of invRows) {
+            const nick = row.profiles?.username;
+            if (!nick) continue;
+            ownersByItem[row.item_id] ??= new Set();
+            ownersByItem[row.item_id].add(`@${nick}`);
+          }
+        }
+      }
+
+      renderCatalog();
+    }
+
+    function catalogCardHtml(it, isAvailable) {
+      const chance = Number(it.drop_chance ?? 100);
+      const isUnique = UNIQUE_RARITIES.has(it.rarity);
+      const owners = isUnique ? [...(ownersByItem[it.id] || [])] : [];
+      const typeLabel = formatItemType(it);
+
+      return `
+        <article class="catalog-card">
+          ${bannerThumbHtml(it, "catalog-banner-thumb")}
+          <div>
+            <strong>${escapeHtml(it.name)}</strong>
+            <div>
+              <span class="catalog-type-pill">${escapeHtml(typeLabel)}</span>
+              <span style="font-size:0.78rem; opacity:0.8; margin-left:4px;">• ${escapeHtml(it.rarity || "Comum")}</span>
+            </div>
+          </div>
+          <div class="catalog-meta">
+            <span>${Number(it.price || 0).toLocaleString("pt-BR")} ¥</span>
+            <span>${isAvailable ? `${chance}% na loja` : "Fora da loja"}</span>
+          </div>
+          ${it.description ? `<small style="opacity:0.85;">${escapeHtml(it.description)}</small>` : ""}
+          ${
+            isUnique
+              ? `<div class="catalog-owner">Comprado por: ${owners.length ? escapeHtml(owners.join(", ")) : "Ninguém ainda"}</div>`
+              : ""
+          }
+        </article>
+      `;
+    }
+
+    function renderCatalog() {
+      const filtered = catalogItems.filter((it) => {
+        if (activeCatalogCat !== "all" && it.category !== activeCatalogCat) return false;
+        if (activeCatalogCat === "cosmetic" && activeCatalogSlot !== "all") {
+          return it.cosmetic_slot === activeCatalogSlot;
+        }
+        return true;
+      });
+
+      const cmp = (a, b) => {
+        const da = Number(a.drop_chance ?? 100);
+        const dbChance = Number(b.drop_chance ?? 100);
+        return catalogSortDir === "asc" ? da - dbChance : dbChance - da;
+      };
+
+      const available = filtered.filter((it) => it.available !== false).sort(cmp);
+      const unavailable = filtered.filter((it) => it.available === false).sort(cmp);
+
+      catalogAvailEl.innerHTML = available.length
+        ? available.map((it) => catalogCardHtml(it, true)).join("")
+        : `<p class="empty-msg">Nenhum item disponível nesse filtro.</p>`;
+
+      catalogUnavailEl.innerHTML = unavailable.length
+        ? unavailable.map((it) => catalogCardHtml(it, false)).join("")
+        : `<p class="empty-msg">Nenhum item indisponível nesse filtro.</p>`;
+    }
+
+    openCatalogBtn?.addEventListener("click", () => {
+      catalogModal.classList.add("open");
+      catalogModal.setAttribute("aria-hidden", "false");
+      loadCatalogData();
+    });
+
+    function closeCatalog() {
+      catalogModal.classList.remove("open");
+      catalogModal.setAttribute("aria-hidden", "true");
+    }
+
+    closeCatalogBtn?.addEventListener("click", closeCatalog);
+    catalogModal?.addEventListener("click", (e) => {
+      if (e.target === catalogModal) closeCatalog();
+    });
+
+    document.querySelectorAll(".catalog-filters [data-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeCatalogCat = btn.dataset.cat;
+        document.querySelectorAll(".catalog-filters [data-cat]").forEach((b) => {
+          b.classList.toggle("primary", b === btn);
+        });
+
+        const isCosmetic = activeCatalogCat === "cosmetic";
+        catalogSubfiltersEl.style.display = isCosmetic ? "flex" : "none";
+        if (!isCosmetic) {
+          activeCatalogSlot = "all";
+          document.querySelectorAll("#catalog-cosmetic-subfilters [data-slot]").forEach((b) => {
+            b.classList.toggle("primary", b.dataset.slot === "all");
+          });
+        }
+
+        renderCatalog();
+      });
+    });
+
+    document.querySelectorAll("#catalog-cosmetic-subfilters [data-slot]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeCatalogSlot = btn.dataset.slot;
+        document.querySelectorAll("#catalog-cosmetic-subfilters [data-slot]").forEach((b) => {
+          b.classList.toggle("primary", b === btn);
+        });
+        renderCatalog();
+      });
+    });
+
+    document.querySelectorAll(".catalog-sort [data-sort]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        catalogSortDir = btn.dataset.sort;
+        document.querySelectorAll(".catalog-sort [data-sort]").forEach((b) => {
+          b.classList.toggle("primary", b === btn);
+        });
+        renderCatalog();
+      });
+    });
+
     window.buyItem = async (itemId, itemName) => {
+      if (buyingIds.has(itemId)) return;
+      buyingIds.add(itemId);
+      renderSlots();
+
       statusEl.textContent = `Comprando ${itemName}...`;
       const { data, error } = await db.rpc("buy_item", { target_item_id: itemId });
+      buyingIds.delete(itemId);
 
       if (error) {
         statusEl.textContent = "Erro na compra: " + error.message;
@@ -256,6 +633,11 @@
 
       await loadUniqueOwners();
       renderSlots();
+      triggerBuyFlash(itemId);
+
+      if (catalogModal.classList.contains("open")) {
+        loadCatalogData();
+      }
     };
 
     setInterval(async () => {
