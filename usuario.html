@@ -39,6 +39,48 @@
       border-color: var(--accent);
       color: #fff;
     }
+    .profile-card {
+      overflow: hidden;
+    }
+    .profile-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .avatar-wrap {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--accent);
+      background: #1e293b;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #93c5fd;
+    }
+    .avatar-wrap.framed {
+      border-color: #f59e0b;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.55);
+    }
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .profile-bio {
+      margin: 10px 0 0;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      opacity: 0.9;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
     .trade-offer-list {
       display: grid;
       gap: 8px;
@@ -94,11 +136,15 @@
   <section class="profile-card" id="profile-frame" style="display: none;">
     <div class="banner" id="profile-banner"></div>
     <div class="profile-info">
-      <div>
-        <div class="user-title" id="equipped-title">Sem título equipado</div>
-        <div class="username-row">
-          <h2 id="username">@jogador</h2>
-          <span class="badge-adm" id="adm-badge" style="display: none;">ADM</span>
+      <div class="profile-identity">
+        <div class="avatar-wrap" id="avatar-box">?</div>
+        <div>
+          <div class="user-title" id="equipped-title">Sem título equipado</div>
+          <div class="username-row">
+            <h2 id="username">@jogador</h2>
+            <span class="badge-adm" id="adm-badge" style="display: none;">ADM</span>
+          </div>
+          <p class="profile-bio" id="profile-bio-text" style="display: none;"></p>
         </div>
       </div>
 
@@ -114,7 +160,6 @@
     </div>
   </section>
 
-  <!-- Caixa de proposta inicial de Trade -->
   <section class="section-card" id="trade-composer" style="display: none; border-color: #2563eb;">
     <h3 id="trade-composer-title">Propor Trade</h3>
     <p class="empty-msg" style="margin-bottom: 12px;">
@@ -152,7 +197,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
   <script>
+    const DEFAULT_BG = "#0f172a";
+    const DEFAULT_TEXT = "#f1f5f9";
     const UNIQUE_RARITIES = new Set(["Limited", "Egoist", "New Gen", "Word Class"]);
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
     const statusEl = document.getElementById("public-status");
     const searchInput = document.getElementById("search-nick");
@@ -171,6 +219,56 @@
     let currentMe = null;
     let currentTarget = null;
     let myInventory = [];
+
+    function safeHex(val, fallback) {
+      return /^#[0-9a-fA-F]{6}$/.test(String(val || "")) ? val : fallback;
+    }
+
+    function slugifyBanner(raw) {
+      return String(raw || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9-_]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    async function applyEquippedBanner(bannerEl, equippedBanner) {
+      if (!equippedBanner) {
+        bannerEl.style.backgroundImage = "";
+        bannerEl.style.filter = "";
+        return;
+      }
+
+      let rawName = String(equippedBanner);
+      if (UUID_RE.test(rawName)) {
+        const { data: item } = await db
+          .from("shop_items")
+          .select("name")
+          .eq("id", rawName)
+          .maybeSingle();
+        if (item?.name) rawName = item.name;
+      }
+
+      const slug = slugifyBanner(rawName);
+      bannerEl.style.filter = "hue-rotate(18deg) brightness(1.15)";
+      if (!slug) return;
+
+      const { data } = db.storage.from("profile-media").getPublicUrl(`banners/${slug}.webp`);
+      const imgUrl = data?.publicUrl;
+      if (!imgUrl) return;
+
+      const probe = new Image();
+      probe.onload = () => {
+        bannerEl.style.backgroundImage = `url("${imgUrl}")`;
+        bannerEl.style.backgroundSize = "cover";
+        bannerEl.style.backgroundPosition = "center";
+        bannerEl.style.filter = "";
+      };
+      probe.onerror = () => {
+        bannerEl.style.backgroundImage = "";
+      };
+      probe.src = imgUrl;
+    }
 
     function rarityClass(rarity) {
       return "rarity-" + String(rarity || "Comum").toLowerCase().replace(/\s+/g, "-");
@@ -300,7 +398,7 @@
 
       const { data: target, error } = await db
         .from("profiles")
-        .select("id, username, role, balance, equipped_title, equipped_frame, equipped_banner")
+        .select("id, username, role, balance, equipped_title, equipped_frame, equipped_banner, bio, avatar_url, bg_color, text_color")
         .eq("username", targetNick)
         .maybeSingle();
 
@@ -318,7 +416,34 @@
       document.title = `BLProfile — @${target.username}`;
       statusEl.textContent = `Exibindo vitrine pública de @${target.username}.`;
 
-      document.getElementById("profile-frame").style.display = "block";
+      const frameEl = document.getElementById("profile-frame");
+      const bannerEl = document.getElementById("profile-banner");
+      const avatarBox = document.getElementById("avatar-box");
+      const bioEl = document.getElementById("profile-bio-text");
+
+      frameEl.style.display = "block";
+      frameEl.style.background = safeHex(target.bg_color, DEFAULT_BG);
+      frameEl.style.color = safeHex(target.text_color, DEFAULT_TEXT);
+      frameEl.classList.toggle("has-frame", Boolean(target.equipped_frame));
+
+      avatarBox.classList.toggle("framed", Boolean(target.equipped_frame));
+      if (target.avatar_url) {
+        avatarBox.innerHTML = `<img src="${target.avatar_url}" alt="@${target.username}" />`;
+      } else {
+        avatarBox.textContent = (target.username || "?").slice(0, 1).toUpperCase();
+      }
+
+      const cleanBio = String(target.bio || "").trim();
+      if (cleanBio) {
+        bioEl.textContent = cleanBio;
+        bioEl.style.display = "block";
+      } else {
+        bioEl.textContent = "";
+        bioEl.style.display = "none";
+      }
+
+      applyEquippedBanner(bannerEl, target.equipped_banner);
+
       document.getElementById("username").textContent = "@" + target.username;
       document.getElementById("balance").textContent = (target.balance ?? 0) + " ¥";
       document.getElementById("equipped-title").textContent = target.equipped_title || "Sem título equipado";
@@ -330,11 +455,6 @@
       if (currentMe && target.id !== currentMe.id) {
         openTradeBtn.style.display = "inline-block";
       }
-
-      document.getElementById("profile-frame").classList.toggle("has-frame", Boolean(target.equipped_frame));
-      document.getElementById("profile-banner").style.filter = target.equipped_banner
-        ? "hue-rotate(18deg) brightness(1.15)"
-        : "";
 
       const { data: inv, error: invError } = await db
         .from("inventory")
