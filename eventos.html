@@ -117,6 +117,7 @@
     let meProfile = null;
     let allUsers = [];
     let allShopItems = [];
+    let eventsById = {};
 
     function escapeHtml(str) {
       return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -179,6 +180,15 @@
       return "Recompensa";
     }
 
+    function formatStartsIn(startsAt) {
+      const diff = new Date(startsAt).getTime() - Date.now();
+      if (diff <= 0) return "Começando agora";
+      const mins = Math.ceil(diff / 60000);
+      const hrs = Math.floor(mins / 60);
+      const remMins = mins % 60;
+      return hrs > 0 ? `Começa em ${hrs}h ${remMins}m` : `Começa em ${remMins}m`;
+    }
+
     function formatRemaining(endsAt) {
       const diff = new Date(endsAt).getTime() - Date.now();
       if (diff <= 0) return "Tempo esgotado";
@@ -199,10 +209,14 @@
     async function loadEvents() {
       const { data: events, error } = await db.from("events").select("*").order("created_at", { ascending: false });
       if (error) return (eventsListEl.innerHTML = `<p class="empty-msg">Erro ao carregar eventos: ${error.message}</p>`);
-      if (!events?.length) return (eventsListEl.innerHTML = `<p class="empty-msg">Nenhum evento ativo ou recente.</p>`);
+      if (!events?.length) {
+        eventsById = {};
+        return (eventsListEl.innerHTML = `<p class="empty-msg">Nenhum evento ativo ou recente.</p>`);
+      }
 
       const isAdmin = meProfile?.role === "admin";
       const userMap = Object.fromEntries(allUsers.map((u) => [u.id, u.username]));
+      eventsById = {};
 
       const cards = await Promise.all(events.map(async (ev) => {
         let currentEv = ev;
@@ -214,11 +228,21 @@
           }
         }
 
+        eventsById[currentEv.id] = currentEv;
+
+        const nowMs = Date.now();
+        const isScheduled = currentEv.status === "active" && new Date(currentEv.starts_at).getTime() > nowMs;
         const isFinished = currentEv.status === "finished";
         const isCancelled = currentEv.status === "cancelled";
-        const isActive = currentEv.status === "active";
+        const isActive = currentEv.status === "active" && !isScheduled;
 
-        const statusLabel = isFinished ? "Encerrado" : isCancelled ? "Cancelado" : "Em andamento";
+        const statusLabel = isFinished ? "Encerrado" : isCancelled ? "Cancelado" : isScheduled ? "Agendado" : "Em andamento";
+        const metaTimeText = isScheduled
+          ? formatStartsIn(currentEv.starts_at)
+          : isActive
+            ? formatRemaining(currentEv.ends_at)
+            : statusLabel;
+
         const cardClass = isFinished ? "finished" : isCancelled ? "cancelled" : "";
         const rewardsHtml = (currentEv.rewards || []).map((r) => `<span class="reward-pill">${escapeHtml(formatRewardPill(r))}</span>`).join("");
         const winnerName = currentEv.winner_id ? `@${userMap[currentEv.winner_id] || "jogador"}` : "Sem votos";
@@ -233,7 +257,7 @@
         const adminMenuHtml = isAdmin ? `
           <button type="button" class="btn-small event-more-btn" onclick="toggleEventMenu('${currentEv.id}')" aria-label="Gerenciar evento">...</button>
           <div id="menu-${currentEv.id}" class="event-more-menu" style="display:none;">
-            ${isActive ? `
+            ${currentEv.status === "active" ? `
               <button type="button" class="btn-small primary" onclick="endEventNow('${currentEv.id}')">Encerrar imediatamente</button>
               <button type="button" class="btn-small danger" onclick="cancelEvent('${currentEv.id}')">Cancelar evento</button>
             ` : ""}
@@ -255,7 +279,7 @@
             <div class="event-meta">
               <span>Concurso (votação)</span>
               <span>•</span>
-              <span>${isActive ? formatRemaining(currentEv.ends_at) : statusLabel}</span>
+              <span>${metaTimeText}</span>
             </div>
             <div class="rewards-list">${rewardsHtml || `<span class="empty-msg">Sem recompensas</span>`}</div>
 
@@ -266,6 +290,10 @@
             ` : isCancelled ? `
               <div class="cancelled-banner">
                 <strong>Evento cancelado pelo ADM.</strong> Nenhuma recompensa foi distribuída.
+              </div>
+            ` : isScheduled ? `
+              <div class="event-meta" style="padding: 10px 12px; border: 1px dashed var(--border); border-radius: 10px;">
+                Votos bloqueados até o início do evento (${new Date(currentEv.starts_at).toLocaleString("pt-BR")}).
               </div>
             ` : `
               <div class="vote-row">
@@ -321,6 +349,14 @@
     window.confirmVote = async (eventId) => {
       const sel = document.getElementById(`vote-select-${eventId}`);
       const msgEl = document.getElementById(`vote-msg-${eventId}`);
+      const ev = eventsById[eventId];
+
+      if (ev && Date.now() < new Date(ev.starts_at).getTime()) {
+        if (msgEl) msgEl.textContent = "A votação ainda não começou.";
+        await loadEvents();
+        return;
+      }
+
       const candidateId = sel?.value;
       if (!candidateId) return (msgEl.textContent = "Selecione um usuário antes de confirmar.");
       if (candidateId === meProfile?.id) return (msgEl.textContent = "Você não pode votar em si mesmo.");
