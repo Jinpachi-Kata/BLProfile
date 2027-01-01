@@ -6,171 +6,31 @@
   <title>BLProfile — Perfil Público</title>
   <link rel="stylesheet" href="style.css" />
   <style>
-    .search-bar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .search-bar input {
-      margin: 0;
-      flex: 1;
-      padding: 10px 12px;
-      font-size: 0.95rem;
-    }
-    .quick-players {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .player-chip {
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: #93c5fd;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .player-chip.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .profile-card {
-      overflow: hidden;
-    }
-    .profile-identity {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-    .avatar-wrap {
-      width: 76px;
-      height: 76px;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 3px solid var(--accent);
-      background: #1e293b;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.6rem;
-      font-weight: 800;
-      color: #93c5fd;
-    }
-    .avatar-wrap.framed {
-      border-color: #f59e0b;
-      box-shadow: 0 0 14px rgba(245, 158, 11, 0.55);
-    }
-    .avatar-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .profile-bio {
-      margin: 10px 0 0;
-      font-size: 0.92rem;
-      line-height: 1.45;
-      opacity: 0.9;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .xp-bar-wrap {
-      margin-top: 12px;
-      display: grid;
-      gap: 6px;
-    }
-    .xp-bar-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      color: #93c5fd;
-      font-weight: 600;
-    }
-    .xp-track {
-      height: 10px;
-      border-radius: 999px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      overflow: hidden;
-    }
-    .xp-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #2563eb, #38bdf8);
-      transition: width 0.25s ease;
-    }
-    .radar-layout {
-      display: grid;
-      grid-template-columns: minmax(240px, 340px) 1fr;
-      gap: 18px;
-      align-items: center;
-    }
-    @media (max-width: 720px) {
-      .radar-layout {
-        grid-template-columns: 1fr;
-      }
-    }
-    .radar-canvas-wrap {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-    #radar-canvas {
-      width: 100%;
-      max-width: 320px;
-      height: auto;
-      aspect-ratio: 1 / 1;
-      display: block;
-    }
-    .radar-legend {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 8px;
-    }
-    .radar-stat-item {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.88rem;
-    }
-    .radar-stat-item strong {
-      color: #60a5fa;
-      font-size: 0.98rem;
-    }
-    .trade-offer-list {
-      display: grid;
-      gap: 8px;
-      max-height: 280px;
-      overflow-y: auto;
-      margin: 10px 0 14px;
-    }
-    .trade-pick-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-    }
-    .trade-pick-row input[type="number"] {
-      width: 74px;
-      margin: 0;
-      padding: 6px 8px;
-      text-align: center;
-    }
+    .search-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .search-bar input { margin: 0; flex: 1; padding: 10px 12px; font-size: 0.95rem; }
+    .quick-players { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .player-chip { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: #93c5fd; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .player-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .profile-card { overflow: hidden; }
+    .profile-identity { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .avatar-wrap { width: 76px; height: 76px; border-radius: 50%; overflow: hidden; border: 3px solid var(--accent); background: #1e293b; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 800; color: #93c5fd; }
+    .avatar-wrap.framed { border-color: #f59e0b; box-shadow: 0 0 14px rgba(245, 158, 11, 0.55); }
+    .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .profile-bio { margin: 10px 0 0; font-size: 0.92rem; line-height: 1.45; opacity: 0.9; white-space: pre-wrap; word-break: break-word; }
+    .xp-bar-wrap { margin-top: 12px; display: grid; gap: 6px; }
+    .xp-bar-meta { display: flex; justify-content: space-between; font-size: 0.85rem; color: #93c5fd; font-weight: 600; }
+    .xp-track { height: 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2563eb, #38bdf8); transition: width 0.25s ease; }
+    .radar-layout { display: grid; grid-template-columns: minmax(240px, 340px) 1fr; gap: 18px; align-items: center; }
+    @media (max-width: 720px) { .radar-layout { grid-template-columns: 1fr; } }
+    .radar-canvas-wrap { display: flex; justify-content: center; align-items: center; }
+    #radar-canvas { width: 100%; max-width: 320px; height: auto; aspect-ratio: 1 / 1; display: block; }
+    .radar-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
+    .radar-stat-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; }
+    .radar-stat-item strong { color: #60a5fa; font-size: 0.98rem; }
+    .trade-offer-list { display: grid; gap: 8px; max-height: 280px; overflow-y: auto; margin: 10px 0 14px; }
+    .trade-pick-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); }
+    .trade-pick-row input[type="number"] { width: 74px; margin: 0; padding: 6px 8px; text-align: center; }
   </style>
 </head>
 <body class="dashboard">
@@ -185,15 +45,8 @@
 
   <section class="section-card">
     <form id="search-form" class="search-bar">
-      <input
-        id="search-nick"
-        type="text"
-        placeholder="Buscar jogador por @nickname (ex: kata, katanerfado)..."
-        autocomplete="off"
-      />
-      <button type="submit" class="btn-small primary" style="width: auto; padding: 10px 14px;">
-        Buscar
-      </button>
+      <input id="search-nick" type="text" placeholder="Buscar jogador por @nickname..." autocomplete="off" />
+      <button type="submit" class="btn-small primary" style="width: auto; padding: 10px 14px;">Buscar</button>
     </form>
     <div id="quick-players" class="quick-players"></div>
   </section>
@@ -207,34 +60,19 @@
         <div class="avatar-wrap" id="avatar-box">?</div>
         <div>
           <div class="user-title" id="equipped-title">Sem título equipado</div>
-          <div class="username-row">
-            <h2 id="username">@jogador</h2>
-            <span class="badge-adm" id="adm-badge" style="display: none;">ADM</span>
-            <span class="item-tag" id="lvl-badge">LV 1</span>
-          </div>
+          <div class="username-row"><h2 id="username">@jogador</h2><span class="badge-adm" id="adm-badge" style="display: none;">ADM</span><span class="item-tag" id="lvl-badge">LV 1</span></div>
           <p class="profile-bio" id="profile-bio-text" style="display: none;"></p>
         </div>
       </div>
-
       <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-        <button type="button" id="open-trade-btn" class="btn-small primary" style="display: none;">
-          Propor Trade
-        </button>
-        <div class="wallet">
-          <span>Saldo público</span>
-          <strong id="balance">0 ¥</strong>
-        </div>
+        <button type="button" id="open-trade-btn" class="btn-small primary" style="display: none;">Propor Trade</button>
+        <div class="wallet"><span>Saldo público</span><strong id="balance">0 ¥</strong></div>
       </div>
     </div>
     <div class="profile-info" style="padding-top: 0;">
       <div class="xp-bar-wrap" style="width: 100%;">
-        <div class="xp-bar-meta">
-          <span id="xp-level-label">Level 1</span>
-          <span id="xp-progress-label">0 / 100 XP</span>
-        </div>
-        <div class="xp-track">
-          <div class="xp-fill" id="xp-fill"></div>
-        </div>
+        <div class="xp-bar-meta"><span id="xp-level-label">Level 1</span><span id="xp-progress-label">0 / 100 XP</span></div>
+        <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
       </div>
     </div>
   </section>
@@ -242,25 +80,18 @@
   <section class="section-card" id="sec-radar" style="display: none;">
     <h3>Radar de Atributos &amp; Overall</h3>
     <div class="radar-layout">
-      <div class="radar-canvas-wrap">
-        <canvas id="radar-canvas" width="320" height="320"></canvas>
-      </div>
+      <div class="radar-canvas-wrap"><canvas id="radar-canvas" width="320" height="320"></canvas></div>
       <div class="radar-legend" id="radar-legend"></div>
     </div>
   </section>
 
   <section class="section-card" id="trade-composer" style="display: none; border-color: #2563eb;">
     <h3 id="trade-composer-title">Propor Trade</h3>
-    <p class="empty-msg" style="margin-bottom: 12px;">
-      Escolha o que você oferece agora. Depois o outro jogador responde com a oferta dele e os dois confirmam.
-    </p>
-
+    <p class="empty-msg" style="margin-bottom: 12px;">Escolha o que você oferece agora. Depois o outro jogador responde com a oferta dele e os dois confirmam.</p>
     <label for="offer-yen">Dinheiro (¥) que você oferece (seu saldo: <span id="my-yen-avail">0</span> ¥)</label>
     <input id="offer-yen" type="number" min="0" value="0" />
-
     <label>Seus itens disponíveis para ofertar (coloque a quantidade):</label>
     <div id="my-trade-items" class="trade-offer-list"></div>
-
     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
       <button type="button" id="send-trade-btn" class="btn-small primary">Enviar Proposta</button>
       <button type="button" id="cancel-composer-btn" class="btn-small danger">Fechar</button>
@@ -268,585 +99,194 @@
     <div id="trade-composer-msg" class="adm-msg"></div>
   </section>
 
-  <section class="section-card" id="sec-collectibles" style="display: none;">
-    <h3>Colecionáveis</h3>
-    <div id="collectibles-list"><p class="empty-msg">Nenhum colecionável na vitrine ainda.</p></div>
-  </section>
-
-  <section class="section-card" id="sec-cosmetics" style="display: none;">
-    <h3>Cosméticos</h3>
-    <div id="cosmetics-list"><p class="empty-msg">Nenhum cosmético exibido ainda.</p></div>
-  </section>
-
-  <section class="section-card" id="sec-consumables" style="display: none;">
-    <h3>Consumíveis</h3>
-    <div id="consumables-list"><p class="empty-msg">Nenhum consumível no inventário.</p></div>
-  </section>
+  <section class="section-card" id="sec-collectibles" style="display: none;"><h3>Colecionáveis</h3><div id="collectibles-list"><p class="empty-msg">Nenhum colecionável na vitrine ainda.</p></div></section>
+  <section class="section-card" id="sec-cosmetics" style="display: none;"><h3>Cosméticos</h3><div id="cosmetics-list"><p class="empty-msg">Nenhum cosmético exibido ainda.</p></div></section>
+  <section class="section-card" id="sec-consumables" style="display: none;"><h3>Consumíveis</h3><div id="consumables-list"><p class="empty-msg">Nenhum consumível no inventário.</p></div></section>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
   <script>
-    const DEFAULT_BG = "#0f172a";
-    const DEFAULT_TEXT = "#f1f5f9";
+    const DEFAULT_BG = "#0f172a", DEFAULT_TEXT = "#f1f5f9";
     const UNIQUE_RARITIES = new Set(["Limited", "Egoist", "New Gen", "Word Class"]);
     const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-    const POSITION_THEME = {
-      ATA:    { label: "Ata",    fill: "rgba(34, 197, 94, 0.34)",  stroke: "#22c55e", labels: ["Ataque", "Chute", "Drible", "Domínio", "Passe", "Defesa"] },
-      MC_DUO: { label: "Mc/Duo", fill: "rgba(168, 85, 247, 0.34)", stroke: "#a855f7", labels: ["Ataque", "Chute", "Drible", "Domínio", "Passe", "Defesa"] },
-      DEF:    { label: "Def",    fill: "rgba(236, 72, 153, 0.34)", stroke: "#ec4899", labels: ["Ataque", "Chute", "Drible", "Domínio", "Passe", "Defesa"] },
-      GK:     { label: "Gk",     fill: "rgba(59, 130, 246, 0.34)", stroke: "#3b82f6", labels: ["Posicionamento", "Saída de Bola", "Passe", "Recuo", "Defesa", "Reflexo"] },
-      P_L:    { label: "P/L",    fill: "rgba(249, 115, 22, 0.34)", stroke: "#f97316", labels: ["Ataque", "Chute", "Drible", "Domínio", "Passe", "Defesa"] }
+    const POSITION_CONFIG = {
+      ATA:    { label: "Ata",    color: "#22c55e", fill: "rgba(34, 197, 94, 0.34)",  stroke: "#22c55e", labels: ["Off ball", "Finalização", "Drible", "Domínio", "Passe", "Arrancada"] },
+      MC_DUO: { label: "Mc/Duo", color: "#a855f7", fill: "rgba(168, 85, 247, 0.34)", stroke: "#a855f7", labels: ["Passe", "Domínio", "Visão de jogo", "Off ball", "Condução", "Drible"] },
+      DEF:    { label: "Def",    color: "#ec4899", fill: "rgba(236, 72, 153, 0.34)", stroke: "#ec4899", labels: ["Off ball", "Desarme", "Transição", "Pressão", "Passe", "Domínio"] },
+      P_L:    { label: "P/L",    color: "#f97316", fill: "rgba(249, 115, 22, 0.34)", stroke: "#f97316", labels: ["Off ball", "Desarme", "Domínio", "Passe", "Drible", "Transição"] },
+      GK:     { label: "Gk",     color: "#3b82f6", fill: "rgba(59, 130, 246, 0.34)", stroke: "#3b82f6", labels: ["Posicionamento", "Saída de Bola", "Passe", "Recuo", "Defesa", "Reflexo"] }
     };
 
-    const statusEl = document.getElementById("public-status");
-    const searchInput = document.getElementById("search-nick");
-    const quickPlayersEl = document.getElementById("quick-players");
-    const collectiblesEl = document.getElementById("collectibles-list");
-    const cosmeticsEl = document.getElementById("cosmetics-list");
-    const consumablesEl = document.getElementById("consumables-list");
+    const statusEl = document.getElementById("public-status"), searchInput = document.getElementById("search-nick"), quickPlayersEl = document.getElementById("quick-players");
+    const collectiblesEl = document.getElementById("collectibles-list"), cosmeticsEl = document.getElementById("cosmetics-list"), consumablesEl = document.getElementById("consumables-list");
+    const openTradeBtn = document.getElementById("open-trade-btn"), tradeComposer = document.getElementById("trade-composer"), myTradeItemsEl = document.getElementById("my-trade-items"), offerYenInput = document.getElementById("offer-yen"), composerMsg = document.getElementById("trade-composer-msg");
 
-    const openTradeBtn = document.getElementById("open-trade-btn");
-    const tradeComposer = document.getElementById("trade-composer");
-    const myTradeItemsEl = document.getElementById("my-trade-items");
-    const offerYenInput = document.getElementById("offer-yen");
-    const composerMsg = document.getElementById("trade-composer-msg");
+    let cachedPlayers = [], currentMe = null, currentTarget = null, myInventory = [];
 
-    let cachedPlayers = [];
-    let currentMe = null;
-    let currentTarget = null;
-    let myInventory = [];
-
-    function roundHalfUp(val) {
-      return Math.floor(Number(val) + 0.5);
-    }
-
-    function clampStat(val) {
-      const n = Number(val);
-      if (!Number.isFinite(n)) return 76;
-      return Math.min(99, Math.max(76, Math.round(n)));
-    }
-
+    function roundHalfUp(val) { return Math.floor(Number(val) + 0.5); }
+    function clampStat(val) { const n = Number(val); return Number.isFinite(n) ? Math.min(99, Math.max(76, Math.round(n))) : 76; }
     function xpNeededForLevel(level) {
       const lvl = Math.max(1, Number(level) || 1);
       if (lvl <= 1) return 100;
       let req = 100;
-      for (let i = 2; i <= lvl; i++) {
-        req = Math.max(1, roundHalfUp(req * 1.1));
-      }
+      for (let i = 2; i <= lvl; i++) req = Math.max(1, roundHalfUp(req * 1.1));
       return req;
     }
-
     function renderXpBar(level, xp) {
-      const lvl = Math.max(1, Number(level) || 1);
-      const curXp = Math.max(0, Number(xp) || 0);
-      const req = xpNeededForLevel(lvl);
-      const pct = Math.min(100, Math.max(0, (curXp / req) * 100));
-
+      const lvl = Math.max(1, Number(level) || 1), curXp = Math.max(0, Number(xp) || 0), req = xpNeededForLevel(lvl);
       document.getElementById("lvl-badge").textContent = `LV ${lvl}`;
       document.getElementById("xp-level-label").textContent = `Level ${lvl}`;
       document.getElementById("xp-progress-label").textContent = `${curXp} / ${req} XP`;
-      document.getElementById("xp-fill").style.width = `${pct}%`;
+      document.getElementById("xp-fill").style.width = `${Math.min(100, Math.max(0, (curXp / req) * 100))}%`;
     }
-
-    function hexToRgba(hex, alpha) {
-      const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || "");
-      if (!m) return `rgba(96, 165, 250, ${alpha})`;
-      return `rgba(${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)}, ${alpha})`;
-    }
-
     function renderHexRadar(target) {
-      const pos = POSITION_THEME[target.player_position] ? target.player_position : "ATA";
-      const theme = POSITION_THEME[pos];
-      const rawVals = [
-        clampStat(target.attr_attack),
-        clampStat(target.attr_shooting),
-        clampStat(target.attr_dribbling),
-        clampStat(target.attr_control),
-        clampStat(target.attr_passing),
-        clampStat(target.attr_defense)
-      ];
+      const pos = POSITION_CONFIG[target.player_position] ? target.player_position : "ATA";
+      const cfg = POSITION_CONFIG[pos];
+      const rawVals = [target.attr_attack, target.attr_shooting, target.attr_dribbling, target.attr_control, target.attr_passing, target.attr_defense].map(clampStat);
       const letters = ["A", "B", "C", "D", "E", "F"];
-      const stats = letters.map((key, i) => ({ key, label: theme.labels[i], val: rawVals[i] }));
+      const stats = letters.map((key, i) => ({ key, label: cfg.labels[i], val: rawVals[i] }));
       const ovr = roundHalfUp(rawVals.reduce((s, x) => s + x, 0) / 6);
 
-      const legendEl = document.getElementById("radar-legend");
-      legendEl.innerHTML =
-        `<div class="radar-stat-item" style="grid-column: 1 / -1; border-color: ${theme.stroke};">` +
-          `<span>Posição</span><strong style="color: ${theme.stroke};">${theme.label} • OVR ${ovr}</strong>` +
-        `</div>` +
-        stats.map((s) => `
-          <div class="radar-stat-item">
-            <span><strong>${s.key}</strong> • ${s.label}</span>
-            <strong style="color: ${theme.stroke};">${s.val}</strong>
-          </div>
-        `).join("");
+      document.getElementById("radar-legend").innerHTML =
+        `<div class="radar-stat-item" style="grid-column: 1 / -1; border-color: ${cfg.stroke};"><span>Posição</span><strong style="color:${cfg.stroke};">${cfg.label} • OVR ${ovr}</strong></div>` +
+        stats.map((s) => `<div class="radar-stat-item"><span><strong>${s.key}</strong> • ${s.label}</span><strong style="color:${cfg.stroke};">${s.val}</strong></div>`).join("");
 
-      const canvas = document.getElementById("radar-canvas");
-      const ctx = canvas.getContext("2d");
-      const w = canvas.width;
-      const h = canvas.height;
-      const cx = w / 2;
-      const cy = h / 2;
-
-      const minRadius = 26;
-      const maxRadius = Math.min(w, h) * 0.37;
-      const labelRadius = maxRadius + 22;
-
+      const canvas = document.getElementById("radar-canvas"), ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2, minRadius = 26, maxRadius = Math.min(w, h) * 0.37, labelRadius = maxRadius + 22;
       ctx.clearRect(0, 0, w, h);
-
       const angleFor = (idx) => -Math.PI / 2 + (idx * Math.PI * 2) / 6;
 
       [76, 84, 91, 99].forEach((val, ringIdx) => {
-        const t = (val - 76) / (99 - 76);
-        const r = minRadius + t * (maxRadius - minRadius);
+        const r = minRadius + ((val - 76) / 23) * (maxRadius - minRadius);
         ctx.beginPath();
-        for (let i = 0; i < 6; i++) {
-          const a = angleFor(i);
-          const x = cx + Math.cos(a) * r;
-          const y = cy + Math.sin(a) * r;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.closePath();
-        ctx.strokeStyle = ringIdx === 3 ? "rgba(148, 163, 184, 0.55)" : "rgba(148, 163, 184, 0.22)";
-        ctx.lineWidth = ringIdx === 3 ? 1.5 : 1;
-        ctx.stroke();
+        for (let i = 0; i < 6; i++) { const a = angleFor(i), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+        ctx.closePath(); ctx.strokeStyle = ringIdx === 3 ? "rgba(148, 163, 184, 0.55)" : "rgba(148, 163, 184, 0.22)"; ctx.lineWidth = ringIdx === 3 ? 1.5 : 1; ctx.stroke();
       });
-
-      for (let i = 0; i < 6; i++) {
-        const a = angleFor(i);
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.cos(a) * maxRadius, cy + Math.sin(a) * maxRadius);
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-
+      for (let i = 0; i < 6; i++) { const a = angleFor(i); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * maxRadius, cy + Math.sin(a) * maxRadius); ctx.strokeStyle = "rgba(148, 163, 184, 0.22)"; ctx.lineWidth = 1; ctx.stroke(); }
       ctx.beginPath();
-      stats.forEach((s, i) => {
-        const t = (s.val - 76) / (99 - 76);
-        const r = minRadius + t * (maxRadius - minRadius);
-        const a = angleFor(i);
-        const x = cx + Math.cos(a) * r;
-        const y = cy + Math.sin(a) * r;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.closePath();
-      ctx.fillStyle = theme.fill || hexToRgba(theme.stroke, 0.34);
-      ctx.fill();
-      ctx.strokeStyle = theme.stroke;
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
+      stats.forEach((s, i) => { const r = minRadius + ((s.val - 76) / 23) * (maxRadius - minRadius); const a = angleFor(i), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+      ctx.closePath(); ctx.fillStyle = cfg.fill; ctx.fill(); ctx.strokeStyle = cfg.stroke; ctx.lineWidth = 2.5; ctx.stroke();
 
-      ctx.font = "700 14px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      stats.forEach((s, i) => {
-        const a = angleFor(i);
-        const x = cx + Math.cos(a) * labelRadius;
-        const y = cy + Math.sin(a) * labelRadius;
-        ctx.fillStyle = "#e2e8f0";
-        ctx.fillText(s.key, x, y);
-      });
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, 20, 0, Math.PI * 2);
-      ctx.fillStyle = "#0f172a";
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = theme.stroke;
-      ctx.stroke();
-
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "800 15px system-ui, sans-serif";
-      ctx.fillText(String(ovr), cx, cy + 0.5);
+      ctx.font = "700 14px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      stats.forEach((s, i) => { const a = angleFor(i); ctx.fillStyle = "#e2e8f0"; ctx.fillText(s.key, cx + Math.cos(a) * labelRadius, cy + Math.sin(a) * labelRadius); });
+      ctx.beginPath(); ctx.arc(cx, cy, 20, 0, Math.PI * 2); ctx.fillStyle = "#0f172a"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = cfg.stroke; ctx.stroke();
+      ctx.fillStyle = "#f8fafc"; ctx.font = "800 15px system-ui, sans-serif"; ctx.fillText(String(ovr), cx, cy + 0.5);
     }
 
-    function safeHex(val, fallback) {
-      return /^#[0-9a-fA-F]{6}$/.test(String(val || "")) ? val : fallback;
-    }
-
-    function slugifyBanner(raw) {
-      return String(raw || "")
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9-_]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-    }
-
+    function safeHex(val, fallback) { return /^#[0-9a-fA-F]{6}$/.test(String(val || "")) ? val : fallback; }
+    function slugifyBanner(raw) { return String(raw || "").trim().toLowerCase().replace(/[^a-z0-9-_]+/g, "-").replace(/^-+|-+$/g, ""); }
     async function applyEquippedBanner(bannerEl, equippedBanner) {
-      if (!equippedBanner) {
-        bannerEl.style.backgroundImage = "";
-        bannerEl.style.filter = "";
-        return;
-      }
-
+      if (!equippedBanner) { bannerEl.style.backgroundImage = ""; bannerEl.style.filter = ""; return; }
       let rawName = String(equippedBanner);
-      if (UUID_RE.test(rawName)) {
-        const { data: item } = await db
-          .from("shop_items")
-          .select("name")
-          .eq("id", rawName)
-          .maybeSingle();
-        if (item?.name) rawName = item.name;
-      }
-
+      if (UUID_RE.test(rawName)) { const { data: item } = await db.from("shop_items").select("name").eq("id", rawName).maybeSingle(); if (item?.name) rawName = item.name; }
       const slug = slugifyBanner(rawName);
-      bannerEl.style.filter = "hue-rotate(18deg) brightness(1.15)";
       if (!slug) return;
-
-      const { data } = db.storage.from("profile-media").getPublicUrl(`banners/${slug}.webp`);
-      const imgUrl = data?.publicUrl;
+      const imgUrl = db.storage.from("profile-media").getPublicUrl(`banners/${slug}.webp`)?.data?.publicUrl;
       if (!imgUrl) return;
-
       const probe = new Image();
-      probe.onload = () => {
-        bannerEl.style.backgroundImage = `url("${imgUrl}")`;
-        bannerEl.style.backgroundSize = "cover";
-        bannerEl.style.backgroundPosition = "center";
-        bannerEl.style.filter = "";
-      };
-      probe.onerror = () => {
-        bannerEl.style.backgroundImage = "";
-      };
+      probe.onload = () => { bannerEl.style.backgroundImage = `url("${imgUrl}")`; bannerEl.style.backgroundSize = "cover"; bannerEl.style.backgroundPosition = "center"; bannerEl.style.filter = ""; };
+      probe.onerror = () => { bannerEl.style.backgroundImage = ""; };
       probe.src = imgUrl;
     }
-
-    function rarityClass(rarity) {
-      return "rarity-" + String(rarity || "Comum").toLowerCase().replace(/\s+/g, "-");
-    }
-
-    function normalizeNick(raw) {
-      return String(raw || "").trim().toLowerCase().replace(/^@/, "");
-    }
-
-    function getTargetNick() {
-      const params = new URLSearchParams(window.location.search);
-      return normalizeNick(params.get("u") || params.get("user"));
-    }
-
-    function setUrlNick(nick) {
-      const url = new URL(window.location.href);
-      url.searchParams.set("u", nick);
-      window.history.replaceState({}, "", url);
-    }
-
-    function hideProfileSections() {
-      document.getElementById("profile-frame").style.display = "none";
-      document.getElementById("sec-radar").style.display = "none";
-      document.getElementById("sec-collectibles").style.display = "none";
-      document.getElementById("sec-cosmetics").style.display = "none";
-      document.getElementById("sec-consumables").style.display = "none";
-      document.getElementById("adm-badge").style.display = "none";
-      openTradeBtn.style.display = "none";
-      tradeComposer.style.display = "none";
-    }
+    function rarityClass(rarity) { return "rarity-" + String(rarity || "Comum").toLowerCase().replace(/\s+/g, "-"); }
+    function normalizeNick(raw) { return String(raw || "").trim().toLowerCase().replace(/^@/, ""); }
+    function getTargetNick() { return normalizeNick(new URLSearchParams(window.location.search).get("u") || new URLSearchParams(window.location.search).get("user")); }
+    function setUrlNick(nick) { const url = new URL(window.location.href); url.searchParams.set("u", nick); window.history.replaceState({}, "", url); }
+    function hideProfileSections() { ["profile-frame","sec-radar","sec-collectibles","sec-cosmetics","sec-consumables","adm-badge","open-trade-btn","trade-composer"].forEach((id) => (document.getElementById(id).style.display = "none")); }
 
     function renderQuickPlayers(activeNick) {
-      if (!cachedPlayers.length) {
-        quickPlayersEl.innerHTML = "";
-        return;
-      }
-
-      quickPlayersEl.innerHTML = cachedPlayers.map((p) => {
-        const isActive = p.username === activeNick;
-        return `
-          <button type="button" class="player-chip ${isActive ? "active" : ""}" data-nick="${p.username}">
-            @${p.username}${p.role === "admin" ? " ★" : ""}
-          </button>
-        `;
-      }).join("");
-
-      quickPlayersEl.querySelectorAll(".player-chip").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const nick = btn.dataset.nick;
-          searchInput.value = nick;
-          setUrlNick(nick);
-          viewPlayer(nick);
-        });
-      });
+      quickPlayersEl.innerHTML = cachedPlayers.map((p) => `<button type="button" class="player-chip ${p.username === activeNick ? "active" : ""}" data-nick="${p.username}">@${p.username}${p.role === "admin" ? " ★" : ""}</button>`).join("");
+      quickPlayersEl.querySelectorAll(".player-chip").forEach((btn) => btn.addEventListener("click", () => { searchInput.value = btn.dataset.nick; setUrlNick(btn.dataset.nick); viewPlayer(btn.dataset.nick); }));
     }
 
     function renderPublicGroup(targetEl, rows, emptyText) {
-      if (!rows.length) {
-        targetEl.innerHTML = `<p class="empty-msg">${emptyText}</p>`;
-        return;
-      }
-
+      if (!rows.length) return (targetEl.innerHTML = `<p class="empty-msg">${emptyText}</p>`);
       targetEl.innerHTML = `<div class="inv-grid">${rows.map(({ quantity, shop_items: item }) => {
         const rarity = item.rarity || "Comum";
-        const uniqueTag = UNIQUE_RARITIES.has(rarity) ? `<span class="item-tag">Único</span>` : "";
-
-        return `
-          <div class="inv-card">
-            <div class="item-meta-row">
-              <span class="rarity-badge ${rarityClass(rarity)}">${rarity}</span>
-              ${uniqueTag}
-              ${quantity > 1 ? `<span class="badge-adm">x${quantity}</span>` : ""}
-            </div>
-            <div>
-              <strong>${item.name}</strong>
-              <small>${item.description || ""}</small>
-            </div>
-          </div>
-        `;
+        return `<div class="inv-card"><div class="item-meta-row"><span class="rarity-badge ${rarityClass(rarity)}">${rarity}</span>${UNIQUE_RARITIES.has(rarity) ? `<span class="item-tag">Único</span>` : ""}${quantity > 1 ? `<span class="badge-adm">x${quantity}</span>` : ""}</div><div><strong>${item.name}</strong><small>${item.description || ""}</small></div></div>`;
       }).join("")}</div>`;
     }
 
     function renderMyOfferPicker() {
       document.getElementById("my-yen-avail").textContent = currentMe?.balance ?? 0;
-      offerYenInput.max = currentMe?.balance ?? 0;
-      offerYenInput.value = 0;
-      composerMsg.textContent = "";
-
-      if (!myInventory.length) {
-        myTradeItemsEl.innerHTML = `<p class="empty-msg">Você não possui itens no inventário para ofertar.</p>`;
-        return;
-      }
-
-      myTradeItemsEl.innerHTML = myInventory.map(({ quantity, shop_items: item }) => {
-        const rarity = item.rarity || "Comum";
-        return `
-          <div class="trade-pick-row">
-            <div>
-              <span class="rarity-badge ${rarityClass(rarity)}">${rarity}</span>
-              <strong style="display:block; margin-top:4px;">${item.name}</strong>
-              <small style="color:var(--muted);">Você tem: ${quantity}</small>
-            </div>
-            <input
-              type="number"
-              class="offer-qty-input"
-              data-item-id="${item.id}"
-              min="0"
-              max="${quantity}"
-              value="0"
-            />
-          </div>
-        `;
-      }).join("");
+      offerYenInput.max = currentMe?.balance ?? 0; offerYenInput.value = 0; composerMsg.textContent = "";
+      myTradeItemsEl.innerHTML = myInventory.length ? myInventory.map(({ quantity, shop_items: item }) => `<div class="trade-pick-row"><div><span class="rarity-badge ${rarityClass(item.rarity)}">${item.rarity || "Comum"}</span><strong style="display:block; margin-top:4px;">${item.name}</strong><small style="color:var(--muted);">Você tem: ${quantity}</small></div><input type="number" class="offer-qty-input" data-item-id="${item.id}" min="0" max="${quantity}" value="0" /></div>`).join("") : `<p class="empty-msg">Você não possui itens no inventário para ofertar.</p>`;
     }
 
     async function viewPlayer(rawNick) {
       const targetNick = normalizeNick(rawNick);
       renderQuickPlayers(targetNick);
+      if (!targetNick) { hideProfileSections(); statusEl.textContent = "Digite um nickname ou toque em um jogador acima."; return; }
+      statusEl.textContent = `Buscando @${targetNick}...`; hideProfileSections();
 
-      if (!targetNick) {
-        hideProfileSections();
-        statusEl.textContent = "Digite um nickname ou toque em um jogador acima.";
-        return;
-      }
-
-      statusEl.textContent = `Buscando @${targetNick}...`;
-      hideProfileSections();
-
-      const { data: target, error } = await db
-        .from("profiles")
+      const { data: target, error } = await db.from("profiles")
         .select("id, username, role, balance, level, xp, player_position, attr_attack, attr_shooting, attr_dribbling, attr_control, attr_passing, attr_defense, equipped_title, equipped_frame, equipped_banner, bio, avatar_url, bg_color, text_color")
-        .eq("username", targetNick)
-        .maybeSingle();
+        .eq("username", targetNick).maybeSingle();
 
-      if (error) {
-        statusEl.textContent = "Erro ao buscar perfil: " + error.message;
-        return;
-      }
+      if (error) return (statusEl.textContent = "Erro ao buscar perfil: " + error.message);
+      if (!target) return (statusEl.textContent = `Jogador @${targetNick} não encontrado.`);
 
-      if (!target) {
-        statusEl.textContent = `Jogador @${targetNick} não encontrado.`;
-        return;
-      }
-
-      currentTarget = target;
-      document.title = `BLProfile — @${target.username}`;
-      statusEl.textContent = `Exibindo vitrine pública de @${target.username}.`;
-
-      const frameEl = document.getElementById("profile-frame");
-      const bannerEl = document.getElementById("profile-banner");
-      const avatarBox = document.getElementById("avatar-box");
-      const bioEl = document.getElementById("profile-bio-text");
-
-      frameEl.style.display = "block";
-      frameEl.style.background = safeHex(target.bg_color, DEFAULT_BG);
-      frameEl.style.color = safeHex(target.text_color, DEFAULT_TEXT);
-      frameEl.classList.toggle("has-frame", Boolean(target.equipped_frame));
-
+      currentTarget = target; document.title = `BLProfile — @${target.username}`; statusEl.textContent = `Exibindo vitrine pública de @${target.username}.`;
+      const frameEl = document.getElementById("profile-frame"), bannerEl = document.getElementById("profile-banner"), avatarBox = document.getElementById("avatar-box"), bioEl = document.getElementById("profile-bio-text");
+      frameEl.style.display = "block"; frameEl.style.background = safeHex(target.bg_color, DEFAULT_BG); frameEl.style.color = safeHex(target.text_color, DEFAULT_TEXT); frameEl.classList.toggle("has-frame", Boolean(target.equipped_frame));
       avatarBox.classList.toggle("framed", Boolean(target.equipped_frame));
-      if (target.avatar_url) {
-        avatarBox.innerHTML = `<img src="${target.avatar_url}" alt="@${target.username}" />`;
-      } else {
-        avatarBox.textContent = (target.username || "?").slice(0, 1).toUpperCase();
-      }
-
-      const cleanBio = String(target.bio || "").trim();
-      if (cleanBio) {
-        bioEl.textContent = cleanBio;
-        bioEl.style.display = "block";
-      } else {
-        bioEl.textContent = "";
-        bioEl.style.display = "none";
-      }
-
+      avatarBox.innerHTML = target.avatar_url ? `<img src="${target.avatar_url}" alt="@${target.username}" />` : (target.username || "?").slice(0, 1).toUpperCase();
+      const cleanBio = String(target.bio || "").trim(); bioEl.textContent = cleanBio; bioEl.style.display = cleanBio ? "block" : "none";
       applyEquippedBanner(bannerEl, target.equipped_banner);
 
       document.getElementById("username").textContent = "@" + target.username;
       document.getElementById("balance").textContent = (target.balance ?? 0) + " ¥";
       document.getElementById("equipped-title").textContent = target.equipped_title || "Sem título equipado";
       renderXpBar(target.level, target.xp);
+      document.getElementById("sec-radar").style.display = "block"; renderHexRadar(target);
+      if (target.role === "admin") document.getElementById("adm-badge").style.display = "inline-block";
+      if (currentMe && target.id !== currentMe.id) openTradeBtn.style.display = "inline-block";
 
-      document.getElementById("sec-radar").style.display = "block";
-      renderHexRadar(target);
-
-      if (target.role === "admin") {
-        document.getElementById("adm-badge").style.display = "inline-block";
-      }
-
-      if (currentMe && target.id !== currentMe.id) {
-        openTradeBtn.style.display = "inline-block";
-      }
-
-      const { data: inv, error: invError } = await db
-        .from("inventory")
-        .select("quantity, shop_items(id, name, description, category, rarity)")
-        .eq("user_id", target.id)
-        .gt("quantity", 0);
-
-      document.getElementById("sec-collectibles").style.display = "block";
-      document.getElementById("sec-cosmetics").style.display = "block";
-      document.getElementById("sec-consumables").style.display = "block";
-
-      if (invError) {
-        collectiblesEl.innerHTML = `<p class="empty-msg">Inventário restrito por RLS (${invError.message}).</p>`;
-        cosmeticsEl.innerHTML = "";
-        consumablesEl.innerHTML = "";
-        return;
-      }
+      const { data: inv, error: invError } = await db.from("inventory").select("quantity, shop_items(id, name, description, category, rarity)").eq("user_id", target.id).gt("quantity", 0);
+      ["sec-collectibles","sec-cosmetics","sec-consumables"].forEach((id) => (document.getElementById(id).style.display = "block"));
+      if (invError) { collectiblesEl.innerHTML = `<p class="empty-msg">Inventário restrito por RLS (${invError.message}).</p>`; cosmeticsEl.innerHTML = ""; consumablesEl.innerHTML = ""; return; }
 
       const items = (inv || []).filter((r) => r.shop_items);
-      renderPublicGroup(
-        collectiblesEl,
-        items.filter((r) => r.shop_items.category === "collectible"),
-        "Nenhum colecionável na vitrine ainda."
-      );
-      renderPublicGroup(
-        cosmeticsEl,
-        items.filter((r) => r.shop_items.category === "cosmetic"),
-        "Nenhum cosmético exibido ainda."
-      );
-      renderPublicGroup(
-        consumablesEl,
-        items.filter((r) => r.shop_items.category === "consumable"),
-        "Nenhum consumível no inventário."
-      );
+      renderPublicGroup(collectiblesEl, items.filter((r) => r.shop_items.category === "collectible"), "Nenhum colecionável na vitrine ainda.");
+      renderPublicGroup(cosmeticsEl, items.filter((r) => r.shop_items.category === "cosmetic"), "Nenhum cosmético exibido ainda.");
+      renderPublicGroup(consumablesEl, items.filter((r) => r.shop_items.category === "consumable"), "Nenhum consumível no inventário.");
     }
 
-    openTradeBtn.addEventListener("click", () => {
-      if (!currentTarget) return;
-      document.getElementById("trade-composer-title").textContent = `Propor Trade para @${currentTarget.username}`;
-      renderMyOfferPicker();
-      tradeComposer.style.display = "block";
-      tradeComposer.scrollIntoView({ behavior: "smooth" });
-    });
-
-    document.getElementById("cancel-composer-btn").addEventListener("click", () => {
-      tradeComposer.style.display = "none";
-    });
-
+    openTradeBtn.addEventListener("click", () => { document.getElementById("trade-composer-title").textContent = `Propor Trade para @${currentTarget.username}`; renderMyOfferPicker(); tradeComposer.style.display = "block"; tradeComposer.scrollIntoView({ behavior: "smooth" }); });
+    document.getElementById("cancel-composer-btn").addEventListener("click", () => (tradeComposer.style.display = "none"));
     document.getElementById("send-trade-btn").addEventListener("click", async () => {
-      if (!currentTarget || !currentMe) return;
-
       const yen = Math.max(0, Math.floor(Number(offerYenInput.value) || 0));
-      if (yen > (currentMe.balance ?? 0)) {
-        composerMsg.textContent = "Você não tem esse saldo em ¥.";
-        return;
-      }
-
-      const items = [];
-      let invalidQty = false;
-      myTradeItemsEl.querySelectorAll(".offer-qty-input").forEach((inp) => {
-        const qty = Math.max(0, Math.floor(Number(inp.value) || 0));
-        const max = Number(inp.max) || 0;
-        if (qty > max) invalidQty = true;
-        if (qty > 0) items.push({ item_id: inp.dataset.itemId, quantity: qty });
-      });
-
-      if (invalidQty) {
-        composerMsg.textContent = "Quantidade maior do que você possui.";
-        return;
-      }
-
-      if (yen === 0 && items.length === 0) {
-        composerMsg.textContent = "Ofereça pelo menos 1 item ou algum valor em ¥.";
-        return;
-      }
-
+      if (yen > (currentMe?.balance ?? 0)) return (composerMsg.textContent = "Você não tem esse saldo em ¥.");
+      const items = []; let invalidQty = false;
+      myTradeItemsEl.querySelectorAll(".offer-qty-input").forEach((inp) => { const qty = Math.max(0, Math.floor(Number(inp.value) || 0)); if (qty > (Number(inp.max) || 0)) invalidQty = true; if (qty > 0) items.push({ item_id: inp.dataset.itemId, quantity: qty }); });
+      if (invalidQty) return (composerMsg.textContent = "Quantidade maior do que você possui.");
+      if (yen === 0 && items.length === 0) return (composerMsg.textContent = "Ofereça pelo menos 1 item ou algum valor em ¥.");
       composerMsg.textContent = "Enviando proposta de trade...";
-      const { error } = await db.rpc("create_trade", {
-        target_receiver_id: currentTarget.id,
-        offer_yen: yen,
-        offer_items: items
-      });
-
-      if (error) {
-        composerMsg.textContent = "Erro: " + error.message;
-        return;
-      }
-
+      const { error } = await db.rpc("create_trade", { target_receiver_id: currentTarget.id, offer_yen: yen, offer_items: items });
+      if (error) return (composerMsg.textContent = "Erro: " + error.message);
       composerMsg.textContent = "Proposta enviada! Acompanhe no seu Perfil.";
-      setTimeout(() => {
-        window.location.href = "perfil.html";
-      }, 900);
+      setTimeout(() => (window.location.href = "perfil.html"), 900);
     });
 
     async function initPublicPage() {
       const { data: sessionData } = await db.auth.getSession();
-      if (!sessionData.session) {
-        window.location.href = "index.html";
-        return;
-      }
-
+      if (!sessionData.session) return (window.location.href = "index.html");
       const myId = sessionData.session.user.id;
-      const { data: me } = await db
-        .from("profiles")
-        .select("id, role, username, balance")
-        .eq("id", myId)
-        .single();
-
+      const { data: me } = await db.from("profiles").select("id, role, username, balance").eq("id", myId).single();
       currentMe = me;
-      if (me?.role === "admin") {
-        document.getElementById("adm-link").style.display = "inline-block";
-      }
-
-      const { data: myInv } = await db
-        .from("inventory")
-        .select("quantity, shop_items(id, name, rarity, category)")
-        .eq("user_id", myId)
-        .gt("quantity", 0);
-
+      if (me?.role === "admin") document.getElementById("adm-link").style.display = "inline-block";
+      const { data: myInv } = await db.from("inventory").select("quantity, shop_items(id, name, rarity, category)").eq("user_id", myId).gt("quantity", 0);
       myInventory = (myInv || []).filter((r) => r.shop_items);
-
-      const { data: players } = await db
-        .from("profiles")
-        .select("username, role")
-        .order("username", { ascending: true })
-        .limit(30);
-
+      const { data: players } = await db.from("profiles").select("username, role").order("username", { ascending: true }).limit(30);
       cachedPlayers = players || [];
-
       const initialNick = getTargetNick() || me?.username || "";
       searchInput.value = initialNick;
       if (initialNick) setUrlNick(initialNick);
       await viewPlayer(initialNick);
     }
 
-    document.getElementById("search-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const nick = normalizeNick(searchInput.value);
-      if (nick) setUrlNick(nick);
-      viewPlayer(nick);
-    });
-
+    document.getElementById("search-form").addEventListener("submit", (e) => { e.preventDefault(); const nick = normalizeNick(searchInput.value); if (nick) setUrlNick(nick); viewPlayer(nick); });
     initPublicPage();
   </script>
 </body>

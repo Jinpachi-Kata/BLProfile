@@ -6,241 +6,42 @@
   <title>BLProfile — Meu Perfil</title>
   <link rel="stylesheet" href="style.css" />
   <style>
-    .search-bar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .search-bar input {
-      margin: 0;
-      flex: 1;
-      padding: 10px 12px;
-      font-size: 0.95rem;
-    }
-    .quick-players {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .player-chip {
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: #93c5fd;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .player-chip:hover {
-      border-color: var(--accent);
-    }
-    .profile-card {
-      overflow: hidden;
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-    .profile-card .user-title,
-    .profile-card #username,
-    .profile-card .profile-bio {
-      color: var(--profile-text-color, #f1f5f9) !important;
-      transition: color 0.15s ease;
-    }
-    .profile-identity {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-    .avatar-wrap {
-      width: 76px;
-      height: 76px;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 3px solid var(--accent);
-      background: #1e293b;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.6rem;
-      font-weight: 800;
-      color: #93c5fd;
-    }
-    .avatar-wrap.framed {
-      border-color: #f59e0b;
-      box-shadow: 0 0 14px rgba(245, 158, 11, 0.55);
-    }
-    .avatar-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .profile-bio {
-      margin: 10px 0 0;
-      font-size: 0.92rem;
-      line-height: 1.45;
-      opacity: 0.9;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .xp-bar-wrap {
-      margin-top: 12px;
-      display: grid;
-      gap: 6px;
-    }
-    .xp-bar-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      color: #93c5fd;
-      font-weight: 600;
-    }
-    .xp-track {
-      height: 10px;
-      border-radius: 999px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      overflow: hidden;
-    }
-    .xp-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #2563eb, #38bdf8);
-      transition: width 0.25s ease;
-    }
-    .radar-layout {
-      display: grid;
-      grid-template-columns: minmax(240px, 340px) 1fr;
-      gap: 18px;
-      align-items: center;
-    }
-    @media (max-width: 720px) {
-      .radar-layout {
-        grid-template-columns: 1fr;
-      }
-    }
-    .radar-canvas-wrap {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-    #radar-canvas {
-      width: 100%;
-      max-width: 320px;
-      height: auto;
-      aspect-ratio: 1 / 1;
-      display: block;
-    }
-    .radar-legend {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 8px;
-    }
-    .radar-stat-item {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.88rem;
-    }
-    .radar-stat-item strong {
-      color: #60a5fa;
-      font-size: 0.98rem;
-    }
-    .edit-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-top: 10px;
-    }
-    .color-field {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-    }
-    .color-field input[type="color"] {
-      width: 42px;
-      height: 34px;
-      padding: 0;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-    }
-    .trade-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .trade-sides {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin: 10px 0;
-    }
-    @media (max-width: 580px) {
-      .trade-sides {
-        grid-template-columns: 1fr;
-      }
-    }
-    .trade-side {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-    .trade-side ul {
-      margin: 8px 0 0;
-      padding-left: 16px;
-      color: var(--text);
-      font-size: 0.86rem;
-    }
-    .btn-accept {
-      background: #16a34a;
-      border-color: #16a34a;
-      color: #fff;
-    }
-    .btn-accept:hover {
-      background: #15803d;
-    }
-    .btn-reject {
-      background: #dc2626;
-      border-color: #dc2626;
-      color: #fff;
-    }
-    .btn-reject:hover {
-      background: #b91c1c;
-    }
-    .counter-editor {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-    .counter-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 0;
-      font-size: 0.88rem;
-    }
-    .counter-row input {
-      width: 70px;
-      margin: 0;
-      padding: 5px 8px;
-      text-align: center;
-    }
+    .search-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .search-bar input { margin: 0; flex: 1; padding: 10px 12px; font-size: 0.95rem; }
+    .quick-players { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .player-chip { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: #93c5fd; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .player-chip:hover { border-color: var(--accent); }
+    .profile-card { overflow: hidden; transition: background 0.2s ease, color 0.2s ease; }
+    .profile-card .user-title, .profile-card #username, .profile-card .profile-bio { color: var(--profile-text-color, #f1f5f9) !important; transition: color 0.15s ease; }
+    .profile-identity { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .avatar-wrap { width: 76px; height: 76px; border-radius: 50%; overflow: hidden; border: 3px solid var(--accent); background: #1e293b; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 800; color: #93c5fd; }
+    .avatar-wrap.framed { border-color: #f59e0b; box-shadow: 0 0 14px rgba(245, 158, 11, 0.55); }
+    .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .profile-bio { margin: 10px 0 0; font-size: 0.92rem; line-height: 1.45; opacity: 0.9; white-space: pre-wrap; word-break: break-word; }
+    .xp-bar-wrap { margin-top: 12px; display: grid; gap: 6px; }
+    .xp-bar-meta { display: flex; justify-content: space-between; font-size: 0.85rem; color: #93c5fd; font-weight: 600; }
+    .xp-track { height: 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2563eb, #38bdf8); transition: width 0.25s ease; }
+    .radar-layout { display: grid; grid-template-columns: minmax(240px, 340px) 1fr; gap: 18px; align-items: center; }
+    @media (max-width: 720px) { .radar-layout { grid-template-columns: 1fr; } }
+    .radar-canvas-wrap { display: flex; justify-content: center; align-items: center; }
+    #radar-canvas { width: 100%; max-width: 320px; height: auto; aspect-ratio: 1 / 1; display: block; }
+    .radar-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
+    .radar-stat-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; }
+    .radar-stat-item strong { color: #60a5fa; font-size: 0.98rem; }
+    .edit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 10px; }
+    .color-field { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+    .color-field input[type="color"] { width: 42px; height: 34px; padding: 0; border: none; background: transparent; cursor: pointer; }
+    .trade-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .trade-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+    @media (max-width: 580px) { .trade-sides { grid-template-columns: 1fr; } }
+    .trade-side { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .trade-side ul { margin: 8px 0 0; padding-left: 16px; color: var(--text); font-size: 0.86rem; }
+    .btn-accept { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .btn-reject { background: #dc2626; border-color: #dc2626; color: #fff; }
+    .counter-editor { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .counter-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; font-size: 0.88rem; }
+    .counter-row input { width: 70px; margin: 0; padding: 5px 8px; text-align: center; }
   </style>
 </head>
 <body class="dashboard">
@@ -256,15 +57,8 @@
 
   <section class="section-card">
     <form id="profile-search-form" class="search-bar">
-      <input
-        id="profile-search-nick"
-        type="text"
-        placeholder="Procurar outro jogador por @nickname (ex: kata, katanerfado)..."
-        autocomplete="off"
-      />
-      <button type="submit" class="btn-small primary" style="width: auto; padding: 10px 14px;">
-        Ver perfil
-      </button>
+      <input id="profile-search-nick" type="text" placeholder="Procurar outro jogador por @nickname..." autocomplete="off" />
+      <button type="submit" class="btn-small primary" style="width: auto; padding: 10px 14px;">Ver perfil</button>
     </form>
     <div id="profile-quick-players" class="quick-players"></div>
   </section>
@@ -287,21 +81,13 @@
 
       <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
         <button type="button" id="toggle-edit-btn" class="btn-small">Editar Perfil</button>
-        <div class="wallet">
-          <span>Saldo disponível</span>
-          <strong id="balance">0 ¥</strong>
-        </div>
+        <div class="wallet"><span>Saldo disponível</span><strong id="balance">0 ¥</strong></div>
       </div>
     </div>
     <div class="profile-info" style="padding-top: 0;">
       <div class="xp-bar-wrap" style="width: 100%;">
-        <div class="xp-bar-meta">
-          <span id="xp-level-label">Level 1</span>
-          <span id="xp-progress-label">0 / 100 XP</span>
-        </div>
-        <div class="xp-track">
-          <div class="xp-fill" id="xp-fill"></div>
-        </div>
+        <div class="xp-bar-meta"><span id="xp-level-label">Level 1</span><span id="xp-progress-label">0 / 100 XP</span></div>
+        <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
       </div>
     </div>
   </section>
@@ -309,9 +95,7 @@
   <section class="section-card">
     <h3>Radar de Atributos &amp; Overall</h3>
     <div class="radar-layout">
-      <div class="radar-canvas-wrap">
-        <canvas id="radar-canvas" width="320" height="320"></canvas>
-      </div>
+      <div class="radar-canvas-wrap"><canvas id="radar-canvas" width="320" height="320"></canvas></div>
       <div class="radar-legend" id="radar-legend"></div>
     </div>
   </section>
@@ -321,34 +105,13 @@
     <form id="edit-profile-form">
       <label for="edit-bio">Bio (até 240 caracteres)</label>
       <textarea id="edit-bio" rows="3" maxlength="240" placeholder="Escreva sua frase, posição ou recado..."></textarea>
-
       <div class="edit-grid">
-        <div>
-          <label for="edit-avatar-file">Foto de perfil (galeria)</label>
-          <input id="edit-avatar-file" type="file" accept="image/*" />
-        </div>
-
-        <div>
-          <label>Cor de fundo do cartão</label>
-          <div class="color-field">
-            <input id="edit-bg-color" type="color" value="#0f172a" />
-            <span id="bg-color-hex">#0f172a</span>
-          </div>
-        </div>
-
-        <div>
-          <label>Cor do texto</label>
-          <div class="color-field">
-            <input id="edit-text-color" type="color" value="#f1f5f9" />
-            <span id="text-color-hex">#f1f5f9</span>
-          </div>
-        </div>
+        <div><label for="edit-avatar-file">Foto de perfil (galeria)</label><input id="edit-avatar-file" type="file" accept="image/*" /></div>
+        <div><label>Cor de fundo do cartão</label><div class="color-field"><input id="edit-bg-color" type="color" value="#0f172a" /><span id="bg-color-hex">#0f172a</span></div></div>
+        <div><label>Cor do texto</label><div class="color-field"><input id="edit-text-color" type="color" value="#f1f5f9" /><span id="text-color-hex">#f1f5f9</span></div></div>
       </div>
-
       <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px;">
-        <button type="submit" id="save-profile-btn" class="btn-small primary" style="padding: 10px 16px;">
-          Salvar Alterações
-        </button>
+        <button type="submit" id="save-profile-btn" class="btn-small primary" style="padding: 10px 16px;">Salvar Alterações</button>
         <button type="button" id="reset-colors-btn" class="btn-small">Resetar Cores</button>
         <button type="button" id="cancel-edit-btn" class="btn-small danger">Fechar</button>
       </div>
@@ -356,25 +119,10 @@
     </form>
   </section>
 
-  <section class="section-card" id="trades-section">
-    <h3>Trades Pendentes</h3>
-    <div id="trades-list"><p class="empty-msg">Nenhuma trade pendente no momento.</p></div>
-  </section>
-
-  <section class="section-card">
-    <h3>Colecionáveis</h3>
-    <div id="collectibles-list"><p class="empty-msg">Nenhum colecionável na vitrine ainda.</p></div>
-  </section>
-
-  <section class="section-card">
-    <h3>Cosméticos (Títulos, Molduras e Banners)</h3>
-    <div id="cosmetics-list"><p class="empty-msg">Nenhum cosmético comprado ainda.</p></div>
-  </section>
-
-  <section class="section-card">
-    <h3>Consumíveis</h3>
-    <div id="consumables-list"><p class="empty-msg">Sua mochila de consumíveis está vazia.</p></div>
-  </section>
+  <section class="section-card" id="trades-section"><h3>Trades Pendentes</h3><div id="trades-list"><p class="empty-msg">Nenhuma trade pendente no momento.</p></div></section>
+  <section class="section-card"><h3>Colecionáveis</h3><div id="collectibles-list"><p class="empty-msg">Nenhum colecionável na vitrine ainda.</p></div></section>
+  <section class="section-card"><h3>Cosméticos (Títulos, Molduras e Banners)</h3><div id="cosmetics-list"><p class="empty-msg">Nenhum cosmético comprado ainda.</p></div></section>
+  <section class="section-card"><h3>Consumíveis</h3><div id="consumables-list"><p class="empty-msg">Sua mochila de consumíveis está vazia.</p></div></section>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
@@ -383,12 +131,12 @@
     const DEFAULT_TEXT = "#f1f5f9";
     const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-    const POSITION_THEME = {
-      ATA:    { label: "Ata",    fill: "rgba(34, 197, 94, 0.34)",  stroke: "#22c55e", labels: ["Ataque", "Chute", "Drible", "Domínio", "Passe", "Defesa"] },
-      MC_DUO: { label: "Mc/Duo", fill: "rgba(168, 85, 247, 0.34)", stroke: "#a855f7", labels: ["Ataque", "Chute", "Drible", "Domínio", "Passe", "Defesa"] },
-      DEF:    { label: "Def",    fill: "rgba(236, 72, 153, 0.34)", stroke: "#ec4899", labels: ["Ataque", "Chute", "Drible", "Domínio", "Passe", "Defesa"] },
-      GK:     { label: "Gk",     fill: "rgba(59, 130, 246, 0.34)", stroke: "#3b82f6", labels: ["Posicionamento", "Saída de Bola", "Passe", "Recuo", "Defesa", "Reflexo"] },
-      P_L:    { label: "P/L",    fill: "rgba(249, 115, 22, 0.34)", stroke: "#f97316", labels: ["Ataque", "Chute", "Drible", "Domínio", "Passe", "Defesa"] }
+    const POSITION_CONFIG = {
+      ATA:    { label: "Ata",    color: "#22c55e", fill: "rgba(34, 197, 94, 0.34)",  stroke: "#22c55e", labels: ["Off ball", "Finalização", "Drible", "Domínio", "Passe", "Arrancada"] },
+      MC_DUO: { label: "Mc/Duo", color: "#a855f7", fill: "rgba(168, 85, 247, 0.34)", stroke: "#a855f7", labels: ["Passe", "Domínio", "Visão de jogo", "Off ball", "Condução", "Drible"] },
+      DEF:    { label: "Def",    color: "#ec4899", fill: "rgba(236, 72, 153, 0.34)", stroke: "#ec4899", labels: ["Off ball", "Desarme", "Transição", "Pressão", "Passe", "Domínio"] },
+      P_L:    { label: "P/L",    color: "#f97316", fill: "rgba(249, 115, 22, 0.34)", stroke: "#f97316", labels: ["Off ball", "Desarme", "Domínio", "Passe", "Drible", "Transição"] },
+      GK:     { label: "Gk",     color: "#3b82f6", fill: "rgba(59, 130, 246, 0.34)", stroke: "#3b82f6", labels: ["Posicionamento", "Saída de Bola", "Passe", "Recuo", "Defesa", "Reflexo"] }
     };
 
     const collectiblesEl = document.getElementById("collectibles-list");
@@ -398,12 +146,10 @@
     const searchForm = document.getElementById("profile-search-form");
     const searchInput = document.getElementById("profile-search-nick");
     const quickPlayersEl = document.getElementById("profile-quick-players");
-
     const profileFrameEl = document.getElementById("profile-frame");
     const profileBannerEl = document.getElementById("profile-banner");
     const avatarBoxEl = document.getElementById("avatar-box");
     const bioTextEl = document.getElementById("profile-bio-text");
-
     const editSection = document.getElementById("edit-profile-section");
     const editForm = document.getElementById("edit-profile-form");
     const editBioInp = document.getElementById("edit-bio");
@@ -415,96 +161,49 @@
     let currentProfile = null;
     let currentMyItems = [];
 
-    function roundHalfUp(val) {
-      return Math.floor(Number(val) + 0.5);
-    }
-
-    function clampStat(val) {
-      const n = Number(val);
-      if (!Number.isFinite(n)) return 76;
-      return Math.min(99, Math.max(76, Math.round(n)));
-    }
-
+    function roundHalfUp(val) { return Math.floor(Number(val) + 0.5); }
+    function clampStat(val) { const n = Number(val); return Number.isFinite(n) ? Math.min(99, Math.max(76, Math.round(n))) : 76; }
     function xpNeededForLevel(level) {
       const lvl = Math.max(1, Number(level) || 1);
       if (lvl <= 1) return 100;
       let req = 100;
-      for (let i = 2; i <= lvl; i++) {
-        req = Math.max(1, roundHalfUp(req * 1.1));
-      }
+      for (let i = 2; i <= lvl; i++) req = Math.max(1, roundHalfUp(req * 1.1));
       return req;
     }
-
     function renderXpBar(level, xp) {
       const lvl = Math.max(1, Number(level) || 1);
       const curXp = Math.max(0, Number(xp) || 0);
       const req = xpNeededForLevel(lvl);
-      const pct = Math.min(100, Math.max(0, (curXp / req) * 100));
-
       document.getElementById("lvl-badge").textContent = `LV ${lvl}`;
       document.getElementById("xp-level-label").textContent = `Level ${lvl}`;
       document.getElementById("xp-progress-label").textContent = `${curXp} / ${req} XP`;
-      document.getElementById("xp-fill").style.width = `${pct}%`;
+      document.getElementById("xp-fill").style.width = `${Math.min(100, Math.max(0, (curXp / req) * 100))}%`;
     }
-
-    function hexToRgba(hex, alpha) {
-      const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || "");
-      if (!m) return `rgba(96, 165, 250, ${alpha})`;
-      return `rgba(${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)}, ${alpha})`;
-    }
-
     function renderHexRadar(profile) {
-      const pos = POSITION_THEME[profile.player_position] ? profile.player_position : "ATA";
-      const theme = POSITION_THEME[pos];
-      const rawVals = [
-        clampStat(profile.attr_attack),
-        clampStat(profile.attr_shooting),
-        clampStat(profile.attr_dribbling),
-        clampStat(profile.attr_control),
-        clampStat(profile.attr_passing),
-        clampStat(profile.attr_defense)
-      ];
+      const pos = POSITION_CONFIG[profile.player_position] ? profile.player_position : "ATA";
+      const cfg = POSITION_CONFIG[pos];
+      const rawVals = [profile.attr_attack, profile.attr_shooting, profile.attr_dribbling, profile.attr_control, profile.attr_passing, profile.attr_defense].map(clampStat);
       const letters = ["A", "B", "C", "D", "E", "F"];
-      const stats = letters.map((key, i) => ({ key, label: theme.labels[i], val: rawVals[i] }));
+      const stats = letters.map((key, i) => ({ key, label: cfg.labels[i], val: rawVals[i] }));
       const ovr = roundHalfUp(rawVals.reduce((s, x) => s + x, 0) / 6);
 
-      const legendEl = document.getElementById("radar-legend");
-      legendEl.innerHTML =
-        `<div class="radar-stat-item" style="grid-column: 1 / -1; border-color: ${theme.stroke};">` +
-          `<span>Posição</span><strong style="color: ${theme.stroke};">${theme.label} • OVR ${ovr}</strong>` +
-        `</div>` +
-        stats.map((s) => `
-          <div class="radar-stat-item">
-            <span><strong>${s.key}</strong> • ${s.label}</span>
-            <strong style="color: ${theme.stroke};">${s.val}</strong>
-          </div>
-        `).join("");
+      document.getElementById("radar-legend").innerHTML =
+        `<div class="radar-stat-item" style="grid-column: 1 / -1; border-color: ${cfg.stroke};"><span>Posição</span><strong style="color:${cfg.stroke};">${cfg.label} • OVR ${ovr}</strong></div>` +
+        stats.map((s) => `<div class="radar-stat-item"><span><strong>${s.key}</strong> • ${s.label}</span><strong style="color:${cfg.stroke};">${s.val}</strong></div>`).join("");
 
       const canvas = document.getElementById("radar-canvas");
       const ctx = canvas.getContext("2d");
-      const w = canvas.width;
-      const h = canvas.height;
-      const cx = w / 2;
-      const cy = h / 2;
-
-      const minRadius = 26;
-      const maxRadius = Math.min(w, h) * 0.37;
-      const labelRadius = maxRadius + 22;
-
+      const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2;
+      const minRadius = 26, maxRadius = Math.min(w, h) * 0.37, labelRadius = maxRadius + 22;
       ctx.clearRect(0, 0, w, h);
-
       const angleFor = (idx) => -Math.PI / 2 + (idx * Math.PI * 2) / 6;
 
       [76, 84, 91, 99].forEach((val, ringIdx) => {
-        const t = (val - 76) / (99 - 76);
-        const r = minRadius + t * (maxRadius - minRadius);
+        const r = minRadius + ((val - 76) / 23) * (maxRadius - minRadius);
         ctx.beginPath();
         for (let i = 0; i < 6; i++) {
-          const a = angleFor(i);
-          const x = cx + Math.cos(a) * r;
-          const y = cy + Math.sin(a) * r;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+          const a = angleFor(i), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
         }
         ctx.closePath();
         ctx.strokeStyle = ringIdx === 3 ? "rgba(148, 163, 184, 0.55)" : "rgba(148, 163, 184, 0.22)";
@@ -514,176 +213,78 @@
 
       for (let i = 0; i < 6; i++) {
         const a = angleFor(i);
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.cos(a) * maxRadius, cy + Math.sin(a) * maxRadius);
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * maxRadius, cy + Math.sin(a) * maxRadius);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.22)"; ctx.lineWidth = 1; ctx.stroke();
       }
 
       ctx.beginPath();
       stats.forEach((s, i) => {
-        const t = (s.val - 76) / (99 - 76);
-        const r = minRadius + t * (maxRadius - minRadius);
-        const a = angleFor(i);
-        const x = cx + Math.cos(a) * r;
-        const y = cy + Math.sin(a) * r;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        const r = minRadius + ((s.val - 76) / 23) * (maxRadius - minRadius);
+        const a = angleFor(i), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
       });
-      ctx.closePath();
-      ctx.fillStyle = theme.fill || hexToRgba(theme.stroke, 0.34);
-      ctx.fill();
-      ctx.strokeStyle = theme.stroke;
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
+      ctx.closePath(); ctx.fillStyle = cfg.fill; ctx.fill(); ctx.strokeStyle = cfg.stroke; ctx.lineWidth = 2.5; ctx.stroke();
 
-      ctx.font = "700 14px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
+      ctx.font = "700 14px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       stats.forEach((s, i) => {
         const a = angleFor(i);
-        const x = cx + Math.cos(a) * labelRadius;
-        const y = cy + Math.sin(a) * labelRadius;
         ctx.fillStyle = "#e2e8f0";
-        ctx.fillText(s.key, x, y);
+        ctx.fillText(s.key, cx + Math.cos(a) * labelRadius, cy + Math.sin(a) * labelRadius);
       });
 
-      ctx.beginPath();
-      ctx.arc(cx, cy, 20, 0, Math.PI * 2);
-      ctx.fillStyle = "#0f172a";
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = theme.stroke;
-      ctx.stroke();
-
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "800 15px system-ui, sans-serif";
-      ctx.fillText(String(ovr), cx, cy + 0.5);
+      ctx.beginPath(); ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+      ctx.fillStyle = "#0f172a"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = cfg.stroke; ctx.stroke();
+      ctx.fillStyle = "#f8fafc"; ctx.font = "800 15px system-ui, sans-serif"; ctx.fillText(String(ovr), cx, cy + 0.5);
     }
 
-    function normalizeNick(raw) {
-      return String(raw || "").trim().toLowerCase().replace(/^@/, "");
-    }
-
-    function safeHex(val, fallback) {
-      return /^#[0-9a-fA-F]{6}$/.test(String(val || "")) ? val : fallback;
-    }
-
-    function slugifyBanner(raw) {
-      return String(raw || "")
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9-_]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-    }
-
-    function applyTextColorToProfile(color) {
-      const valid = safeHex(color, DEFAULT_TEXT);
-      profileFrameEl.style.setProperty("--profile-text-color", valid);
-      profileFrameEl.style.color = valid;
-    }
+    function normalizeNick(raw) { return String(raw || "").trim().toLowerCase().replace(/^@/, ""); }
+    function safeHex(val, fallback) { return /^#[0-9a-fA-F]{6}$/.test(String(val || "")) ? val : fallback; }
+    function slugifyBanner(raw) { return String(raw || "").trim().toLowerCase().replace(/[^a-z0-9-_]+/g, "-").replace(/^-+|-+$/g, ""); }
+    function applyTextColorToProfile(color) { const valid = safeHex(color, DEFAULT_TEXT); profileFrameEl.style.setProperty("--profile-text-color", valid); profileFrameEl.style.color = valid; }
 
     async function applyEquippedBanner(bannerEl, equippedBanner) {
-      if (!equippedBanner) {
-        bannerEl.style.backgroundImage = "";
-        bannerEl.style.filter = "";
-        return;
-      }
-
+      if (!equippedBanner) { bannerEl.style.backgroundImage = ""; bannerEl.style.filter = ""; return; }
       let rawName = String(equippedBanner);
       if (UUID_RE.test(rawName)) {
-        const { data: item } = await db
-          .from("shop_items")
-          .select("name")
-          .eq("id", rawName)
-          .maybeSingle();
+        const { data: item } = await db.from("shop_items").select("name").eq("id", rawName).maybeSingle();
         if (item?.name) rawName = item.name;
       }
-
       const slug = slugifyBanner(rawName);
-      bannerEl.style.filter = "hue-rotate(18deg) brightness(1.15)";
       if (!slug) return;
-
-      const { data } = db.storage.from("profile-media").getPublicUrl(`banners/${slug}.webp`);
-      const imgUrl = data?.publicUrl;
+      const imgUrl = db.storage.from("profile-media").getPublicUrl(`banners/${slug}.webp`)?.data?.publicUrl;
       if (!imgUrl) return;
-
       const probe = new Image();
-      probe.onload = () => {
-        bannerEl.style.backgroundImage = `url("${imgUrl}")`;
-        bannerEl.style.backgroundSize = "cover";
-        bannerEl.style.backgroundPosition = "center";
-        bannerEl.style.filter = "";
-      };
-      probe.onerror = () => {
-        bannerEl.style.backgroundImage = "";
-      };
+      probe.onload = () => { bannerEl.style.backgroundImage = `url("${imgUrl}")`; bannerEl.style.backgroundSize = "cover"; bannerEl.style.backgroundPosition = "center"; bannerEl.style.filter = ""; };
+      probe.onerror = () => { bannerEl.style.backgroundImage = ""; };
       probe.src = imgUrl;
     }
 
-    function goToPublicProfile(rawNick) {
-      const nick = normalizeNick(rawNick);
-      if (!nick) return;
-      window.location.href = `usuario.html?u=${encodeURIComponent(nick)}`;
-    }
-
+    function goToPublicProfile(rawNick) { const nick = normalizeNick(rawNick); if (nick) window.location.href = `usuario.html?u=${encodeURIComponent(nick)}`; }
     function renderAvatar(avatarUrl, username, hasFrame) {
       avatarBoxEl.classList.toggle("framed", Boolean(hasFrame));
-      if (avatarUrl) {
-        avatarBoxEl.innerHTML = `<img src="${avatarUrl}" alt="@${username}" />`;
-      } else {
-        avatarBoxEl.textContent = (username || "?").slice(0, 1).toUpperCase();
-      }
+      avatarBoxEl.innerHTML = avatarUrl ? `<img src="${avatarUrl}" alt="@${username}" />` : (username || "?").slice(0, 1).toUpperCase();
     }
-
     function applyVisualCustomization({ bgColor, textColor, bio, avatarUrl, username, hasFrame, equippedBanner }) {
       profileFrameEl.style.background = safeHex(bgColor, DEFAULT_BG);
       applyTextColorToProfile(textColor);
-
       const cleanBio = String(bio || "").trim();
-      if (cleanBio) {
-        bioTextEl.textContent = cleanBio;
-        bioTextEl.style.display = "block";
-      } else {
-        bioTextEl.textContent = "";
-        bioTextEl.style.display = "none";
-      }
-
+      bioTextEl.textContent = cleanBio; bioTextEl.style.display = cleanBio ? "block" : "none";
       renderAvatar(avatarUrl, username, hasFrame);
       applyEquippedBanner(profileBannerEl, equippedBanner);
     }
 
     function compressAvatar(file, maxSize = 512, quality = 0.85) {
       return new Promise((resolve, reject) => {
-        const img = new Image();
-        const objectUrl = URL.createObjectURL(file);
-
+        const img = new Image(), objectUrl = URL.createObjectURL(file);
         img.onload = () => {
           URL.revokeObjectURL(objectUrl);
-          let { width, height } = img;
-          const ratio = Math.min(maxSize / width, maxSize / height, 1);
-          width = Math.round(width * ratio);
-          height = Math.round(height * ratio);
-
+          const ratio = Math.min(maxSize / img.width, maxSize / img.height, 1);
           const canvas = document.createElement("canvas");
-          canvas.width = width;
-          canvas.height = height;
-          canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-
-          canvas.toBlob(
-            (blob) => (blob ? resolve(blob) : reject(new Error("Falha ao processar imagem."))),
-            "image/webp",
-            quality
-          );
+          canvas.width = Math.round(img.width * ratio); canvas.height = Math.round(img.height * ratio);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Falha ao processar imagem."))), "image/webp", quality);
         };
-
-        img.onerror = () => {
-          URL.revokeObjectURL(objectUrl);
-          reject(new Error("Arquivo de imagem inválido."));
-        };
-
+        img.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error("Arquivo de imagem inválido.")); };
         img.src = objectUrl;
       });
     }
@@ -691,18 +292,9 @@
     async function uploadAvatarFile(userId, file) {
       const blob = await compressAvatar(file, 512);
       const filePath = `${userId}/avatar.webp`;
-
-      const { error: uploadError } = await db.storage
-        .from("profile-media")
-        .upload(filePath, blob, {
-          contentType: "image/webp",
-          upsert: true
-        });
-
-      if (uploadError) throw uploadError;
-
-      const { data } = db.storage.from("profile-media").getPublicUrl(filePath);
-      return `${data.publicUrl}?t=${Date.now()}`;
+      const { error } = await db.storage.from("profile-media").upload(filePath, blob, { contentType: "image/webp", upsert: true });
+      if (error) throw error;
+      return `${db.storage.from("profile-media").getPublicUrl(filePath).data.publicUrl}?t=${Date.now()}`;
     }
 
     document.getElementById("toggle-edit-btn").addEventListener("click", () => {
@@ -710,201 +302,90 @@
       editSection.style.display = opening ? "block" : "none";
       if (opening) editSection.scrollIntoView({ behavior: "smooth" });
     });
-
     document.getElementById("cancel-edit-btn").addEventListener("click", () => {
       editSection.style.display = "none";
-      if (currentProfile) {
-        applyVisualCustomization({
-          bgColor: currentProfile.bg_color,
-          textColor: currentProfile.text_color,
-          bio: currentProfile.bio,
-          avatarUrl: currentProfile.avatar_url,
-          username: currentProfile.username,
-          hasFrame: currentProfile.equipped_frame,
-          equippedBanner: currentProfile.equipped_banner
-        });
-      }
+      if (currentProfile) applyVisualCustomization({ bgColor: currentProfile.bg_color, textColor: currentProfile.text_color, bio: currentProfile.bio, avatarUrl: currentProfile.avatar_url, username: currentProfile.username, hasFrame: currentProfile.equipped_frame, equippedBanner: currentProfile.equipped_banner });
     });
-
-    editBgInp.addEventListener("input", () => {
-      document.getElementById("bg-color-hex").textContent = editBgInp.value;
-      profileFrameEl.style.background = editBgInp.value;
-    });
-
-    editTextInp.addEventListener("input", () => {
-      document.getElementById("text-color-hex").textContent = editTextInp.value;
-      applyTextColorToProfile(editTextInp.value);
-    });
-
-    editBioInp.addEventListener("input", () => {
-      const val = editBioInp.value.trim();
-      bioTextEl.textContent = val;
-      bioTextEl.style.display = val ? "block" : "none";
-    });
-
+    editBgInp.addEventListener("input", () => { document.getElementById("bg-color-hex").textContent = editBgInp.value; profileFrameEl.style.background = editBgInp.value; });
+    editTextInp.addEventListener("input", () => { document.getElementById("text-color-hex").textContent = editTextInp.value; applyTextColorToProfile(editTextInp.value); });
+    editBioInp.addEventListener("input", () => { const v = editBioInp.value.trim(); bioTextEl.textContent = v; bioTextEl.style.display = v ? "block" : "none"; });
     document.getElementById("reset-colors-btn").addEventListener("click", () => {
-      editBgInp.value = DEFAULT_BG;
-      editTextInp.value = DEFAULT_TEXT;
-      document.getElementById("bg-color-hex").textContent = DEFAULT_BG;
-      document.getElementById("text-color-hex").textContent = DEFAULT_TEXT;
-      profileFrameEl.style.background = DEFAULT_BG;
-      applyTextColorToProfile(DEFAULT_TEXT);
+      editBgInp.value = DEFAULT_BG; editTextInp.value = DEFAULT_TEXT;
+      document.getElementById("bg-color-hex").textContent = DEFAULT_BG; document.getElementById("text-color-hex").textContent = DEFAULT_TEXT;
+      profileFrameEl.style.background = DEFAULT_BG; applyTextColorToProfile(DEFAULT_TEXT);
     });
 
     editForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentProfile) return;
-
       const saveBtn = document.getElementById("save-profile-btn");
-      saveBtn.disabled = true;
-      editStatusEl.textContent = "Salvando alterações...";
-
+      saveBtn.disabled = true; editStatusEl.textContent = "Salvando alterações...";
       try {
         let nextAvatarUrl = currentProfile.avatar_url || null;
-
-        const avatarFile = editAvatarInp.files[0];
-        if (avatarFile) {
-          editStatusEl.textContent = "Enviando foto de perfil...";
-          nextAvatarUrl = await uploadAvatarFile(currentProfile.id, avatarFile);
-        }
-
-        const updates = {
+        if (editAvatarInp.files[0]) nextAvatarUrl = await uploadAvatarFile(currentProfile.id, editAvatarInp.files[0]);
+        const { error } = await db.from("profiles").update({
           bio: editBioInp.value.trim().slice(0, 240),
           bg_color: safeHex(editBgInp.value, DEFAULT_BG),
           text_color: safeHex(editTextInp.value, DEFAULT_TEXT),
           avatar_url: nextAvatarUrl
-        };
-
-        const { error } = await db
-          .from("profiles")
-          .update(updates)
-          .eq("id", currentProfile.id);
-
+        }).eq("id", currentProfile.id);
         if (error) throw error;
-
-        editAvatarInp.value = "";
-        editStatusEl.textContent = "Perfil atualizado com sucesso!";
+        editAvatarInp.value = ""; editStatusEl.textContent = "Perfil atualizado com sucesso!";
         await loadProfile();
-        setTimeout(() => {
-          editSection.style.display = "none";
-          editStatusEl.textContent = "";
-        }, 800);
-      } catch (err) {
-        editStatusEl.textContent = "Erro ao salvar: " + (err.message || err);
-      } finally {
-        saveBtn.disabled = false;
-      }
+        setTimeout(() => { editSection.style.display = "none"; editStatusEl.textContent = ""; }, 800);
+      } catch (err) { editStatusEl.textContent = "Erro ao salvar: " + (err.message || err); }
+      finally { saveBtn.disabled = false; }
     });
 
     async function loadQuickPlayers(currentUsername) {
-      const { data, error } = await db
-        .from("profiles")
-        .select("username, role")
-        .order("username", { ascending: true })
-        .limit(30);
-
-      if (error || !data?.length) {
-        quickPlayersEl.innerHTML = "";
-        return;
-      }
-
-      quickPlayersEl.innerHTML = data.map((p) => {
+      const { data } = await db.from("profiles").select("username, role").order("username", { ascending: true }).limit(30);
+      quickPlayersEl.innerHTML = (data || []).map((p) => {
         const tag = p.username === currentUsername ? " (você)" : p.role === "admin" ? " ★" : "";
         return `<button type="button" class="player-chip" data-nick="${p.username}">@${p.username}${tag}</button>`;
       }).join("");
-
-      quickPlayersEl.querySelectorAll(".player-chip").forEach((btn) => {
-        btn.addEventListener("click", () => goToPublicProfile(btn.dataset.nick));
-      });
+      quickPlayersEl.querySelectorAll(".player-chip").forEach((btn) => btn.addEventListener("click", () => goToPublicProfile(btn.dataset.nick)));
     }
 
     function formatOfferList(yen, items, itemMap) {
       const lines = [];
-      if (Number(yen) > 0) {
-        lines.push(`<li><strong>${Number(yen).toLocaleString("pt-BR")} ¥</strong></li>`);
-      }
+      if (Number(yen) > 0) lines.push(`<li><strong>${Number(yen).toLocaleString("pt-BR")} ¥</strong></li>`);
       (items || []).forEach((entry) => {
         const meta = itemMap[entry.item_id];
-        const name = meta ? `${meta.name} (${meta.rarity || "Comum"})` : `Item #${entry.item_id.slice(0, 6)}`;
-        lines.push(`<li>${entry.quantity}x ${name}</li>`);
+        lines.push(`<li>${entry.quantity}x ${meta ? `${meta.name} (${meta.rarity || "Comum"})` : `Item #${entry.item_id.slice(0, 6)}`}</li>`);
       });
-      if (!lines.length) {
-        return `<p class="empty-msg" style="margin-top:6px;">Nada ofertado ainda.</p>`;
-      }
-      return `<ul>${lines.join("")}</ul>`;
+      return lines.length ? `<ul>${lines.join("")}</ul>` : `<p class="empty-msg" style="margin-top:6px;">Nada ofertado ainda.</p>`;
     }
 
     async function loadTrades(userId) {
-      const { data: trades, error } = await db
-        .from("trades")
-        .select("*")
-        .eq("status", "pending")
-        .or(`sender_id.eq.${userId},receiver_id.eq.${userId}`)
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        tradesListEl.innerHTML = `<p class="empty-msg">Erro ao carregar trades: ${error.message}</p>`;
-        return;
-      }
-
-      if (!trades?.length) {
-        tradesListEl.innerHTML = `<p class="empty-msg">Nenhuma trade pendente no momento.</p>`;
-        return;
-      }
+      const { data: trades, error } = await db.from("trades").select("*").eq("status", "pending").or(`sender_id.eq.${userId},receiver_id.eq.${userId}`).order("created_at", { ascending: false });
+      if (error) return (tradesListEl.innerHTML = `<p class="empty-msg">Erro ao carregar trades: ${error.message}</p>`);
+      if (!trades?.length) return (tradesListEl.innerHTML = `<p class="empty-msg">Nenhuma trade pendente no momento.</p>`);
 
       const userIds = [...new Set(trades.flatMap((t) => [t.sender_id, t.receiver_id]))];
-      const itemIds = [
-        ...new Set(
-          trades.flatMap((t) => [...(t.sender_items || []), ...(t.receiver_items || [])].map((i) => i.item_id))
-        )
-      ];
-
-      const { data: profilesData } = await db
-        .from("profiles")
-        .select("id, username")
-        .in("id", userIds);
-
+      const itemIds = [...new Set(trades.flatMap((t) => [...(t.sender_items || []), ...(t.receiver_items || [])].map((i) => i.item_id)))];
+      const { data: profilesData } = await db.from("profiles").select("id, username").in("id", userIds);
       const nickMap = Object.fromEntries((profilesData || []).map((p) => [p.id, p.username]));
-
       let itemMap = {};
       if (itemIds.length) {
-        const { data: itemsData } = await db
-          .from("shop_items")
-          .select("id, name, rarity")
-          .in("id", itemIds);
+        const { data: itemsData } = await db.from("shop_items").select("id, name, rarity").in("id", itemIds);
         itemMap = Object.fromEntries((itemsData || []).map((i) => [i.id, i]));
       }
 
       tradesListEl.innerHTML = trades.map((t) => {
         const iAmSender = t.sender_id === userId;
-        const otherId = iAmSender ? t.receiver_id : t.sender_id;
-        const otherNick = nickMap[otherId] || "jogador";
-
+        const otherNick = nickMap[iAmSender ? t.receiver_id : t.sender_id] || "jogador";
         const myYen = iAmSender ? t.sender_yen : t.receiver_yen;
         const myItems = iAmSender ? t.sender_items : t.receiver_items;
         const myAccepted = iAmSender ? t.sender_accepted : t.receiver_accepted;
-
         const otherYen = iAmSender ? t.receiver_yen : t.sender_yen;
         const otherItems = iAmSender ? t.receiver_items : t.sender_items;
         const otherAccepted = iAmSender ? t.receiver_accepted : t.sender_accepted;
-
         const myCurrentQtyMap = Object.fromEntries((myItems || []).map((x) => [x.item_id, x.quantity]));
-
-        const pickerHtml = currentMyItems.length
-          ? currentMyItems.map(({ quantity, shop_items: item }) => `
-              <div class="counter-row">
-                <span>${item.name} <small style="color:var(--muted);">(${item.rarity || "Comum"} • máx ${quantity})</small></span>
-                <input
-                  type="number"
-                  class="counter-qty"
-                  data-item-id="${item.id}"
-                  min="0"
-                  max="${quantity}"
-                  value="${Math.min(quantity, myCurrentQtyMap[item.id] || 0)}"
-                />
-              </div>
-            `).join("")
-          : `<p class="empty-msg">Você não tem itens para incluir.</p>`;
+        const pickerHtml = currentMyItems.length ? currentMyItems.map(({ quantity, shop_items: item }) => `
+          <div class="counter-row">
+            <span>${item.name} <small style="color:var(--muted);">(${item.rarity || "Comum"} • máx ${quantity})</small></span>
+            <input type="number" class="counter-qty" data-item-id="${item.id}" min="0" max="${quantity}" value="${Math.min(quantity, myCurrentQtyMap[item.id] || 0)}" />
+          </div>`).join("") : `<p class="empty-msg">Você não tem itens para incluir.</p>`;
 
         return `
           <div class="trade-box" data-trade-id="${t.id}">
@@ -912,91 +393,49 @@
               <strong>Negociação com @${otherNick}</strong>
               <span class="item-tag">${iAmSender ? "Você iniciou" : "Proposta recebida"}</span>
             </div>
-
             <div class="trade-sides">
-              <div class="trade-side">
-                <strong style="color:#93c5fd;">Sua oferta ${myAccepted ? "✅ Aceito" : "⏳ Pendente"}</strong>
-                ${formatOfferList(myYen, myItems, itemMap)}
-              </div>
-              <div class="trade-side">
-                <strong style="color:#93c5fd;">Oferta de @${otherNick} ${otherAccepted ? "✅ Aceito" : "⏳ Pendente"}</strong>
-                ${formatOfferList(otherYen, otherItems, itemMap)}
-              </div>
+              <div class="trade-side"><strong style="color:#93c5fd;">Sua oferta ${myAccepted ? "✅ Aceito" : "⏳ Pendente"}</strong>${formatOfferList(myYen, myItems, itemMap)}</div>
+              <div class="trade-side"><strong style="color:#93c5fd;">Oferta de @${otherNick} ${otherAccepted ? "✅ Aceito" : "⏳ Pendente"}</strong>${formatOfferList(otherYen, otherItems, itemMap)}</div>
             </div>
-
             <details class="counter-editor">
-              <summary style="cursor:pointer; color:#60a5fa; font-weight:600; font-size:0.9rem;">
-                Editar minha oferta / Contraproposta
-              </summary>
+              <summary style="cursor:pointer; color:#60a5fa; font-weight:600; font-size:0.9rem;">Editar minha oferta / Contraproposta</summary>
               <div style="margin-top:10px;">
                 <label>Seu ¥ na troca (disponível: ${currentProfile.balance} ¥)</label>
                 <input type="number" class="counter-yen" min="0" max="${currentProfile.balance}" value="${myYen}" />
                 ${pickerHtml}
-                <button type="button" class="btn-small primary" onclick="saveCounterOffer('${t.id}')">
-                  Atualizar Minha Oferta
-                </button>
+                <button type="button" class="btn-small primary" onclick="saveCounterOffer('${t.id}')">Atualizar Minha Oferta</button>
               </div>
             </details>
-
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-              <button type="button" class="btn-small btn-accept" onclick="acceptTrade('${t.id}')">
-                ${myAccepted ? "Aguardando @" + otherNick : "Aceitar"}
-              </button>
-              <button type="button" class="btn-small btn-reject" onclick="cancelTrade('${t.id}')">
-                Recusar
-              </button>
+              <button type="button" class="btn-small btn-accept" onclick="acceptTrade('${t.id}')">${myAccepted ? "Aguardando @" + otherNick : "Aceitar"}</button>
+              <button type="button" class="btn-small btn-reject" onclick="cancelTrade('${t.id}')">Recusar</button>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
     window.saveCounterOffer = async (tradeId) => {
       const box = document.querySelector(`.trade-box[data-trade-id="${tradeId}"]`);
       if (!box) return;
-
       const yen = Math.max(0, Math.floor(Number(box.querySelector(".counter-yen").value) || 0));
-      if (yen > currentProfile.balance) {
-        alert("Você não tem saldo em ¥ suficiente.");
-        return;
-      }
-
-      const items = [];
-      let overMax = false;
+      if (yen > currentProfile.balance) return alert("Você não tem saldo em ¥ suficiente.");
+      const items = []; let overMax = false;
       box.querySelectorAll(".counter-qty").forEach((inp) => {
         const qty = Math.max(0, Math.floor(Number(inp.value) || 0));
-        const max = Number(inp.max) || 0;
-        if (qty > max) overMax = true;
+        if (qty > (Number(inp.max) || 0)) overMax = true;
         if (qty > 0) items.push({ item_id: inp.dataset.itemId, quantity: qty });
       });
-
-      if (overMax) {
-        alert("Quantidade maior do que você possui no inventário.");
-        return;
-      }
-
-      const { error } = await db.rpc("update_trade_offer", {
-        p_trade_id: tradeId,
-        p_yen: yen,
-        p_items: items
-      });
-
+      if (overMax) return alert("Quantidade maior do que você possui no inventário.");
+      const { error } = await db.rpc("update_trade_offer", { p_trade_id: tradeId, p_yen: yen, p_items: items });
       if (error) return alert("Erro ao atualizar oferta: " + error.message);
       loadProfile();
     };
-
     window.acceptTrade = async (tradeId) => {
       const { data, error } = await db.rpc("accept_trade", { p_trade_id: tradeId });
       if (error) return alert("Erro ao aceitar trade: " + error.message);
-
-      if (data === "completed") {
-        alert("Trade concluída com sucesso! Itens e ¥ transferidos.");
-      } else {
-        alert("Seu aceite foi registrado. Aguardando o outro jogador aceitar.");
-      }
+      alert(data === "completed" ? "Trade concluída com sucesso!" : "Seu aceite foi registrado.");
       loadProfile();
     };
-
     window.cancelTrade = async (tradeId) => {
       const { error } = await db.rpc("cancel_trade", { p_trade_id: tradeId });
       if (error) return alert("Erro ao recusar trade: " + error.message);
@@ -1004,97 +443,44 @@
     };
 
     function renderGroup(targetEl, rows, emptyText, mode) {
-      if (!rows.length) {
-        targetEl.innerHTML = `<p class="empty-msg">${emptyText}</p>`;
-        return;
-      }
-
+      if (!rows.length) return (targetEl.innerHTML = `<p class="empty-msg">${emptyText}</p>`);
       targetEl.innerHTML = `<div class="inv-grid">${rows.map(({ quantity, shop_items: item }) => {
         let actionHtml = "";
-        if (mode === "cosmetic") {
-          const slotLabel = item.cosmetic_slot ? ` (${item.cosmetic_slot})` : "";
-          actionHtml = `<button type="button" class="btn-small primary" onclick="equipCosmetic('${item.id}')">Equipar${slotLabel}</button>`;
-        } else if (mode === "consumable") {
-          const xpTag = item.xp_reward ? ` • +${item.xp_reward} XP` : "";
-          actionHtml = `<button type="button" class="btn-small primary" onclick="useConsumable('${item.id}', '${item.name.replace(/'/g, "\\'")}')">Usar${xpTag}</button>`;
-        }
-
-        return `
-          <div class="inv-card">
-            <div>
-              <strong>${item.name}</strong> ${quantity > 1 ? `<span class="badge-adm">x${quantity}</span>` : ""}
-              <small>${item.description || ""}</small>
-            </div>
-            ${actionHtml}
-          </div>
-        `;
+        if (mode === "cosmetic") actionHtml = `<button type="button" class="btn-small primary" onclick="equipCosmetic('${item.id}')">Equipar${item.cosmetic_slot ? ` (${item.cosmetic_slot})` : ""}</button>`;
+        else if (mode === "consumable") actionHtml = `<button type="button" class="btn-small primary" onclick="useConsumable('${item.id}', '${item.name.replace(/'/g, "\\'")}')">Usar${item.xp_reward ? ` • +${item.xp_reward} XP` : ""}</button>`;
+        return `<div class="inv-card"><div><strong>${item.name}</strong> ${quantity > 1 ? `<span class="badge-adm">x${quantity}</span>` : ""}<small>${item.description || ""}</small></div>${actionHtml}</div>`;
       }).join("")}</div>`;
     }
 
-    window.equipCosmetic = async (itemId) => {
-      const { error } = await db.rpc("equip_cosmetic", { target_item_id: itemId });
-      if (error) return alert("Erro ao equipar: " + error.message);
-      loadProfile();
-    };
-
+    window.equipCosmetic = async (itemId) => { const { error } = await db.rpc("equip_cosmetic", { target_item_id: itemId }); if (error) return alert("Erro ao equipar: " + error.message); loadProfile(); };
     window.useConsumable = async (itemId, name) => {
       const { data, error } = await db.rpc("use_consumable", { target_item_id: itemId });
       if (error) return alert("Erro ao usar " + name + ": " + error.message);
       const row = Array.isArray(data) ? data[0] : data;
-      if (row && Number(row.xp_gained) > 0) {
-        alert(`Você usou ${name} e ganhou +${row.xp_gained} XP! (LV ${row.new_level})`);
-      }
+      if (row && Number(row.xp_gained) > 0) alert(`Você usou ${name} e ganhou +${row.xp_gained} XP! (LV ${row.new_level})`);
       loadProfile();
     };
 
     async function loadProfile() {
       const { data: sessionData } = await db.auth.getSession();
-      if (!sessionData.session) {
-        window.location.href = "index.html";
-        return;
-      }
-
+      if (!sessionData.session) return (window.location.href = "index.html");
       const userId = sessionData.session.user.id;
-      const { data: profile, error } = await db
-        .from("profiles")
-        .select("*")
-        .eq("id", userId)
-        .single();
-
-      if (error || !profile) {
-        alert("Erro ao carregar perfil.");
-        return;
-      }
+      const { data: profile, error } = await db.from("profiles").select("*").eq("id", userId).single();
+      if (error || !profile) return alert("Erro ao carregar perfil.");
 
       currentProfile = profile;
       document.getElementById("username").textContent = "@" + profile.username;
       document.getElementById("balance").textContent = profile.balance + " ¥";
+      document.getElementById("equipped-title").textContent = profile.equipped_title || "Sem título equipado";
+      profileFrameEl.classList.toggle("has-frame", Boolean(profile.equipped_frame));
       renderXpBar(profile.level, profile.xp);
       renderHexRadar(profile);
 
-      const titleEl = document.getElementById("equipped-title");
-      titleEl.textContent = profile.equipped_title || "Sem título equipado";
-
-      profileFrameEl.classList.toggle("has-frame", Boolean(profile.equipped_frame));
-
       const bgCol = safeHex(profile.bg_color, DEFAULT_BG);
       const txtCol = safeHex(profile.text_color, DEFAULT_TEXT);
-
-      editBioInp.value = profile.bio || "";
-      editBgInp.value = bgCol;
-      editTextInp.value = txtCol;
-      document.getElementById("bg-color-hex").textContent = bgCol;
-      document.getElementById("text-color-hex").textContent = txtCol;
-
-      applyVisualCustomization({
-        bgColor: bgCol,
-        textColor: txtCol,
-        bio: profile.bio,
-        avatarUrl: profile.avatar_url,
-        username: profile.username,
-        hasFrame: profile.equipped_frame,
-        equippedBanner: profile.equipped_banner
-      });
+      editBioInp.value = profile.bio || ""; editBgInp.value = bgCol; editTextInp.value = txtCol;
+      document.getElementById("bg-color-hex").textContent = bgCol; document.getElementById("text-color-hex").textContent = txtCol;
+      applyVisualCustomization({ bgColor: bgCol, textColor: txtCol, bio: profile.bio, avatarUrl: profile.avatar_url, username: profile.username, hasFrame: profile.equipped_frame, equippedBanner: profile.equipped_banner });
 
       if (profile.role === "admin") {
         document.getElementById("adm-badge").style.display = "inline-block";
@@ -1102,52 +488,19 @@
       }
 
       await loadQuickPlayers(profile.username);
-
-      const { data: inv, error: invError } = await db
-        .from("inventory")
-        .select("quantity, shop_items(id, name, description, category, rarity, cosmetic_slot, xp_reward)")
-        .eq("user_id", userId);
-
-      if (invError) {
-        collectiblesEl.innerHTML = `<p class="empty-msg">Erro no inventário: ${invError.message}</p>`;
-        return;
-      }
+      const { data: inv, error: invError } = await db.from("inventory").select("quantity, shop_items(id, name, description, category, rarity, cosmetic_slot, xp_reward)").eq("user_id", userId);
+      if (invError) return (collectiblesEl.innerHTML = `<p class="empty-msg">Erro no inventário: ${invError.message}</p>`);
 
       const items = (inv || []).filter((r) => r.shop_items && r.quantity > 0);
       currentMyItems = items;
-
       await loadTrades(userId);
-
-      renderGroup(
-        collectiblesEl,
-        items.filter((r) => r.shop_items.category === "collectible"),
-        "Nenhum colecionável na vitrine ainda.",
-        "collectible"
-      );
-      renderGroup(
-        cosmeticsEl,
-        items.filter((r) => r.shop_items.category === "cosmetic"),
-        "Nenhum cosmético comprado ainda.",
-        "cosmetic"
-      );
-      renderGroup(
-        consumablesEl,
-        items.filter((r) => r.shop_items.category === "consumable"),
-        "Sua mochila de consumíveis está vazia.",
-        "consumable"
-      );
+      renderGroup(collectiblesEl, items.filter((r) => r.shop_items.category === "collectible"), "Nenhum colecionável na vitrine ainda.", "collectible");
+      renderGroup(cosmeticsEl, items.filter((r) => r.shop_items.category === "cosmetic"), "Nenhum cosmético comprado ainda.", "cosmetic");
+      renderGroup(consumablesEl, items.filter((r) => r.shop_items.category === "consumable"), "Sua mochila de consumíveis está vazia.", "consumable");
     }
 
-    searchForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      goToPublicProfile(searchInput.value);
-    });
-
-    document.getElementById("logout-btn").addEventListener("click", async () => {
-      await db.auth.signOut();
-      window.location.href = "index.html";
-    });
-
+    searchForm.addEventListener("submit", (e) => { e.preventDefault(); goToPublicProfile(searchInput.value); });
+    document.getElementById("logout-btn").addEventListener("click", async () => { await db.auth.signOut(); window.location.href = "index.html"; });
     loadProfile();
   </script>
 </body>

@@ -6,117 +6,26 @@
   <title>BLProfile — Painel ADM</title>
   <link rel="stylesheet" href="style.css" />
   <style>
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .section-head h3 {
-      margin: 0;
-    }
-    .section-body.collapsed {
-      display: none;
-    }
-    .manage-toolbar {
-      display: grid;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .manage-search {
-      margin: 0;
-    }
-    .manage-filters,
-    .manage-subfilters {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .manage-subfilters {
-      padding: 8px 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-    .item-manage-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: grid;
-      gap: 10px;
-    }
-    .manage-banner-thumb {
-      width: 100%;
-      height: 82px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #090d16;
-      display: block;
-    }
-    .item-manage-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 8px;
-    }
-    .item-manage-grid input,
-    .item-manage-grid select {
-      margin: 0;
-    }
-    .force-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .force-row input {
-      width: 90px;
-      margin: 0;
-    }
-    .grant-grid {
-      display: grid;
-      gap: 10px;
-    }
-    .grant-grid input,
-    .grant-grid select {
-      margin: 0;
-    }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 8px;
-    }
-    .stats-grid label {
-      display: grid;
-      gap: 4px;
-      margin: 0;
-      font-size: 0.85rem;
-    }
-    .stats-grid input {
-      margin: 0;
-    }
-    .ovr-preview {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.92rem;
-    }
-    .pos-dot {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      margin-right: 6px;
-      vertical-align: middle;
-    }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .section-head h3 { margin: 0; }
+    .section-body.collapsed { display: none; }
+    .manage-toolbar { display: grid; gap: 8px; margin-bottom: 12px; }
+    .manage-search { margin: 0; }
+    .manage-filters, .manage-subfilters { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .manage-subfilters { padding: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
+    .item-manage-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
+    .manage-banner-thumb { width: 100%; height: 82px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); background: #090d16; display: block; }
+    .item-manage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+    .item-manage-grid input, .item-manage-grid select { margin: 0; }
+    .force-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .force-row input { width: 90px; margin: 0; }
+    .grant-grid { display: grid; gap: 10px; }
+    .grant-grid input, .grant-grid select { margin: 0; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; }
+    .stats-grid label { display: grid; gap: 4px; margin: 0; font-size: 0.85rem; }
+    .stats-grid input { margin: 0; }
+    .ovr-preview { display: flex; justify-content: space-between; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.92rem; }
+    .pos-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
   </style>
 </head>
 <body class="dashboard">
@@ -132,174 +41,96 @@
 
   <main class="grid-adm">
     <section class="section-card">
-      <div class="section-head">
-        <h3>Overall e Atributos (A–F)</h3>
-        <button type="button" class="btn-small" data-toggle-section="stats" aria-expanded="true">Minimizar</button>
-      </div>
+      <div class="section-head"><h3>Overall e Atributos (A–F)</h3><button type="button" class="btn-small" data-toggle-section="stats" aria-expanded="true">Minimizar</button></div>
       <div id="body-stats" class="section-body">
         <div class="grant-grid">
           <label for="stats-user-select">Jogador</label>
-          <select id="stats-user-select">
-            <option value="">Carregando jogadores...</option>
-          </select>
+          <select id="stats-user-select"><option value="">Carregando jogadores...</option></select>
 
           <label for="stats-position-select">Posição</label>
           <select id="stats-position-select">
             <option value="ATA">Ata (Verde)</option>
             <option value="MC_DUO">Mc/Duo (Roxo)</option>
             <option value="DEF">Def (Rosa)</option>
+            <option value="P_L">L/P (Laranja)</option>
             <option value="GK">Gk (Azul)</option>
-            <option value="P_L">P/L (Laranja)</option>
           </select>
 
-          <div class="ovr-preview">
-            <span><span class="pos-dot" id="stats-pos-dot"></span>OVR calculado (média)</span>
-            <strong id="stats-ovr-preview" style="color: #60a5fa; font-size: 1.15rem;">76</strong>
-          </div>
+          <div class="ovr-preview"><span><span class="pos-dot" id="stats-pos-dot"></span>OVR calculado (média)</span><strong id="stats-ovr-preview" style="color: #60a5fa; font-size: 1.15rem;">76</strong></div>
 
           <div class="stats-grid">
-            <label id="lbl-attack">A • Ataque
-              <input id="stat-attack" type="number" min="76" max="99" value="76" />
-            </label>
-            <label id="lbl-shooting">B • Chute
-              <input id="stat-shooting" type="number" min="76" max="99" value="76" />
-            </label>
-            <label id="lbl-dribbling">C • Drible
-              <input id="stat-dribbling" type="number" min="76" max="99" value="76" />
-            </label>
-            <label id="lbl-control">D • Domínio
-              <input id="stat-control" type="number" min="76" max="99" value="76" />
-            </label>
-            <label id="lbl-passing">E • Passe
-              <input id="stat-passing" type="number" min="76" max="99" value="76" />
-            </label>
-            <label id="lbl-defense">F • Defesa
-              <input id="stat-defense" type="number" min="76" max="99" value="76" />
-            </label>
+            <label id="lbl-attack">A • Off ball <input id="stat-attack" type="number" min="76" max="99" value="76" /></label>
+            <label id="lbl-shooting">B • Finalização <input id="stat-shooting" type="number" min="76" max="99" value="76" /></label>
+            <label id="lbl-dribbling">C • Drible <input id="stat-dribbling" type="number" min="76" max="99" value="76" /></label>
+            <label id="lbl-control">D • Domínio <input id="stat-control" type="number" min="76" max="99" value="76" /></label>
+            <label id="lbl-passing">E • Passe <input id="stat-passing" type="number" min="76" max="99" value="76" /></label>
+            <label id="lbl-defense">F • Arrancada <input id="stat-defense" type="number" min="76" max="99" value="76" /></label>
           </div>
 
-          <button type="button" id="save-stats-btn" class="btn-small primary" style="width: 100%; padding: 11px;">
-            Salvar Atributos
-          </button>
+          <button type="button" id="save-stats-btn" class="btn-small primary" style="width: 100%; padding: 11px;">Salvar Atributos</button>
         </div>
         <div id="stats-status" class="adm-msg"></div>
       </div>
     </section>
 
     <section class="section-card">
-      <div class="section-head">
-        <h3>Folha de Pagamento (Salário em ¥)</h3>
-        <button type="button" class="btn-small" data-toggle-section="payroll" aria-expanded="true">Minimizar</button>
-      </div>
-      <div id="body-payroll" class="section-body">
-        <div id="users-list" class="user-list">
-          <p class="empty-msg">Carregando súditos...</p>
-        </div>
-        <div id="pay-status" class="adm-msg"></div>
-      </div>
+      <div class="section-head"><h3>Folha de Pagamento (Salário em ¥)</h3><button type="button" class="btn-small" data-toggle-section="payroll" aria-expanded="true">Minimizar</button></div>
+      <div id="body-payroll" class="section-body"><div id="users-list" class="user-list"><p class="empty-msg">Carregando súditos...</p></div><div id="pay-status" class="adm-msg"></div></div>
     </section>
 
     <section class="section-card">
       <h3>Entregar Item Direto (Prêmio / Título)</h3>
       <div class="grant-grid">
-        <label for="grant-username">Username do jogador</label>
-        <input id="grant-username" type="text" placeholder="ex: campeao_mata_mata" />
-
-        <label for="grant-item-select">Item / Título</label>
-        <select id="grant-item-select">
-          <option value="">Carregando itens...</option>
-        </select>
-
-        <button type="button" class="btn-small primary" style="width: 100%; padding: 11px;" onclick="grantItemToUser()">
-          Entregar no Inventário
-        </button>
+        <label for="grant-username">Username do jogador</label><input id="grant-username" type="text" placeholder="ex: campeao_mata_mata" />
+        <label for="grant-item-select">Item / Título</label><select id="grant-item-select"><option value="">Carregando itens...</option></select>
+        <button type="button" class="btn-small primary" style="width: 100%; padding: 11px;" onclick="grantItemToUser()">Entregar no Inventário</button>
       </div>
       <div id="grant-status" class="adm-msg"></div>
     </section>
 
     <section class="section-card">
-      <div class="section-head">
-        <h3>Criador de Banners</h3>
-        <a href="banner.html" class="btn-small primary">Abrir banner.html</a>
+      <h3>Remover Item do Inventário</h3>
+      <div class="grant-grid">
+        <label for="remove-username">Username do jogador</label><input id="remove-username" type="text" placeholder="ex: kata" />
+        <label for="remove-item-select">Item</label><select id="remove-item-select"><option value="">Carregando itens...</option></select>
+        <label for="remove-qty">Quantidade a remover</label><input id="remove-qty" type="number" min="1" value="1" />
+        <button type="button" class="btn-small danger" style="width: 100%; padding: 11px;" onclick="removeItemFromUser()">Remover do Inventário</button>
       </div>
-      <p class="empty-msg" style="margin:0;">
-        Separado em <code>banner.html</code> para evitar sobrescrever o painel inteiro ao criar novos padrões.
-      </p>
+      <div id="remove-status" class="adm-msg"></div>
     </section>
 
     <section class="section-card">
-      <div class="section-head">
-        <h3>Excluir Conta de Usuário</h3>
-      </div>
+      <div class="section-head"><h3>Criador de Banners</h3><a href="banner.html" class="btn-small primary">Abrir banner.html</a></div>
+      <p class="empty-msg" style="margin:0;">Separado em <code>banner.html</code> para evitar sobrescrever o painel inteiro ao criar novos padrões.</p>
+    </section>
+
+    <section class="section-card">
+      <div class="section-head"><h3>Excluir Conta de Usuário</h3></div>
       <form id="delete-user-form" class="grant-grid">
-        <label for="delete-username">Username do jogador</label>
-        <input id="delete-username" type="text" required placeholder="ex: jogador_fantasma" />
-
-        <label for="delete-confirm">Digite EXCLUIR para confirmar</label>
-        <input id="delete-confirm" type="text" required placeholder="EXCLUIR" />
-
-        <button type="submit" class="btn-small danger" style="width: 100%; padding: 11px;">
-          Excluir conta permanentemente
-        </button>
+        <label for="delete-username">Username do jogador</label><input id="delete-username" type="text" required placeholder="ex: jogador_fantasma" />
+        <label for="delete-confirm">Digite EXCLUIR para confirmar</label><input id="delete-confirm" type="text" required placeholder="EXCLUIR" />
+        <button type="submit" class="btn-small danger" style="width: 100%; padding: 11px;">Excluir conta permanentemente</button>
       </form>
       <div id="delete-user-status" class="adm-msg"></div>
     </section>
 
     <section class="section-card">
-      <div class="section-head">
-        <h3>Cadastrar Item na Lojinha</h3>
-      </div>
+      <div class="section-head"><h3>Cadastrar Item na Lojinha</h3></div>
       <form id="item-form">
-        <label for="item-name">Nome do item</label>
-        <input id="item-name" type="text" required placeholder="ex: Poção de Foco" />
-
-        <label for="item-desc">Descrição</label>
-        <textarea id="item-desc" rows="2" placeholder="O que isso faz ou onde aparece..."></textarea>
-
-        <label for="item-price">Preço (¥)</label>
-        <input id="item-price" type="number" min="0" value="100" required />
-
+        <label for="item-name">Nome do item</label><input id="item-name" type="text" required placeholder="ex: Poção de Foco" />
+        <label for="item-desc">Descrição</label><textarea id="item-desc" rows="2" placeholder="O que isso faz ou onde aparece..."></textarea>
+        <label for="item-price">Preço (¥)</label><input id="item-price" type="number" min="0" value="100" required />
         <label for="item-category">Categoria</label>
-        <select id="item-category" required>
-          <option value="consumable">Consumível</option>
-          <option value="collectible">Colecionável</option>
-          <option value="cosmetic">Cosmético</option>
-        </select>
-
-        <div id="consumable-xp-wrap">
-          <label for="item-xp-reward">XP ao consumir (consumíveis)</label>
-          <input id="item-xp-reward" type="number" min="0" step="1" value="0" />
-        </div>
-
+        <select id="item-category" required><option value="consumable">Consumível</option><option value="collectible">Colecionável</option><option value="cosmetic">Cosmético</option></select>
+        <div id="consumable-xp-wrap"><label for="item-xp-reward">XP ao consumir (consumíveis)</label><input id="item-xp-reward" type="number" min="0" step="1" value="0" /></div>
         <label for="item-rarity">Raridade</label>
         <select id="item-rarity" required>
-          <option value="Comum">Comum (ilimitado)</option>
-          <option value="Raro">Raro (ilimitado)</option>
-          <option value="Épico">Épico (ilimitado)</option>
-          <option value="Lendário">Lendário (ilimitado)</option>
-          <option value="Limited">Limited (único)</option>
-          <option value="Egoist">Egoist (único)</option>
-          <option value="New Gen">New Gen (único)</option>
-          <option value="Word Class">Word Class (único)</option>
+          <option value="Comum">Comum (ilimitado)</option><option value="Raro">Raro (ilimitado)</option><option value="Épico">Épico (ilimitado)</option><option value="Lendário">Lendário (ilimitado)</option>
+          <option value="Limited">Limited (único)</option><option value="Egoist">Egoist (único)</option><option value="New Gen">New Gen (único)</option><option value="Word Class">Word Class (único)</option>
         </select>
-
-        <div id="chance-wrap" style="display: none;">
-          <label for="item-chance">% de aparecer na loja (0.5 a 100 — Limitadas)</label>
-          <input id="item-chance" type="number" min="0.5" max="100" step="0.5" value="5" />
-        </div>
-
-        <div id="cosmetic-wrap" style="display: none;">
-          <label for="item-slot">Slot do cosmético</label>
-          <select id="item-slot">
-            <option value="title">Título</option>
-            <option value="frame">Moldura</option>
-            <option value="banner">Banner</option>
-          </select>
-        </div>
-
-        <button type="submit" class="btn-small primary" style="width: 100%; padding: 11px;">
-          Adicionar à loja
-        </button>
+        <div id="chance-wrap" style="display: none;"><label for="item-chance">% de aparecer na loja (0.5 a 100 — Limitadas)</label><input id="item-chance" type="number" min="0.5" max="100" step="0.5" value="5" /></div>
+        <div id="cosmetic-wrap" style="display: none;"><label for="item-slot">Slot do cosmético</label><select id="item-slot"><option value="title">Título</option><option value="frame">Moldura</option><option value="banner">Banner</option></select></div>
+        <button type="submit" class="btn-small primary" style="width: 100%; padding: 11px;">Adicionar à loja</button>
       </form>
       <div id="item-status" class="adm-msg"></div>
     </section>
@@ -314,13 +145,7 @@
       </div>
       <div id="body-items" class="section-body">
         <div class="manage-toolbar">
-          <input
-            id="manage-search"
-            class="manage-search"
-            type="search"
-            placeholder="Buscar item por nome..."
-            autocomplete="off"
-          />
+          <input id="manage-search" class="manage-search" type="search" placeholder="Buscar item por nome..." autocomplete="off" />
           <div class="manage-filters">
             <button type="button" class="btn-small primary" data-manage-cat="all">Todos</button>
             <button type="button" class="btn-small" data-manage-cat="cosmetic">Cosmético</button>
@@ -335,9 +160,7 @@
             <button type="button" class="btn-small" data-manage-slot="frame">Moldura</button>
           </div>
         </div>
-        <div id="manage-items-list" class="user-list">
-          <p class="empty-msg">Carregando itens...</p>
-        </div>
+        <div id="manage-items-list" class="user-list"><p class="empty-msg">Carregando itens...</p></div>
         <div id="manage-status" class="adm-msg"></div>
       </div>
     </section>
@@ -352,106 +175,44 @@
     const SLOT_LABELS = { banner: "Banner", title: "Título", frame: "Moldura" };
 
     const POSITION_CONFIG = {
-      ATA:    { label: "Ata",    color: "#22c55e", labels: ["Ataque", "Chute", "Drible", "Domínio", "Passe", "Defesa"] },
-      MC_DUO: { label: "Mc/Duo", color: "#a855f7", labels: ["Ataque", "Chute", "Drible", "Domínio", "Passe", "Defesa"] },
-      DEF:    { label: "Def",    color: "#ec4899", labels: ["Ataque", "Chute", "Drible", "Domínio", "Passe", "Defesa"] },
-      GK:     { label: "Gk",     color: "#3b82f6", labels: ["Posicionamento", "Saída de Bola", "Passe", "Recuo", "Defesa", "Reflexo"] },
-      P_L:    { label: "P/L",    color: "#f97316", labels: ["Ataque", "Chute", "Drible", "Domínio", "Passe", "Defesa"] }
+      ATA:    { label: "Ata",    color: "#22c55e", labels: ["Off ball", "Finalização", "Drible", "Domínio", "Passe", "Arrancada"] },
+      MC_DUO: { label: "Mc/Duo", color: "#a855f7", labels: ["Passe", "Domínio", "Visão de jogo", "Off ball", "Condução", "Drible"] },
+      DEF:    { label: "Def",    color: "#ec4899", labels: ["Off ball", "Desarme", "Transição", "Pressão", "Passe", "Domínio"] },
+      P_L:    { label: "P/L",    color: "#f97316", labels: ["Off ball", "Desarme", "Domínio", "Passe", "Drible", "Transição"] },
+      GK:     { label: "Gk",     color: "#3b82f6", labels: ["Posicionamento", "Saída de Bola", "Passe", "Recuo", "Defesa", "Reflexo"] }
     };
 
-    const usersListEl = document.getElementById("users-list");
-    const payStatusEl = document.getElementById("pay-status");
-    const grantUsernameEl = document.getElementById("grant-username");
-    const grantItemSelectEl = document.getElementById("grant-item-select");
-    const grantStatusEl = document.getElementById("grant-status");
-    const deleteUserForm = document.getElementById("delete-user-form");
-    const deleteUserStatusEl = document.getElementById("delete-user-status");
-    const itemForm = document.getElementById("item-form");
-    const categoryEl = document.getElementById("item-category");
-    const consumableXpWrap = document.getElementById("consumable-xp-wrap");
-    const itemXpRewardEl = document.getElementById("item-xp-reward");
-    const rarityEl = document.getElementById("item-rarity");
-    const chanceWrap = document.getElementById("chance-wrap");
-    const cosmeticWrap = document.getElementById("cosmetic-wrap");
-    const itemStatusEl = document.getElementById("item-status");
-    const manageSearchEl = document.getElementById("manage-search");
-    const manageCosmeticSubfiltersEl = document.getElementById("manage-cosmetic-subfilters");
-    const manageListEl = document.getElementById("manage-items-list");
-    const manageStatusEl = document.getElementById("manage-status");
+    const usersListEl = document.getElementById("users-list"), payStatusEl = document.getElementById("pay-status");
+    const grantUsernameEl = document.getElementById("grant-username"), grantItemSelectEl = document.getElementById("grant-item-select"), grantStatusEl = document.getElementById("grant-status");
+    const removeUsernameEl = document.getElementById("remove-username"), removeItemSelectEl = document.getElementById("remove-item-select"), removeQtyEl = document.getElementById("remove-qty"), removeStatusEl = document.getElementById("remove-status");
+    const deleteUserForm = document.getElementById("delete-user-form"), deleteUserStatusEl = document.getElementById("delete-user-status");
+    const itemForm = document.getElementById("item-form"), categoryEl = document.getElementById("item-category"), consumableXpWrap = document.getElementById("consumable-xp-wrap"), itemXpRewardEl = document.getElementById("item-xp-reward");
+    const rarityEl = document.getElementById("item-rarity"), chanceWrap = document.getElementById("chance-wrap"), cosmeticWrap = document.getElementById("cosmetic-wrap"), itemStatusEl = document.getElementById("item-status");
+    const manageSearchEl = document.getElementById("manage-search"), manageCosmeticSubfiltersEl = document.getElementById("manage-cosmetic-subfilters"), manageListEl = document.getElementById("manage-items-list"), manageStatusEl = document.getElementById("manage-status");
+    const statsUserSelectEl = document.getElementById("stats-user-select"), statsPositionSelectEl = document.getElementById("stats-position-select"), statsPosDotEl = document.getElementById("stats-pos-dot"), statsOvrPreviewEl = document.getElementById("stats-ovr-preview"), statsStatusEl = document.getElementById("stats-status");
 
-    const statsUserSelectEl = document.getElementById("stats-user-select");
-    const statsPositionSelectEl = document.getElementById("stats-position-select");
-    const statsPosDotEl = document.getElementById("stats-pos-dot");
-    const statsOvrPreviewEl = document.getElementById("stats-ovr-preview");
-    const statsStatusEl = document.getElementById("stats-status");
-    const statInputs = {
-      attack: document.getElementById("stat-attack"),
-      shooting: document.getElementById("stat-shooting"),
-      dribbling: document.getElementById("stat-dribbling"),
-      control: document.getElementById("stat-control"),
-      passing: document.getElementById("stat-passing"),
-      defense: document.getElementById("stat-defense")
-    };
-    const statLabelEls = {
-      attack: document.getElementById("lbl-attack"),
-      shooting: document.getElementById("lbl-shooting"),
-      dribbling: document.getElementById("lbl-dribbling"),
-      control: document.getElementById("lbl-control"),
-      passing: document.getElementById("lbl-passing"),
-      defense: document.getElementById("lbl-defense")
-    };
+    const statInputs = { attack: document.getElementById("stat-attack"), shooting: document.getElementById("stat-shooting"), dribbling: document.getElementById("stat-dribbling"), control: document.getElementById("stat-control"), passing: document.getElementById("stat-passing"), defense: document.getElementById("stat-defense") };
+    const statLabelEls = { attack: document.getElementById("lbl-attack"), shooting: document.getElementById("lbl-shooting"), dribbling: document.getElementById("lbl-dribbling"), control: document.getElementById("lbl-control"), passing: document.getElementById("lbl-passing"), defense: document.getElementById("lbl-defense") };
 
-    let cachedUsers = [];
-    let cachedManageItems = [];
-    let activeManageCat = "all";
-    let activeManageSlot = "all";
+    let cachedUsers = [], cachedManageItems = [], activeManageCat = "all", activeManageSlot = "all";
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function slugifyBanner(raw) {
-      return String(raw || "")
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9-_]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-    }
-
-    function getBannerPublicUrl(name) {
-      const slug = slugifyBanner(name);
-      if (!slug) return "";
-      return db.storage.from("profile-media").getPublicUrl(`banners/${slug}.webp`)?.data?.publicUrl || "";
-    }
-
+    function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function slugifyBanner(raw) { return String(raw || "").trim().toLowerCase().replace(/[^a-z0-9-_]+/g, "-").replace(/^-+|-+$/g, ""); }
     function bannerThumbHtml(item) {
       if (item.category !== "cosmetic" || item.cosmetic_slot !== "banner") return "";
-      const url = getBannerPublicUrl(item.name);
-      if (!url) return "";
-      return `<img class="manage-banner-thumb" src="${url}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.remove()" />`;
+      const slug = slugifyBanner(item.name);
+      const url = slug ? db.storage.from("profile-media").getPublicUrl(`banners/${slug}.webp`)?.data?.publicUrl || "" : "";
+      return url ? `<img class="manage-banner-thumb" src="${url}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.remove()" />` : "";
     }
-
-    function roundHalfUp(val) {
-      return Math.floor(Number(val) + 0.5);
-    }
-
-    function clampStat(val) {
-      const n = Number(val);
-      if (!Number.isFinite(n)) return 76;
-      return Math.min(99, Math.max(76, Math.round(n)));
-    }
+    function roundHalfUp(val) { return Math.floor(Number(val) + 0.5); }
+    function clampStat(val) { const n = Number(val); return Number.isFinite(n) ? Math.min(99, Math.max(76, Math.round(n))) : 76; }
 
     function applyPositionLabels(pos) {
       const cfg = POSITION_CONFIG[pos] || POSITION_CONFIG.ATA;
       const keys = ["attack", "shooting", "dribbling", "control", "passing", "defense"];
       const letters = ["A", "B", "C", "D", "E", "F"];
       keys.forEach((k, idx) => {
-        const inputEl = statInputs[k];
-        const lblEl = statLabelEls[k];
+        const inputEl = statInputs[k], lblEl = statLabelEls[k];
         lblEl.firstChild.textContent = `${letters[idx]} • ${cfg.labels[idx]} `;
         if (!lblEl.contains(inputEl)) lblEl.appendChild(inputEl);
       });
@@ -461,303 +222,182 @@
 
     function updateOvrPreview() {
       const vals = Object.values(statInputs).map((el) => clampStat(el.value));
-      const avg = vals.reduce((acc, v) => acc + v, 0) / vals.length;
-      statsOvrPreviewEl.textContent = String(roundHalfUp(avg));
+      statsOvrPreviewEl.textContent = String(roundHalfUp(vals.reduce((acc, v) => acc + v, 0) / vals.length));
     }
 
     function fillStatsFormForUser(userId) {
       const u = cachedUsers.find((row) => row.id === userId);
       if (!u) return;
       const pos = POSITION_CONFIG[u.player_position] ? u.player_position : "ATA";
-      statsPositionSelectEl.value = pos;
-      applyPositionLabels(pos);
-      statInputs.attack.value = clampStat(u.attr_attack);
-      statInputs.shooting.value = clampStat(u.attr_shooting);
-      statInputs.dribbling.value = clampStat(u.attr_dribbling);
-      statInputs.control.value = clampStat(u.attr_control);
-      statInputs.passing.value = clampStat(u.attr_passing);
-      statInputs.defense.value = clampStat(u.attr_defense);
+      statsPositionSelectEl.value = pos; applyPositionLabels(pos);
+      statInputs.attack.value = clampStat(u.attr_attack); statInputs.shooting.value = clampStat(u.attr_shooting); statInputs.dribbling.value = clampStat(u.attr_dribbling);
+      statInputs.control.value = clampStat(u.attr_control); statInputs.passing.value = clampStat(u.attr_passing); statInputs.defense.value = clampStat(u.attr_defense);
       updateOvrPreview();
     }
 
-    Object.values(statInputs).forEach((el) => {
-      el.addEventListener("input", updateOvrPreview);
-    });
-
-    statsPositionSelectEl.addEventListener("change", () => {
-      applyPositionLabels(statsPositionSelectEl.value);
-      statsStatusEl.textContent = "";
-    });
-
-    statsUserSelectEl.addEventListener("change", () => {
-      fillStatsFormForUser(statsUserSelectEl.value);
-      statsStatusEl.textContent = "";
-    });
+    Object.values(statInputs).forEach((el) => el.addEventListener("input", updateOvrPreview));
+    statsPositionSelectEl.addEventListener("change", () => { applyPositionLabels(statsPositionSelectEl.value); statsStatusEl.textContent = ""; });
+    statsUserSelectEl.addEventListener("change", () => { fillStatsFormForUser(statsUserSelectEl.value); statsStatusEl.textContent = ""; });
 
     document.getElementById("save-stats-btn").addEventListener("click", async () => {
       const targetId = statsUserSelectEl.value;
       if (!targetId) return (statsStatusEl.textContent = "Selecione um jogador.");
-
       const payload = {
-        p_target_user_id: targetId,
-        p_position: statsPositionSelectEl.value,
-        p_attack: clampStat(statInputs.attack.value),
-        p_shooting: clampStat(statInputs.shooting.value),
-        p_dribbling: clampStat(statInputs.dribbling.value),
-        p_control: clampStat(statInputs.control.value),
-        p_passing: clampStat(statInputs.passing.value),
-        p_defense: clampStat(statInputs.defense.value)
+        p_target_user_id: targetId, p_position: statsPositionSelectEl.value,
+        p_attack: clampStat(statInputs.attack.value), p_shooting: clampStat(statInputs.shooting.value), p_dribbling: clampStat(statInputs.dribbling.value),
+        p_control: clampStat(statInputs.control.value), p_passing: clampStat(statInputs.passing.value), p_defense: clampStat(statInputs.defense.value)
       };
-
       statsStatusEl.textContent = "Salvando atributos...";
       const { error } = await db.rpc("adm_set_player_stats", payload);
       if (error) return (statsStatusEl.textContent = "Erro ao salvar atributos: " + error.message);
-
       statsStatusEl.textContent = `Atributos salvos! Posição: ${POSITION_CONFIG[payload.p_position].label} • OVR: ${statsOvrPreviewEl.textContent}.`;
       await loadUsers(targetId);
     });
 
-    function loadCollapseState() {
-      try { return JSON.parse(localStorage.getItem(COLLAPSE_KEY) || "{}"); }
-      catch { return {}; }
-    }
-
+    function loadCollapseState() { try { return JSON.parse(localStorage.getItem(COLLAPSE_KEY) || "{}"); } catch { return {}; } }
     function applyCollapseState() {
       const state = loadCollapseState();
       document.querySelectorAll("[data-toggle-section]").forEach((btn) => {
-        const key = btn.dataset.toggleSection;
-        const body = document.getElementById(`body-${key}`);
+        const key = btn.dataset.toggleSection, body = document.getElementById(`body-${key}`);
         if (!body) return;
         const isCollapsed = Boolean(state[key]);
-        body.classList.toggle("collapsed", isCollapsed);
-        btn.textContent = isCollapsed ? "Expandir" : "Minimizar";
-        btn.setAttribute("aria-expanded", String(!isCollapsed));
+        body.classList.toggle("collapsed", isCollapsed); btn.textContent = isCollapsed ? "Expandir" : "Minimizar"; btn.setAttribute("aria-expanded", String(!isCollapsed));
       });
     }
-
-    document.querySelectorAll("[data-toggle-section]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const key = btn.dataset.toggleSection;
-        const state = loadCollapseState();
-        state[key] = !Boolean(state[key]);
-        localStorage.setItem(COLLAPSE_KEY, JSON.stringify(state));
-        applyCollapseState();
-      });
-    });
+    document.querySelectorAll("[data-toggle-section]").forEach((btn) => btn.addEventListener("click", () => {
+      const key = btn.dataset.toggleSection, state = loadCollapseState();
+      state[key] = !Boolean(state[key]); localStorage.setItem(COLLAPSE_KEY, JSON.stringify(state)); applyCollapseState();
+    }));
 
     categoryEl.addEventListener("change", () => {
       cosmeticWrap.style.display = categoryEl.value === "cosmetic" ? "block" : "none";
       consumableXpWrap.style.display = categoryEl.value === "consumable" ? "block" : "none";
       if (categoryEl.value !== "consumable") itemXpRewardEl.value = 0;
     });
-
-    rarityEl.addEventListener("change", () => {
-      chanceWrap.style.display = LIMITED_RARITIES.has(rarityEl.value) ? "block" : "none";
-    });
+    rarityEl.addEventListener("change", () => { chanceWrap.style.display = LIMITED_RARITIES.has(rarityEl.value) ? "block" : "none"; });
 
     async function guardAdmin() {
       const { data: sessionData } = await db.auth.getSession();
-      if (!sessionData?.session) {
-        window.location.href = "index.html";
-        return null;
-      }
+      if (!sessionData?.session) { window.location.href = "index.html"; return null; }
       const { data: me, error } = await db.from("profiles").select("role").eq("id", sessionData.session.user.id).single();
-      if (error || me?.role !== "admin") {
-        alert("Acesso negado: você não é ADM.");
-        window.location.href = "perfil.html";
-        return null;
-      }
+      if (error || me?.role !== "admin") { alert("Acesso negado: você não é ADM."); window.location.href = "perfil.html"; return null; }
       return me;
     }
 
     async function loadUsers(preserveUserId = "") {
-      const { data: users, error } = await db
-        .from("profiles")
+      const { data: users, error } = await db.from("profiles")
         .select("id, username, role, balance, level, xp, player_position, attr_attack, attr_shooting, attr_dribbling, attr_control, attr_passing, attr_defense")
         .order("username", { ascending: true });
-
       if (error) return (usersListEl.innerHTML = `<p class="empty-msg">Erro: ${error.message}</p>`);
       if (!users?.length) return (usersListEl.innerHTML = `<p class="empty-msg">Nenhum jogador encontrado.</p>`);
 
       cachedUsers = users;
-
       const selectedId = preserveUserId || statsUserSelectEl.value || users[0].id;
       statsUserSelectEl.innerHTML = users.map((u) => {
         const vals = [u.attr_attack, u.attr_shooting, u.attr_dribbling, u.attr_control, u.attr_passing, u.attr_defense].map(clampStat);
         const ovr = roundHalfUp(vals.reduce((a, b) => a + b, 0) / 6);
-        const posLabel = POSITION_CONFIG[u.player_position]?.label || "Ata";
-        return `<option value="${u.id}" ${u.id === selectedId ? "selected" : ""}>@${u.username} • ${posLabel} • Lv ${u.level ?? 1} • OVR ${ovr}</option>`;
+        return `<option value="${u.id}" ${u.id === selectedId ? "selected" : ""}>@${u.username} • ${POSITION_CONFIG[u.player_position]?.label || "Ata"} • Lv ${u.level ?? 1} • OVR ${ovr}</option>`;
       }).join("");
       fillStatsFormForUser(selectedId);
 
       usersListEl.innerHTML = users.map((u) => {
         const lvl = Math.max(1, Number(u.level) || 1);
-        return `
-          <div class="user-row">
-            <div class="user-meta">
-              <strong>@${u.username}</strong>
-              <small>${String(u.role || "user").toUpperCase()} • Lv ${lvl} (+${lvl}%) • Saldo: ${u.balance ?? 0} ¥</small>
-            </div>
-            <div class="pay-box">
-              <input type="number" min="1" placeholder="Salário" id="pay-${u.id}" />
-              <button type="button" class="btn-small primary" onclick="sendSalary('${u.id}', ${u.balance ?? 0}, '${u.username}')">Pagar</button>
-            </div>
-          </div>
-        `;
+        return `<div class="user-row"><div class="user-meta"><strong>@${u.username}</strong><small>${String(u.role || "user").toUpperCase()} • Lv ${lvl} (+${lvl}%) • Saldo: ${u.balance ?? 0} ¥</small></div><div class="pay-box"><input type="number" min="1" placeholder="Salário" id="pay-${u.id}" /><button type="button" class="btn-small primary" onclick="sendSalary('${u.id}', ${u.balance ?? 0}, '${u.username}')">Pagar</button></div></div>`;
       }).join("");
     }
 
     deleteUserForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const targetUsername = document.getElementById("delete-username").value.trim().replace(/^@/, "");
-      const confirmText = document.getElementById("delete-confirm").value.trim();
-
       if (!targetUsername) return (deleteUserStatusEl.textContent = "Informe o username.");
-      if (confirmText !== "EXCLUIR") return (deleteUserStatusEl.textContent = 'Digite "EXCLUIR" para confirmar.');
-
-      deleteUserStatusEl.textContent = "Localizando conta...";
-
+      if (document.getElementById("delete-confirm").value.trim() !== "EXCLUIR") return (deleteUserStatusEl.textContent = 'Digite "EXCLUIR" para confirmar.');
       const { data: sessionData } = await db.auth.getSession();
-      const adminId = sessionData?.session?.user?.id;
-
-      const { data: target, error: findErr } = await db
-        .from("profiles")
-        .select("id, username")
-        .eq("username", targetUsername)
-        .maybeSingle();
-
+      const { data: target, error: findErr } = await db.from("profiles").select("id, username").eq("username", targetUsername).maybeSingle();
       if (findErr || !target) return (deleteUserStatusEl.textContent = "Usuário não encontrado em profiles.");
-      if (target.id === adminId) return (deleteUserStatusEl.textContent = "Você não pode excluir a própria conta ADM.");
+      if (target.id === sessionData?.session?.user?.id) return (deleteUserStatusEl.textContent = "Você não pode excluir a própria conta ADM.");
       if (!confirm(`Confirmar exclusão permanente de @${target.username}?`)) return;
-
       const { error: delErr } = await db.rpc("adm_delete_user", { target_user_id: target.id });
       if (delErr) return (deleteUserStatusEl.textContent = "Erro ao excluir conta: " + delErr.message);
-
-      deleteUserStatusEl.textContent = `Conta @${target.username} excluída.`;
-      deleteUserForm.reset();
-      loadUsers();
+      deleteUserStatusEl.textContent = `Conta @${target.username} excluída.`; deleteUserForm.reset(); loadUsers();
     });
 
     async function loadItemsForGrant() {
       const { data: items, error } = await db.from("shop_items").select("id, name, rarity, available").order("name", { ascending: true });
-      if (error) {
-        grantItemSelectEl.innerHTML = `<option value="">Erro ao carregar itens</option>`;
-        grantStatusEl.textContent = "Erro ao listar itens: " + error.message;
-        return;
-      }
-      grantItemSelectEl.innerHTML =
-        `<option value="">Selecione um item...</option>` +
-        (items || []).map((it) => `<option value="${it.id}">${it.name} (${it.rarity || "Comum"}${it.available === false ? " • bloqueado/evento" : ""})</option>`).join("");
+      if (error) { const errHtml = `<option value="">Erro ao carregar itens</option>`; grantItemSelectEl.innerHTML = errHtml; removeItemSelectEl.innerHTML = errHtml; grantStatusEl.textContent = "Erro ao listar itens: " + error.message; return; }
+      const optionsHtml = `<option value="">Selecione um item...</option>` + (items || []).map((it) => `<option value="${it.id}">${it.name} (${it.rarity || "Comum"}${it.available === false ? " • bloqueado/evento" : ""})</option>`).join("");
+      grantItemSelectEl.innerHTML = optionsHtml; removeItemSelectEl.innerHTML = optionsHtml;
     }
 
     window.grantItemToUser = async () => {
-      const targetUsername = grantUsernameEl.value.trim().replace(/^@/, "");
-      const targetItemId = grantItemSelectEl.value;
+      const targetUsername = grantUsernameEl.value.trim().replace(/^@/, ""), targetItemId = grantItemSelectEl.value;
       if (!targetUsername || !targetItemId) return (grantStatusEl.textContent = "Informe o username e escolha um item.");
-
-      grantStatusEl.textContent = "Entregando item...";
       const { error } = await db.rpc("adm_give_item", { target_username: targetUsername, target_item_id: targetItemId });
       if (error) return (grantStatusEl.textContent = "Erro ao entregar: " + error.message);
+      grantStatusEl.textContent = `Item entregue para @${targetUsername}.`; grantUsernameEl.value = "";
+    };
 
-      grantStatusEl.textContent = `Item entregue para @${targetUsername}.`;
-      grantUsernameEl.value = "";
+    window.removeItemFromUser = async () => {
+      const targetUsername = removeUsernameEl.value.trim().replace(/^@/, ""), targetItemId = removeItemSelectEl.value;
+      const removeQty = Math.max(1, Math.floor(Number(removeQtyEl.value) || 1));
+      if (!targetUsername || !targetItemId) return (removeStatusEl.textContent = "Informe o username e escolha um item.");
+      const { data: remaining, error } = await db.rpc("adm_remove_item", { target_username: targetUsername, target_item_id: targetItemId, remove_qty: removeQty });
+      if (error) return (removeStatusEl.textContent = "Erro ao remover: " + error.message);
+      removeStatusEl.textContent = remaining === 0 ? `Item removido por completo de @${targetUsername}.` : `Removido ${removeQty}x de @${targetUsername} (restam ${remaining}x).`;
     };
 
     window.sendSalary = async (userId, _currentBalance, username) => {
-      const input = document.getElementById("pay-" + userId);
-      const amount = Number(input.value);
+      const input = document.getElementById("pay-" + userId), amount = Number(input.value);
       if (!Number.isFinite(amount) || amount <= 0) return (payStatusEl.textContent = "Digite um valor maior que 0.");
-
-      const targetUser = cachedUsers.find((u) => u.id === userId);
-      const lvl = Math.max(1, Number(targetUser?.level) || 1);
+      const lvl = Math.max(1, Number(cachedUsers.find((u) => u.id === userId)?.level) || 1);
       const bonus = roundHalfUp(amount * lvl * 0.01);
-      const expectedTotal = amount + bonus;
-
       const { data: newBalance, error } = await db.rpc("pay_salary", { target_user_id: userId, amount });
       if (error) return (payStatusEl.textContent = "Erro ao pagar @" + username + ": " + error.message);
-
-      payStatusEl.textContent =
-        `Pago ${amount} ¥ + ${bonus} ¥ (bônus Lv ${lvl}: +${lvl}%) = ${expectedTotal} ¥ para @${username} (novo saldo: ${newBalance} ¥).`;
-      input.value = "";
-      loadUsers(userId);
+      payStatusEl.textContent = `Pago ${amount} ¥ + ${bonus} ¥ (bônus Lv ${lvl}: +${lvl}%) = ${amount + bonus} ¥ para @${username} (novo saldo: ${newBalance} ¥).`;
+      input.value = ""; loadUsers(userId);
     };
 
     itemForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const name = document.getElementById("item-name").value.trim();
-      const description = document.getElementById("item-desc").value.trim() || null;
-      const price = Number(document.getElementById("item-price").value);
-      const category = categoryEl.value;
-      const xp_reward = category === "consumable"
-        ? Math.max(0, Math.floor(Number(itemXpRewardEl.value) || 0))
-        : 0;
-      const rarity = rarityEl.value;
-      const cosmetic_slot = category === "cosmetic" ? document.getElementById("item-slot").value : null;
-      const isLimited = LIMITED_RARITIES.has(rarity);
-      const rawChance = isLimited ? Number(document.getElementById("item-chance").value || 5) : FIXED_CHANCES[rarity];
-      const drop_chance = Math.min(100, Math.max(0.5, rawChance));
-
-      const { error } = await db.from("shop_items").insert({
-        name, description, price, category, xp_reward, rarity, cosmetic_slot, drop_chance, available: true
-      });
+      const name = document.getElementById("item-name").value.trim(), description = document.getElementById("item-desc").value.trim() || null;
+      const price = Number(document.getElementById("item-price").value), category = categoryEl.value;
+      const xp_reward = category === "consumable" ? Math.max(0, Math.floor(Number(itemXpRewardEl.value) || 0)) : 0;
+      const rarity = rarityEl.value, cosmetic_slot = category === "cosmetic" ? document.getElementById("item-slot").value : null;
+      const drop_chance = Math.min(100, Math.max(0.5, LIMITED_RARITIES.has(rarity) ? Number(document.getElementById("item-chance").value || 5) : FIXED_CHANCES[rarity]));
+      const { error } = await db.from("shop_items").insert({ name, description, price, category, xp_reward, rarity, cosmetic_slot, drop_chance, available: true });
       if (error) return (itemStatusEl.textContent = "Erro ao criar item: " + error.message);
-
       itemStatusEl.textContent = `Item "${name}" (${rarity} • ${drop_chance}%) adicionado.`;
-      itemForm.reset();
-      chanceWrap.style.display = "none";
-      cosmeticWrap.style.display = "none";
-      consumableXpWrap.style.display = "block";
-      itemXpRewardEl.value = 0;
-      loadManageItems();
-      loadItemsForGrant();
+      itemForm.reset(); chanceWrap.style.display = "none"; cosmeticWrap.style.display = "none"; consumableXpWrap.style.display = "block"; itemXpRewardEl.value = 0;
+      loadManageItems(); loadItemsForGrant();
     });
 
     function renderManageItems() {
       const query = String(manageSearchEl.value || "").trim().toLowerCase();
       const rarities = ["Comum", "Raro", "Épico", "Lendário", "Limited", "Egoist", "New Gen", "Word Class"];
-
       const filtered = cachedManageItems.filter((it) => {
         if (activeManageCat !== "all" && it.category !== activeManageCat) return false;
-        if (activeManageCat === "cosmetic" && activeManageSlot !== "all") {
-          if (it.cosmetic_slot !== activeManageSlot) return false;
-        }
-        if (query && !String(it.name || "").toLowerCase().includes(query)) return false;
-        return true;
+        if (activeManageCat === "cosmetic" && activeManageSlot !== "all" && it.cosmetic_slot !== activeManageSlot) return false;
+        return !query || String(it.name || "").toLowerCase().includes(query);
       });
-
-      if (!filtered.length) {
-        manageListEl.innerHTML = `<p class="empty-msg">Nenhum item encontrado com esses filtros.</p>`;
-        return;
-      }
+      if (!filtered.length) return (manageListEl.innerHTML = `<p class="empty-msg">Nenhum item encontrado com esses filtros.</p>`);
 
       manageListEl.innerHTML = filtered.map((it) => {
         const isLim = LIMITED_RARITIES.has(it.rarity);
         const forcedActive = it.forced_next_rotation || (it.forced_until && new Date(it.forced_until) > new Date());
-        const slotTag = it.category === "cosmetic" && it.cosmetic_slot
-          ? ` • ${SLOT_LABELS[it.cosmetic_slot] || it.cosmetic_slot}`
-          : "";
+        const slotTag = it.category === "cosmetic" && it.cosmetic_slot ? ` • ${SLOT_LABELS[it.cosmetic_slot] || it.cosmetic_slot}` : "";
         return `
           <div class="item-manage-card" id="card-${it.id}">
             ${bannerThumbHtml(it)}
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <strong>${escapeHtml(it.name)} <span class="item-tag">${it.category}${slotTag}</span></strong>
-              <small style="color:#93c5fd;">${forcedActive ? "FORÇADO ATIVO" : `Chance: ${it.drop_chance}%`}</small>
-            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;"><strong>${escapeHtml(it.name)} <span class="item-tag">${it.category}${slotTag}</span></strong><small style="color:#93c5fd;">${forcedActive ? "FORÇADO ATIVO" : `Chance: ${it.drop_chance}%`}</small></div>
             <div class="item-manage-grid">
               <input type="text" id="name-${it.id}" value="${escapeHtml(it.name)}" placeholder="Nome" />
               <input type="number" id="price-${it.id}" min="0" value="${it.price}" placeholder="Preço ¥" />
-              <input type="number" id="xp-${it.id}" min="0" step="1" value="${it.xp_reward ?? 0}" placeholder="XP (consumível)" title="XP concedido ao consumir" />
-              <select id="rarity-${it.id}" onchange="onManageRarityChange('${it.id}')">
-                ${rarities.map((r) => `<option value="${r}" ${r === it.rarity ? "selected" : ""}>${r}</option>`).join("")}
-              </select>
-              <input type="number" id="chance-${it.id}" min="0.5" max="100" step="0.5" value="${it.drop_chance}" ${isLim ? "" : "disabled"} title="Apenas raridades limitadas" />
+              <input type="number" id="xp-${it.id}" min="0" step="1" value="${it.xp_reward ?? 0}" placeholder="XP (consumível)" />
+              <select id="rarity-${it.id}" onchange="onManageRarityChange('${it.id}')">${rarities.map((r) => `<option value="${r}" ${r === it.rarity ? "selected" : ""}>${r}</option>`).join("")}</select>
+              <input type="number" id="chance-${it.id}" min="0.5" max="100" step="0.5" value="${it.drop_chance}" ${isLim ? "" : "disabled"} />
             </div>
             <input type="text" id="desc-${it.id}" value="${escapeHtml(it.description)}" placeholder="Descrição" style="margin:0;" />
             <div class="force-row">
-              <label style="display:flex; align-items:center; gap:6px; margin:0; font-size:0.85rem;">
-                <input type="checkbox" id="avail-${it.id}" ${it.available !== false ? "checked" : ""} style="width:auto; margin:0;" />
-                Disponível no sorteio
-              </label>
+              <label style="display:flex; align-items:center; gap:6px; margin:0; font-size:0.85rem;"><input type="checkbox" id="avail-${it.id}" ${it.available !== false ? "checked" : ""} style="width:auto; margin:0;" />Disponível no sorteio</label>
               <button type="button" class="btn-small primary" onclick="saveItem('${it.id}')">Salvar</button>
               <button type="button" class="btn-small" onclick="forceItem('${it.id}', 'next_rotation')">Forçar próx. rotação</button>
               <input type="number" id="hours-${it.id}" min="0.5" step="0.5" value="4" placeholder="Horas" />
@@ -765,109 +405,47 @@
               <button type="button" class="btn-small danger" onclick="forceItem('${it.id}', 'clear')">Limpar forçado</button>
               <button type="button" class="btn-small danger" onclick="deleteItem('${it.id}', '${(it.name || "").replace(/'/g, "\\'")}')">Excluir</button>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
     async function loadManageItems() {
       const { data: items, error } = await db.from("shop_items").select("*").order("category", { ascending: true }).order("name", { ascending: true });
       if (error) return (manageListEl.innerHTML = `<p class="empty-msg">Erro: ${error.message}</p>`);
-
-      cachedManageItems = items || [];
-      renderManageItems();
+      cachedManageItems = items || []; renderManageItems();
     }
 
     manageSearchEl.addEventListener("input", renderManageItems);
-
-    document.querySelectorAll("[data-manage-cat]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeManageCat = btn.dataset.manageCat;
-        document.querySelectorAll("[data-manage-cat]").forEach((b) => {
-          b.classList.toggle("primary", b === btn);
-        });
-
-        const isCosmetic = activeManageCat === "cosmetic";
-        manageCosmeticSubfiltersEl.style.display = isCosmetic ? "flex" : "none";
-        if (!isCosmetic) {
-          activeManageSlot = "all";
-          document.querySelectorAll("[data-manage-slot]").forEach((b) => {
-            b.classList.toggle("primary", b.dataset.manageSlot === "all");
-          });
-        }
-
-        renderManageItems();
-      });
-    });
-
-    document.querySelectorAll("[data-manage-slot]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeManageSlot = btn.dataset.manageSlot;
-        document.querySelectorAll("[data-manage-slot]").forEach((b) => {
-          b.classList.toggle("primary", b === btn);
-        });
-        renderManageItems();
-      });
-    });
+    document.querySelectorAll("[data-manage-cat]").forEach((btn) => btn.addEventListener("click", () => {
+      activeManageCat = btn.dataset.manageCat;
+      document.querySelectorAll("[data-manage-cat]").forEach((b) => b.classList.toggle("primary", b === btn));
+      const isCosmetic = activeManageCat === "cosmetic";
+      manageCosmeticSubfiltersEl.style.display = isCosmetic ? "flex" : "none";
+      if (!isCosmetic) { activeManageSlot = "all"; document.querySelectorAll("[data-manage-slot]").forEach((b) => b.classList.toggle("primary", b.dataset.manageSlot === "all")); }
+      renderManageItems();
+    }));
+    document.querySelectorAll("[data-manage-slot]").forEach((btn) => btn.addEventListener("click", () => {
+      activeManageSlot = btn.dataset.manageSlot;
+      document.querySelectorAll("[data-manage-slot]").forEach((b) => b.classList.toggle("primary", b === btn));
+      renderManageItems();
+    }));
 
     window.onManageRarityChange = (id) => {
-      const r = document.getElementById("rarity-" + id).value;
-      const chanceInp = document.getElementById("chance-" + id);
-      if (LIMITED_RARITIES.has(r)) chanceInp.disabled = false;
-      else { chanceInp.disabled = true; chanceInp.value = FIXED_CHANCES[r] ?? 50; }
+      const r = document.getElementById("rarity-" + id).value, chanceInp = document.getElementById("chance-" + id);
+      if (LIMITED_RARITIES.has(r)) chanceInp.disabled = false; else { chanceInp.disabled = true; chanceInp.value = FIXED_CHANCES[r] ?? 50; }
     };
-
     window.saveItem = async (id) => {
       const xpReward = Math.max(0, Math.floor(Number(document.getElementById("xp-" + id).value) || 0));
-
-      const { error } = await db.rpc("adm_update_shop_item", {
-        p_item_id: id,
-        p_name: document.getElementById("name-" + id).value.trim(),
-        p_description: document.getElementById("desc-" + id).value.trim(),
-        p_price: Number(document.getElementById("price-" + id).value),
-        p_rarity: document.getElementById("rarity-" + id).value,
-        p_drop_chance: Number(document.getElementById("chance-" + id).value),
-        p_available: document.getElementById("avail-" + id).checked
-      });
+      const { error } = await db.rpc("adm_update_shop_item", { p_item_id: id, p_name: document.getElementById("name-" + id).value.trim(), p_description: document.getElementById("desc-" + id).value.trim(), p_price: Number(document.getElementById("price-" + id).value), p_rarity: document.getElementById("rarity-" + id).value, p_drop_chance: Number(document.getElementById("chance-" + id).value), p_available: document.getElementById("avail-" + id).checked });
       if (error) return (manageStatusEl.textContent = "Erro ao salvar: " + error.message);
-
-      const { error: xpErr } = await db.rpc("adm_update_shop_item_xp", {
-        p_item_id: id,
-        p_xp_reward: xpReward
-      });
+      const { error: xpErr } = await db.rpc("adm_update_shop_item_xp", { p_item_id: id, p_xp_reward: xpReward });
       if (xpErr) return (manageStatusEl.textContent = "Item salvo, mas erro ao atualizar XP: " + xpErr.message);
-
-      manageStatusEl.textContent = "Item e XP atualizados.";
-      loadManageItems(); loadItemsForGrant();
+      manageStatusEl.textContent = "Item e XP atualizados."; loadManageItems(); loadItemsForGrant();
     };
-
-    window.forceItem = async (id, mode) => {
-      const hours = Number(document.getElementById("hours-" + id)?.value || 4);
-      const { error } = await db.rpc("adm_force_shop_item", { p_item_id: id, p_mode: mode, p_hours: hours });
-      if (error) return (manageStatusEl.textContent = "Erro ao forçar: " + error.message);
-      manageStatusEl.textContent = "Regra de aparição atualizada.";
-      loadManageItems();
-    };
-
-    window.deleteItem = async (id, name) => {
-      if (!confirm(`Excluir "${name}" da loja?`)) return;
-      const { error } = await db.rpc("adm_delete_shop_item", { p_item_id: id });
-      if (error) return (manageStatusEl.textContent = "Erro ao excluir: " + error.message);
-      manageStatusEl.textContent = `"${name}" excluído.`;
-      loadManageItems(); loadItemsForGrant();
-    };
-
-    window.forceReroll = async () => {
-      const { error } = await db.rpc("refresh_shop_rotation", { p_force: true });
-      if (error) return (manageStatusEl.textContent = "Erro ao sortear: " + error.message);
-      manageStatusEl.textContent = "Novo sorteio de 4 horas executado!";
-      loadManageItems();
-    };
-
-    document.getElementById("logout-btn").addEventListener("click", async () => {
-      await db.auth.signOut();
-      window.location.href = "index.html";
-    });
+    window.forceItem = async (id, mode) => { const { error } = await db.rpc("adm_force_shop_item", { p_item_id: id, p_mode: mode, p_hours: Number(document.getElementById("hours-" + id)?.value || 4) }); if (error) return (manageStatusEl.textContent = "Erro ao forçar: " + error.message); manageStatusEl.textContent = "Regra de aparição atualizada."; loadManageItems(); };
+    window.deleteItem = async (id, name) => { if (!confirm(`Excluir "${name}" da loja?`)) return; const { error } = await db.rpc("adm_delete_shop_item", { p_item_id: id }); if (error) return (manageStatusEl.textContent = "Erro ao excluir: " + error.message); manageStatusEl.textContent = `"${name}" excluído.`; loadManageItems(); loadItemsForGrant(); };
+    window.forceReroll = async () => { const { error } = await db.rpc("refresh_shop_rotation", { p_force: true }); if (error) return (manageStatusEl.textContent = "Erro ao sortear: " + error.message); manageStatusEl.textContent = "Novo sorteio de 4 horas executado!"; loadManageItems(); };
+    document.getElementById("logout-btn").addEventListener("click", async () => { await db.auth.signOut(); window.location.href = "index.html"; });
 
     (async () => {
       applyCollapseState();
