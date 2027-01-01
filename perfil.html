@@ -30,8 +30,20 @@
     .radar-stat-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; }
     .radar-stat-item strong { color: #60a5fa; font-size: 0.98rem; }
     .edit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 10px; }
-    .color-field { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
-    .color-field input[type="color"] { width: 42px; height: 34px; padding: 0; border: none; background: transparent; cursor: pointer; }
+    .color-field { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; }
+    .color-field input[type="color"] { width: 42px; height: 34px; padding: 0; border: none; background: transparent; cursor: pointer; flex-shrink: 0; }
+    .color-field input[type="text"] {
+      margin: 0;
+      padding: 6px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+      text-transform: lowercase;
+      flex: 1;
+      min-width: 0;
+    }
+    .color-field input[type="text"].invalid-hex {
+      border-color: #ef4444;
+    }
     .trade-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
     .trade-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
     @media (max-width: 580px) { .trade-sides { grid-template-columns: 1fr; } }
@@ -50,9 +62,8 @@
     <nav class="nav-links">
       <a href="usuario.html" class="btn-small">Jogadores</a>
       <a href="loja.html" class="btn-small primary">Lojinha</a>
-      <a href="admin.html" id="adm-link" class="btn-small" style="display: none;">Painel ADM</a>
       <a href="eventos.html" class="btn-small">Eventos</a>
-
+      <a href="admin.html" id="adm-link" class="btn-small" style="display: none;">Painel ADM</a>
       <button type="button" id="logout-btn" class="btn-small danger">Sair</button>
     </nav>
   </header>
@@ -108,9 +119,24 @@
       <label for="edit-bio">Bio (até 240 caracteres)</label>
       <textarea id="edit-bio" rows="3" maxlength="240" placeholder="Escreva sua frase, posição ou recado..."></textarea>
       <div class="edit-grid">
-        <div><label for="edit-avatar-file">Foto de perfil (galeria)</label><input id="edit-avatar-file" type="file" accept="image/*" /></div>
-        <div><label>Cor de fundo do cartão</label><div class="color-field"><input id="edit-bg-color" type="color" value="#0f172a" /><span id="bg-color-hex">#0f172a</span></div></div>
-        <div><label>Cor do texto</label><div class="color-field"><input id="edit-text-color" type="color" value="#f1f5f9" /><span id="text-color-hex">#f1f5f9</span></div></div>
+        <div>
+          <label for="edit-avatar-file">Foto de perfil (galeria)</label>
+          <input id="edit-avatar-file" type="file" accept="image/*" />
+        </div>
+        <div>
+          <label for="bg-color-hex">Cor de fundo do cartão (HEX)</label>
+          <div class="color-field">
+            <input id="edit-bg-color" type="color" value="#0f172a" />
+            <input id="bg-color-hex" type="text" value="#0f172a" maxlength="7" placeholder="#0f172a" autocomplete="off" spellcheck="false" />
+          </div>
+        </div>
+        <div>
+          <label for="text-color-hex">Cor do texto (HEX)</label>
+          <div class="color-field">
+            <input id="edit-text-color" type="color" value="#f1f5f9" />
+            <input id="text-color-hex" type="text" value="#f1f5f9" maxlength="7" placeholder="#f1f5f9" autocomplete="off" spellcheck="false" />
+          </div>
+        </div>
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px;">
         <button type="submit" id="save-profile-btn" class="btn-small primary" style="padding: 10px 16px;">Salvar Alterações</button>
@@ -157,7 +183,9 @@
     const editBioInp = document.getElementById("edit-bio");
     const editAvatarInp = document.getElementById("edit-avatar-file");
     const editBgInp = document.getElementById("edit-bg-color");
+    const bgHexInp = document.getElementById("bg-color-hex");
     const editTextInp = document.getElementById("edit-text-color");
+    const textHexInp = document.getElementById("text-color-hex");
     const editStatusEl = document.getElementById("edit-profile-status");
 
     let currentProfile = null;
@@ -240,7 +268,21 @@
     }
 
     function normalizeNick(raw) { return String(raw || "").trim().toLowerCase().replace(/^@/, ""); }
-    function safeHex(val, fallback) { return /^#[0-9a-fA-F]{6}$/.test(String(val || "")) ? val : fallback; }
+
+    function normalizeHex(raw) {
+      let s = String(raw || "").trim().toLowerCase();
+      if (!s) return null;
+      if (!s.startsWith("#")) s = "#" + s;
+      if (/^#[0-9a-f]{3}$/.test(s)) {
+        s = "#" + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+      }
+      return /^#[0-9a-f]{6}$/.test(s) ? s : null;
+    }
+
+    function safeHex(val, fallback) {
+      return normalizeHex(val) || fallback;
+    }
+
     function slugifyBanner(raw) { return String(raw || "").trim().toLowerCase().replace(/[^a-z0-9-_]+/g, "-").replace(/^-+|-+$/g, ""); }
     function applyTextColorToProfile(color) { const valid = safeHex(color, DEFAULT_TEXT); profileFrameEl.style.setProperty("--profile-text-color", valid); profileFrameEl.style.color = valid; }
 
@@ -299,27 +341,107 @@
       return `${db.storage.from("profile-media").getPublicUrl(filePath).data.publicUrl}?t=${Date.now()}`;
     }
 
+    function syncColorControls(bgHex, textHex) {
+      const validBg = safeHex(bgHex, DEFAULT_BG);
+      const validText = safeHex(textHex, DEFAULT_TEXT);
+      editBgInp.value = validBg;
+      bgHexInp.value = validBg;
+      bgHexInp.classList.remove("invalid-hex");
+      editTextInp.value = validText;
+      textHexInp.value = validText;
+      textHexInp.classList.remove("invalid-hex");
+    }
+
     document.getElementById("toggle-edit-btn").addEventListener("click", () => {
       const opening = editSection.style.display === "none";
       editSection.style.display = opening ? "block" : "none";
       if (opening) editSection.scrollIntoView({ behavior: "smooth" });
     });
+
     document.getElementById("cancel-edit-btn").addEventListener("click", () => {
       editSection.style.display = "none";
-      if (currentProfile) applyVisualCustomization({ bgColor: currentProfile.bg_color, textColor: currentProfile.text_color, bio: currentProfile.bio, avatarUrl: currentProfile.avatar_url, username: currentProfile.username, hasFrame: currentProfile.equipped_frame, equippedBanner: currentProfile.equipped_banner });
+      editStatusEl.textContent = "";
+      if (currentProfile) {
+        syncColorControls(currentProfile.bg_color, currentProfile.text_color);
+        applyVisualCustomization({
+          bgColor: currentProfile.bg_color,
+          textColor: currentProfile.text_color,
+          bio: currentProfile.bio,
+          avatarUrl: currentProfile.avatar_url,
+          username: currentProfile.username,
+          hasFrame: currentProfile.equipped_frame,
+          equippedBanner: currentProfile.equipped_banner
+        });
+      }
     });
-    editBgInp.addEventListener("input", () => { document.getElementById("bg-color-hex").textContent = editBgInp.value; profileFrameEl.style.background = editBgInp.value; });
-    editTextInp.addEventListener("input", () => { document.getElementById("text-color-hex").textContent = editTextInp.value; applyTextColorToProfile(editTextInp.value); });
+
+    editBgInp.addEventListener("input", () => {
+      bgHexInp.value = editBgInp.value;
+      bgHexInp.classList.remove("invalid-hex");
+      profileFrameEl.style.background = editBgInp.value;
+    });
+
+    bgHexInp.addEventListener("input", () => {
+      const parsed = normalizeHex(bgHexInp.value);
+      bgHexInp.classList.toggle("invalid-hex", !parsed);
+      if (parsed) {
+        editBgInp.value = parsed;
+        profileFrameEl.style.background = parsed;
+      }
+    });
+
+    bgHexInp.addEventListener("blur", () => {
+      const parsed = normalizeHex(bgHexInp.value);
+      if (parsed) {
+        bgHexInp.value = parsed;
+        bgHexInp.classList.remove("invalid-hex");
+      }
+    });
+
+    editTextInp.addEventListener("input", () => {
+      textHexInp.value = editTextInp.value;
+      textHexInp.classList.remove("invalid-hex");
+      applyTextColorToProfile(editTextInp.value);
+    });
+
+    textHexInp.addEventListener("input", () => {
+      const parsed = normalizeHex(textHexInp.value);
+      textHexInp.classList.toggle("invalid-hex", !parsed);
+      if (parsed) {
+        editTextInp.value = parsed;
+        applyTextColorToProfile(parsed);
+      }
+    });
+
+    textHexInp.addEventListener("blur", () => {
+      const parsed = normalizeHex(textHexInp.value);
+      if (parsed) {
+        textHexInp.value = parsed;
+        textHexInp.classList.remove("invalid-hex");
+      }
+    });
+
     editBioInp.addEventListener("input", () => { const v = editBioInp.value.trim(); bioTextEl.textContent = v; bioTextEl.style.display = v ? "block" : "none"; });
+
     document.getElementById("reset-colors-btn").addEventListener("click", () => {
-      editBgInp.value = DEFAULT_BG; editTextInp.value = DEFAULT_TEXT;
-      document.getElementById("bg-color-hex").textContent = DEFAULT_BG; document.getElementById("text-color-hex").textContent = DEFAULT_TEXT;
-      profileFrameEl.style.background = DEFAULT_BG; applyTextColorToProfile(DEFAULT_TEXT);
+      syncColorControls(DEFAULT_BG, DEFAULT_TEXT);
+      profileFrameEl.style.background = DEFAULT_BG;
+      applyTextColorToProfile(DEFAULT_TEXT);
     });
 
     editForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentProfile) return;
+
+      const parsedBg = normalizeHex(bgHexInp.value);
+      const parsedText = normalizeHex(textHexInp.value);
+      if (!parsedBg || !parsedText) {
+        bgHexInp.classList.toggle("invalid-hex", !parsedBg);
+        textHexInp.classList.toggle("invalid-hex", !parsedText);
+        editStatusEl.textContent = "Código hexadecimal inválido. Use o formato #RRGGBB (ex: #0f172a).";
+        return;
+      }
+
       const saveBtn = document.getElementById("save-profile-btn");
       saveBtn.disabled = true; editStatusEl.textContent = "Salvando alterações...";
       try {
@@ -327,8 +449,8 @@
         if (editAvatarInp.files[0]) nextAvatarUrl = await uploadAvatarFile(currentProfile.id, editAvatarInp.files[0]);
         const { error } = await db.from("profiles").update({
           bio: editBioInp.value.trim().slice(0, 240),
-          bg_color: safeHex(editBgInp.value, DEFAULT_BG),
-          text_color: safeHex(editTextInp.value, DEFAULT_TEXT),
+          bg_color: parsedBg,
+          text_color: parsedText,
           avatar_url: nextAvatarUrl
         }).eq("id", currentProfile.id);
         if (error) throw error;
@@ -480,8 +602,8 @@
 
       const bgCol = safeHex(profile.bg_color, DEFAULT_BG);
       const txtCol = safeHex(profile.text_color, DEFAULT_TEXT);
-      editBioInp.value = profile.bio || ""; editBgInp.value = bgCol; editTextInp.value = txtCol;
-      document.getElementById("bg-color-hex").textContent = bgCol; document.getElementById("text-color-hex").textContent = txtCol;
+      editBioInp.value = profile.bio || "";
+      syncColorControls(bgCol, txtCol);
       applyVisualCustomization({ bgColor: bgCol, textColor: txtCol, bio: profile.bio, avatarUrl: profile.avatar_url, username: profile.username, hasFrame: profile.equipped_frame, equippedBanner: profile.equipped_banner });
 
       if (profile.role === "admin") {
