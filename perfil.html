@@ -86,6 +86,73 @@
       white-space: pre-wrap;
       word-break: break-word;
     }
+    .xp-bar-wrap {
+      margin-top: 12px;
+      display: grid;
+      gap: 6px;
+    }
+    .xp-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #93c5fd;
+      font-weight: 600;
+    }
+    .xp-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #38bdf8);
+      transition: width 0.25s ease;
+    }
+    .radar-layout {
+      display: grid;
+      grid-template-columns: minmax(240px, 340px) 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 720px) {
+      .radar-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .radar-canvas-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    #radar-canvas {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      display: block;
+    }
+    .radar-legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+    }
+    .radar-stat-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .radar-stat-item strong {
+      color: #60a5fa;
+      font-size: 0.98rem;
+    }
     .edit-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -212,6 +279,7 @@
           <div class="username-row">
             <h2 id="username">Carregando...</h2>
             <span class="badge-adm" id="adm-badge" style="display: none;">ADM</span>
+            <span class="item-tag" id="lvl-badge">LV 1</span>
           </div>
           <p class="profile-bio" id="profile-bio-text" style="display: none;"></p>
         </div>
@@ -224,6 +292,27 @@
           <strong id="balance">0 ¥</strong>
         </div>
       </div>
+    </div>
+    <div class="profile-info" style="padding-top: 0;">
+      <div class="xp-bar-wrap" style="width: 100%;">
+        <div class="xp-bar-meta">
+          <span id="xp-level-label">Level 1</span>
+          <span id="xp-progress-label">0 / 100 XP</span>
+        </div>
+        <div class="xp-track">
+          <div class="xp-fill" id="xp-fill"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-card">
+    <h3>Radar de Atributos &amp; Overall</h3>
+    <div class="radar-layout">
+      <div class="radar-canvas-wrap">
+        <canvas id="radar-canvas" width="320" height="320"></canvas>
+      </div>
+      <div class="radar-legend" id="radar-legend"></div>
     </div>
   </section>
 
@@ -294,6 +383,14 @@
     const DEFAULT_TEXT = "#f1f5f9";
     const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+    const POSITION_THEME = {
+      ATA:    { label: "Ata",    fill: "rgba(34, 197, 94, 0.34)",  stroke: "#22c55e", labels: ["Ataque", "Chute", "Drible", "Domínio", "Passe", "Defesa"] },
+      MC_DUO: { label: "Mc/Duo", fill: "rgba(168, 85, 247, 0.34)", stroke: "#a855f7", labels: ["Ataque", "Chute", "Drible", "Domínio", "Passe", "Defesa"] },
+      DEF:    { label: "Def",    fill: "rgba(236, 72, 153, 0.34)", stroke: "#ec4899", labels: ["Ataque", "Chute", "Drible", "Domínio", "Passe", "Defesa"] },
+      GK:     { label: "Gk",     fill: "rgba(59, 130, 246, 0.34)", stroke: "#3b82f6", labels: ["Posicionamento", "Saída de Bola", "Passe", "Recuo", "Defesa", "Reflexo"] },
+      P_L:    { label: "P/L",    fill: "rgba(249, 115, 22, 0.34)", stroke: "#f97316", labels: ["Ataque", "Chute", "Drible", "Domínio", "Passe", "Defesa"] }
+    };
+
     const collectiblesEl = document.getElementById("collectibles-list");
     const cosmeticsEl = document.getElementById("cosmetics-list");
     const consumablesEl = document.getElementById("consumables-list");
@@ -317,6 +414,154 @@
 
     let currentProfile = null;
     let currentMyItems = [];
+
+    function roundHalfUp(val) {
+      return Math.floor(Number(val) + 0.5);
+    }
+
+    function clampStat(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return 76;
+      return Math.min(99, Math.max(76, Math.round(n)));
+    }
+
+    function xpNeededForLevel(level) {
+      const lvl = Math.max(1, Number(level) || 1);
+      if (lvl <= 1) return 100;
+      let req = 100;
+      for (let i = 2; i <= lvl; i++) {
+        req = Math.max(1, roundHalfUp(req * 1.1));
+      }
+      return req;
+    }
+
+    function renderXpBar(level, xp) {
+      const lvl = Math.max(1, Number(level) || 1);
+      const curXp = Math.max(0, Number(xp) || 0);
+      const req = xpNeededForLevel(lvl);
+      const pct = Math.min(100, Math.max(0, (curXp / req) * 100));
+
+      document.getElementById("lvl-badge").textContent = `LV ${lvl}`;
+      document.getElementById("xp-level-label").textContent = `Level ${lvl}`;
+      document.getElementById("xp-progress-label").textContent = `${curXp} / ${req} XP`;
+      document.getElementById("xp-fill").style.width = `${pct}%`;
+    }
+
+    function hexToRgba(hex, alpha) {
+      const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || "");
+      if (!m) return `rgba(96, 165, 250, ${alpha})`;
+      return `rgba(${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)}, ${alpha})`;
+    }
+
+    function renderHexRadar(profile) {
+      const pos = POSITION_THEME[profile.player_position] ? profile.player_position : "ATA";
+      const theme = POSITION_THEME[pos];
+      const rawVals = [
+        clampStat(profile.attr_attack),
+        clampStat(profile.attr_shooting),
+        clampStat(profile.attr_dribbling),
+        clampStat(profile.attr_control),
+        clampStat(profile.attr_passing),
+        clampStat(profile.attr_defense)
+      ];
+      const letters = ["A", "B", "C", "D", "E", "F"];
+      const stats = letters.map((key, i) => ({ key, label: theme.labels[i], val: rawVals[i] }));
+      const ovr = roundHalfUp(rawVals.reduce((s, x) => s + x, 0) / 6);
+
+      const legendEl = document.getElementById("radar-legend");
+      legendEl.innerHTML =
+        `<div class="radar-stat-item" style="grid-column: 1 / -1; border-color: ${theme.stroke};">` +
+          `<span>Posição</span><strong style="color: ${theme.stroke};">${theme.label} • OVR ${ovr}</strong>` +
+        `</div>` +
+        stats.map((s) => `
+          <div class="radar-stat-item">
+            <span><strong>${s.key}</strong> • ${s.label}</span>
+            <strong style="color: ${theme.stroke};">${s.val}</strong>
+          </div>
+        `).join("");
+
+      const canvas = document.getElementById("radar-canvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      const minRadius = 26;
+      const maxRadius = Math.min(w, h) * 0.37;
+      const labelRadius = maxRadius + 22;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const angleFor = (idx) => -Math.PI / 2 + (idx * Math.PI * 2) / 6;
+
+      [76, 84, 91, 99].forEach((val, ringIdx) => {
+        const t = (val - 76) / (99 - 76);
+        const r = minRadius + t * (maxRadius - minRadius);
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = angleFor(i);
+          const x = cx + Math.cos(a) * r;
+          const y = cy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = ringIdx === 3 ? "rgba(148, 163, 184, 0.55)" : "rgba(148, 163, 184, 0.22)";
+        ctx.lineWidth = ringIdx === 3 ? 1.5 : 1;
+        ctx.stroke();
+      });
+
+      for (let i = 0; i < 6; i++) {
+        const a = angleFor(i);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a) * maxRadius, cy + Math.sin(a) * maxRadius);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      stats.forEach((s, i) => {
+        const t = (s.val - 76) / (99 - 76);
+        const r = minRadius + t * (maxRadius - minRadius);
+        const a = angleFor(i);
+        const x = cx + Math.cos(a) * r;
+        const y = cy + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = theme.fill || hexToRgba(theme.stroke, 0.34);
+      ctx.fill();
+      ctx.strokeStyle = theme.stroke;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.font = "700 14px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      stats.forEach((s, i) => {
+        const a = angleFor(i);
+        const x = cx + Math.cos(a) * labelRadius;
+        const y = cy + Math.sin(a) * labelRadius;
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillText(s.key, x, y);
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+      ctx.fillStyle = "#0f172a";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = theme.stroke;
+      ctx.stroke();
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "800 15px system-ui, sans-serif";
+      ctx.fillText(String(ovr), cx, cy + 0.5);
+    }
 
     function normalizeNick(raw) {
       return String(raw || "").trim().toLowerCase().replace(/^@/, "");
@@ -770,7 +1015,8 @@
           const slotLabel = item.cosmetic_slot ? ` (${item.cosmetic_slot})` : "";
           actionHtml = `<button type="button" class="btn-small primary" onclick="equipCosmetic('${item.id}')">Equipar${slotLabel}</button>`;
         } else if (mode === "consumable") {
-          actionHtml = `<button type="button" class="btn-small primary" onclick="useConsumable('${item.id}', '${item.name.replace(/'/g, "\\'")}')">Usar</button>`;
+          const xpTag = item.xp_reward ? ` • +${item.xp_reward} XP` : "";
+          actionHtml = `<button type="button" class="btn-small primary" onclick="useConsumable('${item.id}', '${item.name.replace(/'/g, "\\'")}')">Usar${xpTag}</button>`;
         }
 
         return `
@@ -792,8 +1038,12 @@
     };
 
     window.useConsumable = async (itemId, name) => {
-      const { error } = await db.rpc("use_consumable", { target_item_id: itemId });
+      const { data, error } = await db.rpc("use_consumable", { target_item_id: itemId });
       if (error) return alert("Erro ao usar " + name + ": " + error.message);
+      const row = Array.isArray(data) ? data[0] : data;
+      if (row && Number(row.xp_gained) > 0) {
+        alert(`Você usou ${name} e ganhou +${row.xp_gained} XP! (LV ${row.new_level})`);
+      }
       loadProfile();
     };
 
@@ -819,6 +1069,8 @@
       currentProfile = profile;
       document.getElementById("username").textContent = "@" + profile.username;
       document.getElementById("balance").textContent = profile.balance + " ¥";
+      renderXpBar(profile.level, profile.xp);
+      renderHexRadar(profile);
 
       const titleEl = document.getElementById("equipped-title");
       titleEl.textContent = profile.equipped_title || "Sem título equipado";
@@ -853,7 +1105,7 @@
 
       const { data: inv, error: invError } = await db
         .from("inventory")
-        .select("quantity, shop_items(id, name, description, category, rarity, cosmetic_slot)")
+        .select("quantity, shop_items(id, name, description, category, rarity, cosmetic_slot, xp_reward)")
         .eq("user_id", userId);
 
       if (invError) {

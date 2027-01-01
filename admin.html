@@ -6,6 +6,41 @@
   <title>BLProfile — Painel ADM</title>
   <link rel="stylesheet" href="style.css" />
   <style>
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .section-head h3 {
+      margin: 0;
+    }
+    .section-body.collapsed {
+      display: none;
+    }
+    .manage-toolbar {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .manage-search {
+      margin: 0;
+    }
+    .manage-filters,
+    .manage-subfilters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .manage-subfilters {
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
     .item-manage-card {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -14,9 +49,18 @@
       display: grid;
       gap: 10px;
     }
+    .manage-banner-thumb {
+      width: 100%;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #090d16;
+      display: block;
+    }
     .item-manage-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
       gap: 8px;
     }
     .item-manage-grid input,
@@ -41,35 +85,37 @@
     .grant-grid select {
       margin: 0;
     }
-    .color-field {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
     }
-    .color-field input[type="color"] {
-      width: 42px;
-      height: 34px;
-      padding: 0;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-    }
-    .range-field {
+    .stats-grid label {
       display: grid;
       gap: 4px;
+      margin: 0;
+      font-size: 0.85rem;
+    }
+    .stats-grid input {
+      margin: 0;
+    }
+    .ovr-preview {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.85rem;
+      padding: 10px 12px;
+      font-size: 0.92rem;
     }
-    .range-field input[type="range"] {
-      margin: 0;
-      width: 100%;
+    .pos-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
     }
   </style>
 </head>
@@ -77,6 +123,7 @@
   <header class="topbar">
     <strong style="color: #60a5fa; font-size: 1.2rem;">BLProfile • ADM</strong>
     <nav class="nav-links">
+      <a href="banner.html" class="btn-small primary">🎨 Banners</a>
       <a href="perfil.html" class="btn-small">Meu Perfil</a>
       <a href="loja.html" class="btn-small">Lojinha</a>
       <button type="button" id="logout-btn" class="btn-small danger">Sair</button>
@@ -85,11 +132,71 @@
 
   <main class="grid-adm">
     <section class="section-card">
-      <h3>Folha de Pagamento (Salário em ¥)</h3>
-      <div id="users-list" class="user-list">
-        <p class="empty-msg">Carregando súditos...</p>
+      <div class="section-head">
+        <h3>Overall e Atributos (A–F)</h3>
+        <button type="button" class="btn-small" data-toggle-section="stats" aria-expanded="true">Minimizar</button>
       </div>
-      <div id="pay-status" class="adm-msg"></div>
+      <div id="body-stats" class="section-body">
+        <div class="grant-grid">
+          <label for="stats-user-select">Jogador</label>
+          <select id="stats-user-select">
+            <option value="">Carregando jogadores...</option>
+          </select>
+
+          <label for="stats-position-select">Posição</label>
+          <select id="stats-position-select">
+            <option value="ATA">Ata (Verde)</option>
+            <option value="MC_DUO">Mc/Duo (Roxo)</option>
+            <option value="DEF">Def (Rosa)</option>
+            <option value="GK">Gk (Azul)</option>
+            <option value="P_L">P/L (Laranja)</option>
+          </select>
+
+          <div class="ovr-preview">
+            <span><span class="pos-dot" id="stats-pos-dot"></span>OVR calculado (média)</span>
+            <strong id="stats-ovr-preview" style="color: #60a5fa; font-size: 1.15rem;">76</strong>
+          </div>
+
+          <div class="stats-grid">
+            <label id="lbl-attack">A • Ataque
+              <input id="stat-attack" type="number" min="76" max="99" value="76" />
+            </label>
+            <label id="lbl-shooting">B • Chute
+              <input id="stat-shooting" type="number" min="76" max="99" value="76" />
+            </label>
+            <label id="lbl-dribbling">C • Drible
+              <input id="stat-dribbling" type="number" min="76" max="99" value="76" />
+            </label>
+            <label id="lbl-control">D • Domínio
+              <input id="stat-control" type="number" min="76" max="99" value="76" />
+            </label>
+            <label id="lbl-passing">E • Passe
+              <input id="stat-passing" type="number" min="76" max="99" value="76" />
+            </label>
+            <label id="lbl-defense">F • Defesa
+              <input id="stat-defense" type="number" min="76" max="99" value="76" />
+            </label>
+          </div>
+
+          <button type="button" id="save-stats-btn" class="btn-small primary" style="width: 100%; padding: 11px;">
+            Salvar Atributos
+          </button>
+        </div>
+        <div id="stats-status" class="adm-msg"></div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <div class="section-head">
+        <h3>Folha de Pagamento (Salário em ¥)</h3>
+        <button type="button" class="btn-small" data-toggle-section="payroll" aria-expanded="true">Minimizar</button>
+      </div>
+      <div id="body-payroll" class="section-body">
+        <div id="users-list" class="user-list">
+          <p class="empty-msg">Carregando súditos...</p>
+        </div>
+        <div id="pay-status" class="adm-msg"></div>
+      </div>
     </section>
 
     <section class="section-card">
@@ -111,108 +218,37 @@
     </section>
 
     <section class="section-card">
-      <h3>Criador de Banners (ADM)</h3>
-
-      <canvas id="banner-canvas" width="1200" height="360" style="width:100%; border-radius:12px; border:1px solid var(--border); display:block; margin-bottom:10px;"></canvas>
-
-      <div class="grant-grid">
-        <label for="banner-slug">Slug / Nome do banner (vira o arquivo)</label>
-        <input id="banner-slug" type="text" placeholder="ex: eclipse-egoist" />
-
-        <label for="banner-title">Texto principal</label>
-        <input id="banner-title" type="text" placeholder="ex: ECLIPSE" />
-
-        <div class="item-manage-grid">
-          <div class="color-field">
-            <input id="banner-c1" type="color" value="#0f172a" />
-            <span>Cor 1</span>
-          </div>
-          <div class="color-field">
-            <input id="banner-c2" type="color" value="#2563eb" />
-            <span>Cor 2</span>
-          </div>
-          <div class="color-field">
-            <input id="banner-c3" type="color" value="#f59e0b" />
-            <span>Cor Camada 2</span>
-          </div>
-        </div>
-
-        <div class="item-manage-grid">
-          <div>
-            <label for="banner-style">Padrão 1 (base)</label>
-            <select id="banner-style">
-              <option value="diag">Gradiente Diagonal</option>
-              <option value="glow">Glow Central</option>
-              <option value="stripes">Listras Táticas (\\\\)</option>
-              <option value="stripes-rev">Listras Invertidas (////)</option>
-              <option value="chevrons">Chevrons (》》》)</option>
-              <option value="yen-rain">Chuva de ¥</option>
-              <option value="lightning">Raios (⚡)</option>
-              <option value="football">Futebol (⚽)</option>
-              <option value="ball-rush">Bola em Movimento (⚽→)</option>
-              <option value="shatter">Vidro Quebrado</option>
-              <option value="puzzle">Quebra-cabeça (🧩)</option>
-              <option value="puzzle-scatter">Quebra-cabeça Desmontado</option>
-              <option value="smile">Sorriso Gigante</option>
-              <option value="numbers">Números</option>
-              <option value="smoke">Esfumaçado</option>
-              <option value="nebula">Nebulosa</option>
-              <option value="hatred">Ódio</option>
-              <option value="gravestones">Cemitério (Lápides)</option>
-              <option value="skull">Caveira</option>
-              <option value="ink-splat">Manchas de Tinta</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="banner-style-2">Padrão 2 (mesclar por cima)</label>
-            <select id="banner-style-2">
-              <option value="none">Nenhum (só Padrão 1)</option>
-              <option value="diag">Gradiente Diagonal</option>
-              <option value="glow">Glow Central</option>
-              <option value="stripes">Listras Táticas (\\\\)</option>
-              <option value="stripes-rev">Listras Invertidas (////)</option>
-              <option value="chevrons">Chevrons (》》》)</option>
-              <option value="yen-rain">Chuva de ¥</option>
-              <option value="lightning">Raios (⚡)</option>
-              <option value="football">Futebol (⚽)</option>
-              <option value="ball-rush">Bola em Movimento (⚽→)</option>
-              <option value="shatter">Vidro Quebrado</option>
-              <option value="puzzle">Quebra-cabeça (🧩)</option>
-              <option value="puzzle-scatter">Quebra-cabeça Desmontado</option>
-              <option value="smile">Sorriso Gigante</option>
-              <option value="numbers">Números</option>
-              <option value="smoke">Esfumaçado</option>
-              <option value="nebula">Nebulosa</option>
-              <option value="hatred">Ódio</option>
-              <option value="gravestones">Cemitério (Lápides)</option>
-              <option value="skull">Caveira</option>
-              <option value="ink-splat">Manchas de Tinta</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="item-manage-grid">
-          <div class="range-field">
-            <span>Opacidade Padrão 1: <strong id="op1-val">35%</strong></span>
-            <input id="banner-op1" type="range" min="5" max="100" value="35" />
-          </div>
-          <div class="range-field">
-            <span>Opacidade Padrão 2: <strong id="op2-val">35%</strong></span>
-            <input id="banner-op2" type="range" min="5" max="100" value="35" />
-          </div>
-        </div>
-
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" id="upload-banner-btn" class="btn-small primary">Subir no Storage</button>
-          <button type="button" id="download-banner-btn" class="btn-small">Baixar .webp</button>
-        </div>
+      <div class="section-head">
+        <h3>Criador de Banners</h3>
+        <a href="banner.html" class="btn-small primary">Abrir banner.html</a>
       </div>
-      <div id="banner-status" class="adm-msg"></div>
+      <p class="empty-msg" style="margin:0;">
+        Separado em <code>banner.html</code> para evitar sobrescrever o painel inteiro ao criar novos padrões.
+      </p>
     </section>
 
     <section class="section-card">
-      <h3>Cadastrar Item na Lojinha</h3>
+      <div class="section-head">
+        <h3>Excluir Conta de Usuário</h3>
+      </div>
+      <form id="delete-user-form" class="grant-grid">
+        <label for="delete-username">Username do jogador</label>
+        <input id="delete-username" type="text" required placeholder="ex: jogador_fantasma" />
+
+        <label for="delete-confirm">Digite EXCLUIR para confirmar</label>
+        <input id="delete-confirm" type="text" required placeholder="EXCLUIR" />
+
+        <button type="submit" class="btn-small danger" style="width: 100%; padding: 11px;">
+          Excluir conta permanentemente
+        </button>
+      </form>
+      <div id="delete-user-status" class="adm-msg"></div>
+    </section>
+
+    <section class="section-card">
+      <div class="section-head">
+        <h3>Cadastrar Item na Lojinha</h3>
+      </div>
       <form id="item-form">
         <label for="item-name">Nome do item</label>
         <input id="item-name" type="text" required placeholder="ex: Poção de Foco" />
@@ -229,6 +265,11 @@
           <option value="collectible">Colecionável</option>
           <option value="cosmetic">Cosmético</option>
         </select>
+
+        <div id="consumable-xp-wrap">
+          <label for="item-xp-reward">XP ao consumir (consumíveis)</label>
+          <input id="item-xp-reward" type="number" min="0" step="1" value="0" />
+        </div>
 
         <label for="item-rarity">Raridade</label>
         <select id="item-rarity" required>
@@ -264,14 +305,41 @@
     </section>
 
     <section class="section-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-        <h3 style="margin:0;">Gerenciar Itens da Loja</h3>
-        <button type="button" class="btn-small primary" onclick="forceReroll()">Forçar Novo Sorteio (4h)</button>
+      <div class="section-head">
+        <h3>Gerenciar Itens da Loja</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-small primary" onclick="forceReroll()">Forçar Novo Sorteio (4h)</button>
+          <button type="button" class="btn-small" data-toggle-section="items" aria-expanded="true">Minimizar</button>
+        </div>
       </div>
-      <div id="manage-items-list" class="user-list">
-        <p class="empty-msg">Carregando itens...</p>
+      <div id="body-items" class="section-body">
+        <div class="manage-toolbar">
+          <input
+            id="manage-search"
+            class="manage-search"
+            type="search"
+            placeholder="Buscar item por nome..."
+            autocomplete="off"
+          />
+          <div class="manage-filters">
+            <button type="button" class="btn-small primary" data-manage-cat="all">Todos</button>
+            <button type="button" class="btn-small" data-manage-cat="cosmetic">Cosmético</button>
+            <button type="button" class="btn-small" data-manage-cat="consumable">Consumível</button>
+            <button type="button" class="btn-small" data-manage-cat="collectible">Colecionável</button>
+          </div>
+          <div id="manage-cosmetic-subfilters" class="manage-subfilters" style="display: none;">
+            <span style="font-size:0.8rem; opacity:0.75; margin-right:4px;">Tipo de cosmético:</span>
+            <button type="button" class="btn-small primary" data-manage-slot="all">Todos</button>
+            <button type="button" class="btn-small" data-manage-slot="banner">Banner</button>
+            <button type="button" class="btn-small" data-manage-slot="title">Título</button>
+            <button type="button" class="btn-small" data-manage-slot="frame">Moldura</button>
+          </div>
+        </div>
+        <div id="manage-items-list" class="user-list">
+          <p class="empty-msg">Carregando itens...</p>
+        </div>
+        <div id="manage-status" class="adm-msg"></div>
       </div>
-      <div id="manage-status" class="adm-msg"></div>
     </section>
   </main>
 
@@ -280,1159 +348,207 @@
   <script>
     const LIMITED_RARITIES = new Set(["Limited", "Egoist", "New Gen", "Word Class"]);
     const FIXED_CHANCES = { "Comum": 80, "Raro": 45, "Épico": 25, "Lendário": 15 };
+    const COLLAPSE_KEY = "blprofile_adm_collapsed_v1";
+    const SLOT_LABELS = { banner: "Banner", title: "Título", frame: "Moldura" };
+
+    const POSITION_CONFIG = {
+      ATA:    { label: "Ata",    color: "#22c55e", labels: ["Ataque", "Chute", "Drible", "Domínio", "Passe", "Defesa"] },
+      MC_DUO: { label: "Mc/Duo", color: "#a855f7", labels: ["Ataque", "Chute", "Drible", "Domínio", "Passe", "Defesa"] },
+      DEF:    { label: "Def",    color: "#ec4899", labels: ["Ataque", "Chute", "Drible", "Domínio", "Passe", "Defesa"] },
+      GK:     { label: "Gk",     color: "#3b82f6", labels: ["Posicionamento", "Saída de Bola", "Passe", "Recuo", "Defesa", "Reflexo"] },
+      P_L:    { label: "P/L",    color: "#f97316", labels: ["Ataque", "Chute", "Drible", "Domínio", "Passe", "Defesa"] }
+    };
 
     const usersListEl = document.getElementById("users-list");
     const payStatusEl = document.getElementById("pay-status");
     const grantUsernameEl = document.getElementById("grant-username");
     const grantItemSelectEl = document.getElementById("grant-item-select");
     const grantStatusEl = document.getElementById("grant-status");
+    const deleteUserForm = document.getElementById("delete-user-form");
+    const deleteUserStatusEl = document.getElementById("delete-user-status");
     const itemForm = document.getElementById("item-form");
     const categoryEl = document.getElementById("item-category");
+    const consumableXpWrap = document.getElementById("consumable-xp-wrap");
+    const itemXpRewardEl = document.getElementById("item-xp-reward");
     const rarityEl = document.getElementById("item-rarity");
     const chanceWrap = document.getElementById("chance-wrap");
     const cosmeticWrap = document.getElementById("cosmetic-wrap");
     const itemStatusEl = document.getElementById("item-status");
+    const manageSearchEl = document.getElementById("manage-search");
+    const manageCosmeticSubfiltersEl = document.getElementById("manage-cosmetic-subfilters");
     const manageListEl = document.getElementById("manage-items-list");
     const manageStatusEl = document.getElementById("manage-status");
 
-    const bannerCanvas = document.getElementById("banner-canvas");
-    const bannerCtx = bannerCanvas?.getContext("2d");
-    const bannerSlugEl = document.getElementById("banner-slug");
-    const bannerTitleEl = document.getElementById("banner-title");
-    const bannerC1El = document.getElementById("banner-c1");
-    const bannerC2El = document.getElementById("banner-c2");
-    const bannerC3El = document.getElementById("banner-c3");
-    const bannerStyleEl = document.getElementById("banner-style");
-    const bannerStyle2El = document.getElementById("banner-style-2");
-    const bannerOp1El = document.getElementById("banner-op1");
-    const bannerOp2El = document.getElementById("banner-op2");
-    const bannerStatusEl = document.getElementById("banner-status");
+    const statsUserSelectEl = document.getElementById("stats-user-select");
+    const statsPositionSelectEl = document.getElementById("stats-position-select");
+    const statsPosDotEl = document.getElementById("stats-pos-dot");
+    const statsOvrPreviewEl = document.getElementById("stats-ovr-preview");
+    const statsStatusEl = document.getElementById("stats-status");
+    const statInputs = {
+      attack: document.getElementById("stat-attack"),
+      shooting: document.getElementById("stat-shooting"),
+      dribbling: document.getElementById("stat-dribbling"),
+      control: document.getElementById("stat-control"),
+      passing: document.getElementById("stat-passing"),
+      defense: document.getElementById("stat-defense")
+    };
+    const statLabelEls = {
+      attack: document.getElementById("lbl-attack"),
+      shooting: document.getElementById("lbl-shooting"),
+      dribbling: document.getElementById("lbl-dribbling"),
+      control: document.getElementById("lbl-control"),
+      passing: document.getElementById("lbl-passing"),
+      defense: document.getElementById("lbl-defense")
+    };
 
-    let textMutations = 0;
+    let cachedUsers = [];
+    let cachedManageItems = [];
+    let activeManageCat = "all";
+    let activeManageSlot = "all";
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function slugifyBanner(raw) {
-      return String(raw || "banner")
+      return String(raw || "")
         .trim()
         .toLowerCase()
         .replace(/[^a-z0-9-_]+/g, "-")
-        .replace(/^-+|-+$/g, "") || "banner";
+        .replace(/^-+|-+$/g, "");
     }
 
-    function seededRandom(seedStr) {
-      let h = 2166136261 >>> 0;
-      const s = String(seedStr || "seed");
-      for (let i = 0; i < s.length; i++) {
-        h ^= s.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return () => {
-        h = (h + 0x6d2b79f5) >>> 0;
-        let t = Math.imul(h ^ (h >>> 15), 1 | h);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    function getBannerPublicUrl(name) {
+      const slug = slugifyBanner(name);
+      if (!slug) return "";
+      return db.storage.from("profile-media").getPublicUrl(`banners/${slug}.webp`)?.data?.publicUrl || "";
+    }
+
+    function bannerThumbHtml(item) {
+      if (item.category !== "cosmetic" || item.cosmetic_slot !== "banner") return "";
+      const url = getBannerPublicUrl(item.name);
+      if (!url) return "";
+      return `<img class="manage-banner-thumb" src="${url}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.remove()" />`;
+    }
+
+    function roundHalfUp(val) {
+      return Math.floor(Number(val) + 0.5);
+    }
+
+    function clampStat(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return 76;
+      return Math.min(99, Math.max(76, Math.round(n)));
+    }
+
+    function applyPositionLabels(pos) {
+      const cfg = POSITION_CONFIG[pos] || POSITION_CONFIG.ATA;
+      const keys = ["attack", "shooting", "dribbling", "control", "passing", "defense"];
+      const letters = ["A", "B", "C", "D", "E", "F"];
+      keys.forEach((k, idx) => {
+        const inputEl = statInputs[k];
+        const lblEl = statLabelEls[k];
+        lblEl.firstChild.textContent = `${letters[idx]} • ${cfg.labels[idx]} `;
+        if (!lblEl.contains(inputEl)) lblEl.appendChild(inputEl);
+      });
+      statsPosDotEl.style.background = cfg.color;
+      statsOvrPreviewEl.style.color = cfg.color;
+    }
+
+    function updateOvrPreview() {
+      const vals = Object.values(statInputs).map((el) => clampStat(el.value));
+      const avg = vals.reduce((acc, v) => acc + v, 0) / vals.length;
+      statsOvrPreviewEl.textContent = String(roundHalfUp(avg));
+    }
+
+    function fillStatsFormForUser(userId) {
+      const u = cachedUsers.find((row) => row.id === userId);
+      if (!u) return;
+      const pos = POSITION_CONFIG[u.player_position] ? u.player_position : "ATA";
+      statsPositionSelectEl.value = pos;
+      applyPositionLabels(pos);
+      statInputs.attack.value = clampStat(u.attr_attack);
+      statInputs.shooting.value = clampStat(u.attr_shooting);
+      statInputs.dribbling.value = clampStat(u.attr_dribbling);
+      statInputs.control.value = clampStat(u.attr_control);
+      statInputs.passing.value = clampStat(u.attr_passing);
+      statInputs.defense.value = clampStat(u.attr_defense);
+      updateOvrPreview();
+    }
+
+    Object.values(statInputs).forEach((el) => {
+      el.addEventListener("input", updateOvrPreview);
+    });
+
+    statsPositionSelectEl.addEventListener("change", () => {
+      applyPositionLabels(statsPositionSelectEl.value);
+      statsStatusEl.textContent = "";
+    });
+
+    statsUserSelectEl.addEventListener("change", () => {
+      fillStatsFormForUser(statsUserSelectEl.value);
+      statsStatusEl.textContent = "";
+    });
+
+    document.getElementById("save-stats-btn").addEventListener("click", async () => {
+      const targetId = statsUserSelectEl.value;
+      if (!targetId) return (statsStatusEl.textContent = "Selecione um jogador.");
+
+      const payload = {
+        p_target_user_id: targetId,
+        p_position: statsPositionSelectEl.value,
+        p_attack: clampStat(statInputs.attack.value),
+        p_shooting: clampStat(statInputs.shooting.value),
+        p_dribbling: clampStat(statInputs.dribbling.value),
+        p_control: clampStat(statInputs.control.value),
+        p_passing: clampStat(statInputs.passing.value),
+        p_defense: clampStat(statInputs.defense.value)
       };
-    }
 
-    function createNoiseGrid(w, h, rand) {
-      const grid = new Float32Array(w * h);
-      for (let i = 0; i < grid.length; i++) grid[i] = rand();
-      return grid;
-    }
+      statsStatusEl.textContent = "Salvando atributos...";
+      const { error } = await db.rpc("adm_set_player_stats", payload);
+      if (error) return (statsStatusEl.textContent = "Erro ao salvar atributos: " + error.message);
 
-    function sampleNoise(grid, gw, gh, x, y) {
-      const xi = Math.floor(x);
-      const yi = Math.floor(y);
-      const xf = x - xi;
-      const yf = y - yi;
-      const u = xf * xf * (3 - 2 * xf);
-      const v = yf * yf * (3 - 2 * yf);
-
-      const x0 = ((xi % gw) + gw) % gw;
-      const x1 = (x0 + 1) % gw;
-      const y0 = Math.max(0, Math.min(gh - 1, yi));
-      const y1 = Math.max(0, Math.min(gh - 1, yi + 1));
-
-      const n00 = grid[y0 * gw + x0];
-      const n10 = grid[y0 * gw + x1];
-      const n01 = grid[y1 * gw + x0];
-      const n11 = grid[y1 * gw + x1];
-
-      const nx0 = n00 + (n10 - n00) * u;
-      const nx1 = n01 + (n11 - n01) * u;
-      return nx0 + (nx1 - nx0) * v;
-    }
-
-    function fbm(grid, gw, gh, x, y, octaves = 4) {
-      let val = 0;
-      let amp = 0.5;
-      let freq = 1;
-      let norm = 0;
-      for (let o = 0; o < octaves; o++) {
-        val += sampleNoise(grid, gw, gh, x * freq, y * freq) * amp;
-        norm += amp;
-        amp *= 0.52;
-        freq *= 2.05;
-      }
-      return val / norm;
-    }
-
-    function hexToRgb(hex) {
-      const clean = String(hex || "#64748b").replace("#", "");
-      if (clean.length !== 6) return { r: 148, g: 163, b: 184 };
-      return {
-        r: parseInt(clean.slice(0, 2), 16),
-        g: parseInt(clean.slice(2, 4), 16),
-        b: parseInt(clean.slice(4, 6), 16)
-      };
-    }
-
-    function renderOrganicField(ctx, w, h, rand, anchor, mode, cMain, cAlt) {
-      const sw = 240;
-      const sh = 72;
-      const off = document.createElement("canvas");
-      off.width = sw;
-      off.height = sh;
-      const octx = off.getContext("2d");
-      const img = octx.createImageData(sw, sh);
-      const data = img.data;
-
-      const gridA = createNoiseGrid(64, 32, rand);
-      const gridB = createNoiseGrid(64, 32, rand);
-      const rgb1 = hexToRgb(cMain);
-      const rgb2 = hexToRgb(cAlt);
-      const warpAmt = 1.6 + rand() * 1.4;
-      const angle = (rand() - 0.5) * 0.9;
-      const cosA = Math.cos(angle);
-      const sinA = Math.sin(angle);
-
-      for (let py = 0; py < sh; py++) {
-        const ny = py / sh;
-        for (let px = 0; px < sw; px++) {
-          const nx = px / sw;
-
-          const rx = nx * cosA - ny * sinA;
-          const ry = nx * sinA + ny * cosA;
-          const qx = fbm(gridA, 64, 32, rx * 4.2 + 1.7, ry * 5.4 + 3.1, 4);
-          const qy = fbm(gridB, 64, 32, rx * 4.8 + 8.3, ry * 4.2 + 2.4, 4);
-
-          const field = fbm(
-            gridA,
-            64,
-            32,
-            (rx + (qx - 0.5) * warpAmt) * 5.2,
-            (ry + (qy - 0.5) * warpAmt) * 6.0,
-            4
-          );
-
-          const ridge = 1 - Math.abs(fbm(gridB, 64, 32, (rx + qx * 0.7) * 7.5, (ry - qy * 0.7) * 9.0, 3) * 2 - 1);
-          const filaments = Math.pow(Math.max(0, ridge), 2.6);
-
-          let mask = 1;
-          if (anchor) {
-            const ax = anchor.x / w;
-            const ay = anchor.y / h;
-            const dx = ax - nx;
-            const dy = (ay - ny) * 1.45;
-            if (dx < -0.06) {
-              mask = 0;
-            } else {
-              const trail = Math.max(0, 1 - Math.max(0, dx) / (ax + 0.28));
-              const spread = Math.exp(-(dy * dy) / (0.045 + Math.max(0, dx) * 0.42));
-              mask = Math.pow(trail, 0.75) * spread;
-            }
-          }
-
-          let alpha = 0;
-          let r = rgb1.r;
-          let g = rgb1.g;
-          let b = rgb1.b;
-
-          if (mode === "smoke") {
-            const density = Math.max(0, (field - 0.36) / 0.52);
-            alpha = Math.min(1, Math.pow(density, 1.35) * mask * 1.35);
-            const highlight = Math.pow(filaments, 1.4) * 0.45;
-            r = Math.min(255, rgb1.r + (235 - rgb1.r) * highlight);
-            g = Math.min(255, rgb1.g + (240 - rgb1.g) * highlight);
-            b = Math.min(255, rgb1.b + (248 - rgb1.b) * highlight);
-          } else {
-            const body = Math.max(0, (field - 0.31) / 0.55);
-            const mixT = Math.min(1, Math.max(0, qx * 1.25));
-            const coreGlow = filaments * 0.85;
-            alpha = Math.min(1, (Math.pow(body, 1.15) * 0.9 + coreGlow * 0.55) * mask * 1.25);
-
-            r = Math.min(255, rgb1.r * (1 - mixT) + rgb2.r * mixT + coreGlow * 120);
-            g = Math.min(255, rgb1.g * (1 - mixT) + rgb2.g * mixT + coreGlow * 110);
-            b = Math.min(255, rgb1.b * (1 - mixT) + rgb2.b * mixT + coreGlow * 145);
-          }
-
-          const idx = (py * sw + px) * 4;
-          data[idx] = r;
-          data[idx + 1] = g;
-          data[idx + 2] = b;
-          data[idx + 3] = Math.round(alpha * 255);
-        }
-      }
-
-      octx.putImageData(img, 0, 0);
-
-      ctx.save();
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(off, 0, 0, w, h);
-
-      if (mode === "nebula") {
-        const stars = anchor ? 26 : 48;
-        for (let i = 0; i < stars; i++) {
-          const sx = anchor ? rand() * (anchor.x + 40) : rand() * w;
-          const sy = anchor
-            ? anchor.y + (rand() - 0.5) * 180
-            : rand() * h;
-          const sr = 1 + rand() * 3.1;
-          ctx.globalAlpha = 0.45 + rand() * 0.55;
-          ctx.fillStyle = i % 5 === 0 ? "#fde68a" : "#ffffff";
-          ctx.shadowColor = i % 2 === 0 ? cMain : cAlt;
-          ctx.shadowBlur = 10;
-          ctx.beginPath();
-          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      ctx.restore();
-    }
-
-    function drawSmoke(ctx, w, h, color, opacity, rand, anchor = null) {
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, Math.max(0.2, opacity));
-      renderOrganicField(ctx, w, h, rand, anchor, "smoke", color, "#cbd5e1");
-      ctx.restore();
-    }
-
-    function drawNebula(ctx, w, h, color, secondaryColor, opacity, rand, anchor = null) {
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, Math.max(0.25, opacity));
-      renderOrganicField(ctx, w, h, rand, anchor, "nebula", color, secondaryColor);
-      ctx.restore();
-    }
-
-    function drawNumbersNebulaCombo(ctx, w, h, numColor, auraColor, opacity, rand) {
-      const alpha = Math.min(1, Math.max(0.35, opacity));
-      ctx.save();
-
-      // 1. Faixa orgânica em arco/redemoinho (sem preencher o banner inteiro como nebulosa normal)
-      const sw = 200;
-      const sh = 60;
-      const off = document.createElement("canvas");
-      off.width = sw;
-      off.height = sh;
-      const octx = off.getContext("2d");
-      const img = octx.createImageData(sw, sh);
-      const data = img.data;
-
-      const gridA = createNoiseGrid(48, 24, rand);
-      const gridB = createNoiseGrid(48, 24, rand);
-      const rgbAura = hexToRgb(auraColor);
-
-      for (let py = 0; py < sh; py++) {
-        const ny = py / sh;
-        for (let px = 0; px < sw; px++) {
-          const nx = px / sw;
-          const q = fbm(gridA, 48, 24, nx * 5.2, ny * 6.4, 3);
-          const n = fbm(gridB, 48, 24, nx * 8.5 + q * 2.2, ny * 9.0 - q * 1.9, 3);
-
-          // Máscara em arco curvo semelhante à aura do mangá
-          const arcY = 0.52 - Math.sin(nx * Math.PI * 1.15 - 0.1) * 0.28 + (q - 0.5) * 0.24;
-          const dist = Math.abs(ny - arcY);
-          const band = Math.exp(-(dist * dist) / (0.045 + Math.sin(nx * Math.PI) * 0.04));
-          const shred = Math.max(0, (n - 0.34) / 0.58);
-          const a = Math.min(1, band * Math.pow(shred, 0.9) * 1.85);
-
-          const idx = (py * sw + px) * 4;
-          data[idx] = Math.min(255, rgbAura.r * 0.75 + shred * 85);
-          data[idx + 1] = Math.min(255, rgbAura.g * 0.75 + shred * 85);
-          data[idx + 2] = Math.min(255, rgbAura.b * 0.75 + shred * 95);
-          data[idx + 3] = Math.round(a * 255);
-        }
-      }
-      octx.putImageData(img, 0, 0);
-
-      ctx.globalAlpha = alpha;
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(off, 0, 0, w, h);
-
-      // 2. Respingos de tinta/cinza rasgados ao redor do arco
-      ctx.fillStyle = auraColor;
-      for (let i = 0; i < 95; i++) {
-        const t = rand();
-        const x = t * w + (rand() - 0.5) * 110;
-        const arcY = h * (0.52 - Math.sin(t * Math.PI * 1.15 - 0.1) * 0.28);
-        const y = arcY + (rand() - 0.5) * 170;
-        const r = 1.5 + rand() * 7.5;
-        ctx.globalAlpha = alpha * (0.25 + rand() * 0.65);
-        ctx.beginPath();
-        ctx.ellipse(x, y, r * (1 + rand() * 1.4), r * 0.65, (rand() - 0.5) * 1.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // 3. Sequências numéricas embutidas no fluxo (estilo mangá)
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      const seqCount = 16;
-      for (let s = 0; s < seqCount; s++) {
-        const t = (s + 0.3) / seqCount;
-        const x = t * w + (rand() - 0.5) * 48;
-        const arcY = h * (0.52 - Math.sin(t * Math.PI * 1.15 - 0.1) * 0.28);
-        const y = arcY + (rand() - 0.5) * 110;
-        const len = 4 + Math.floor(rand() * 6);
-        let digits = "";
-        for (let d = 0; d < len; d++) digits += String(Math.floor(rand() * 10));
-
-        const size = Math.round(20 + rand() * 24);
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate((rand() - 0.5) * 0.55);
-        ctx.globalAlpha = Math.min(1, alpha * (0.72 + rand() * 0.28));
-        ctx.font = `900 ${size}px Georgia, "Times New Roman", serif`;
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = "rgba(9, 13, 22, 0.85)";
-        ctx.strokeText(digits, 0, 0);
-        ctx.fillStyle = numColor;
-        ctx.fillText(digits, 0, 0);
-        ctx.restore();
-      }
-
-      ctx.restore();
-    }
-
-    function drawPuzzlePiece(ctx, x, y, size, color, rotation = 0) {
-      const tab = size * 0.22;
-      ctx.save();
-      ctx.translate(x, y);
-      if (rotation) {
-        ctx.translate(size * 0.5, size * 0.5);
-        ctx.rotate(rotation);
-        ctx.translate(-size * 0.5, -size * 0.5);
-      }
-      ctx.fillStyle = color;
-      ctx.strokeStyle = "rgba(0,0,0,0.42)";
-      ctx.lineWidth = 3;
-
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(size * 0.35, 0);
-      ctx.arc(size * 0.5, 0, tab, Math.PI, 0, false);
-      ctx.lineTo(size, 0);
-      ctx.lineTo(size, size * 0.35);
-      ctx.arc(size, size * 0.5, tab, -Math.PI / 2, Math.PI / 2, false);
-      ctx.lineTo(size, size);
-      ctx.lineTo(size * 0.65, size);
-      ctx.arc(size * 0.5, size, tab, 0, Math.PI, true);
-      ctx.lineTo(0, size);
-      ctx.lineTo(0, size * 0.65);
-      ctx.arc(0, size * 0.5, tab, Math.PI / 2, -Math.PI / 2, true);
-      ctx.closePath();
-
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawFootballIcon(ctx, x, y, radius, color, spin = 0) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(spin);
-
-      ctx.fillStyle = "rgba(248,250,252,0.92)";
-      ctx.beginPath();
-      ctx.arc(0, 0, radius, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = color;
-      ctx.fillStyle = color;
-      ctx.lineWidth = Math.max(2.5, radius * 0.08);
-
-      ctx.beginPath();
-      ctx.arc(0, 0, radius, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.beginPath();
-      for (let i = 0; i < 5; i++) {
-        const ang = -Math.PI / 2 + (i * Math.PI * 2) / 5;
-        const px = Math.cos(ang) * radius * 0.35;
-        const py = Math.sin(ang) * radius * 0.35;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fill();
-
-      for (let i = 0; i < 5; i++) {
-        const ang = -Math.PI / 2 + (i * Math.PI * 2) / 5;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(ang) * radius * 0.35, Math.sin(ang) * radius * 0.35);
-        ctx.lineTo(Math.cos(ang) * radius * 0.96, Math.sin(ang) * radius * 0.96);
-        ctx.stroke();
-
-        const edgeAng = ang + Math.PI / 5;
-        ctx.beginPath();
-        ctx.arc(0, 0, radius * 0.78, edgeAng - 0.28, edgeAng + 0.28);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    function drawBallRush(ctx, w, h, color, opacity, combo) {
-      const ballX = w * 0.45;
-      const ballY = h * 0.52;
-      const radius = 118;
-
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, Math.max(0.25, opacity));
-
-      const trail = ctx.createLinearGradient(0, ballY, ballX + radius * 1.15, ballY);
-      trail.addColorStop(0, "rgba(255,255,255,0)");
-      trail.addColorStop(0.65, color);
-      trail.addColorStop(1, "rgba(255,255,255,0.85)");
-
-      ctx.strokeStyle = trail;
-      ctx.lineCap = "round";
-      for (let i = -3; i <= 3; i++) {
-        const yOff = i * 28;
-        const len = 340 - Math.abs(i) * 55;
-        ctx.lineWidth = i === 0 ? 14 : 7;
-        ctx.globalAlpha = Math.min(1, opacity * (i === 0 ? 0.95 : 0.45));
-        ctx.beginPath();
-        ctx.moveTo(ballX - len, ballY + yOff);
-        ctx.lineTo(ballX + radius * 0.85, ballY + yOff * 0.75);
-        ctx.stroke();
-      }
-
-      if (combo.hasShatter) {
-        const impactX = ballX + radius * 0.95;
-        ctx.fillStyle = "rgba(255,255,255,0.85)";
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 2.5;
-        const shards = [
-          [[impactX + 18, ballY - 70], [impactX + 85, ballY - 110], [impactX + 58, ballY - 42]],
-          [[impactX + 35, ballY - 10], [impactX + 125, ballY - 26], [impactX + 92, ballY + 28]],
-          [[impactX + 12, ballY + 62], [impactX + 96, ballY + 108], [impactX + 42, ballY + 122]],
-          [[impactX - 24, ballY - 125], [impactX + 20, ballY - 155], [impactX + 12, ballY - 96]]
-        ];
-        shards.forEach((pts) => {
-          ctx.beginPath();
-          pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        });
-      }
-
-      if (combo.hasPuzzleScatter) {
-        const impactX = ballX + radius * 0.95;
-        const flyingPieces = [
-          [impactX + 24, ballY - 92, 54, 0.7],
-          [impactX + 115, ballY - 42, 62, -0.5],
-          [impactX + 86, ballY + 56, 58, 1.1],
-          [impactX + 175, ballY + 14, 48, -0.9],
-          [impactX - 18, ballY + 95, 52, 0.4]
-        ];
-        flyingPieces.forEach(([px, py, sz, rot]) => drawPuzzlePiece(ctx, px, py, sz, color, rot));
-      }
-
-      ctx.globalAlpha = Math.min(1, Math.max(0.75, opacity * 1.35));
-      drawFootballIcon(ctx, ballX, ballY, radius, color, 0.35);
-      ctx.restore();
-    }
-
-    function drawShatter(ctx, w, h, color, opacity, rand, focusPoint = null) {
-      const cx = focusPoint ? focusPoint.x : w * 0.56;
-      const cy = focusPoint ? focusPoint.y : h * 0.5;
-
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, Math.max(0.2, opacity));
-
-      const rayCount = 22;
-      const angles = [];
-      for (let i = 0; i < rayCount; i++) {
-        const base = (i / rayCount) * Math.PI * 2;
-        angles.push(base + (rand() - 0.5) * 0.16);
-      }
-
-      for (let i = 0; i < rayCount; i++) {
-        const a1 = angles[i];
-        const a2 = angles[(i + 1) % rayCount];
-        const rInner = focusPoint ? 115 + rand() * 30 : 12 + rand() * 45;
-        const rOuter = 240 + rand() * 680;
-
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(a1) * rInner, cy + Math.sin(a1) * rInner);
-        ctx.lineTo(cx + Math.cos(a1) * rOuter, cy + Math.sin(a1) * rOuter);
-        ctx.lineTo(cx + Math.cos(a2) * rOuter, cy + Math.sin(a2) * rOuter);
-        ctx.lineTo(cx + Math.cos(a2) * rInner, cy + Math.sin(a2) * rInner);
-        ctx.closePath();
-
-        ctx.fillStyle = i % 3 === 0
-          ? "rgba(255,255,255,0.14)"
-          : i % 2 === 0
-            ? "rgba(255,255,255,0.05)"
-            : "rgba(15,23,42,0.14)";
-        ctx.fill();
-
-        ctx.strokeStyle = i % 4 === 0 ? color : "rgba(255,255,255,0.88)";
-        ctx.lineWidth = i % 4 === 0 ? 4 : 2.2;
-        ctx.stroke();
-      }
-
-      [145, 250, 390].forEach((ringR, idx) => {
-        ctx.beginPath();
-        const segs = 14;
-        for (let s = 0; s <= segs; s++) {
-          const ang = (s / segs) * Math.PI * 2;
-          const jitter = ringR + (rand() - 0.5) * 48;
-          const px = cx + Math.cos(ang) * jitter;
-          const py = cy + Math.sin(ang) * jitter;
-          if (s === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.strokeStyle = idx === 0 ? color : "rgba(255,255,255,0.75)";
-        ctx.lineWidth = idx === 0 ? 4.5 : 2;
-        ctx.stroke();
-      });
-
-      ctx.restore();
-    }
-
-    function drawSmile(ctx, w, h, color, opacity, angryDrool = false) {
-      const cx = w * 0.5;
-      const cy = h * 0.5;
-
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, Math.max(0.35, opacity));
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-
-      if (angryDrool) {
-        ctx.fillStyle = "#180608";
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 10;
-
-        ctx.beginPath();
-        ctx.moveTo(cx - 260, cy + 20);
-        ctx.quadraticCurveTo(cx, cy - 115, cx + 260, cy + 20);
-        ctx.quadraticCurveTo(cx, cy + 125, cx - 260, cy + 20);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#f8fafc";
-        for (let x = cx - 210; x <= cx + 190; x += 48) {
-          ctx.fillRect(x, cy - 14, 34, 36);
-        }
-        ctx.strokeStyle = "rgba(15,23,42,0.7)";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(cx - 230, cy + 4);
-        ctx.lineTo(cx + 230, cy + 4);
-        ctx.stroke();
-
-        ctx.fillStyle = "rgba(163, 230, 53, 0.88)";
-        const drips = [
-          [cx - 120, cy + 56, 12, 92],
-          [cx - 32, cy + 68, 15, 118],
-          [cx + 68, cy + 62, 11, 84],
-          [cx + 150, cy + 46, 10, 65]
-        ];
-        drips.forEach(([dx, dy, r, len]) => {
-          ctx.beginPath();
-          ctx.moveTo(dx - r, dy);
-          ctx.lineTo(dx - r * 0.7, dy + len);
-          ctx.arc(dx, dy + len, r * 0.7, Math.PI, 0, true);
-          ctx.lineTo(dx + r, dy);
-          ctx.closePath();
-          ctx.fill();
-        });
-      } else {
-        ctx.strokeStyle = color;
-        ctx.shadowColor = color;
-        ctx.shadowBlur = 24;
-        ctx.lineWidth = 22;
-
-        ctx.beginPath();
-        ctx.arc(cx, cy - 30, 220, 0.22 * Math.PI, 0.78 * Math.PI);
-        ctx.stroke();
-
-        ctx.lineWidth = 14;
-        ctx.beginPath();
-        ctx.moveTo(cx - 178, cy + 95);
-        ctx.lineTo(cx - 210, cy + 72);
-        ctx.moveTo(cx + 178, cy + 95);
-        ctx.lineTo(cx + 210, cy + 72);
-        ctx.stroke();
-      }
-
-      ctx.restore();
-    }
-
-    function drawHatred(ctx, w, h, color, opacity, rand, stormMode = false) {
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, Math.max(0.25, opacity));
-
-      const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, h * 0.2, w * 0.5, h * 0.5, w * 0.65);
-      vig.addColorStop(0, "rgba(0,0,0,0)");
-      vig.addColorStop(1, "#dc2626");
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.strokeStyle = color;
-      ctx.lineCap = "round";
-      for (let i = 0; i < 18; i++) {
-        let x = rand() * w;
-        let y = rand() < 0.5 ? 0 : h;
-        ctx.lineWidth = 2 + rand() * 4.5;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        for (let step = 0; step < 6; step++) {
-          x += (rand() - 0.5) * 140;
-          y += (y < h * 0.5 ? 1 : -1) * (35 + rand() * 55);
-          ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-      }
-
-      if (stormMode) {
-        ctx.strokeStyle = "rgba(186,230,253,0.45)";
-        ctx.lineWidth = 2;
-        for (let r = 0; r < 95; r++) {
-          const rx = rand() * (w + 180);
-          const ry = rand() * h;
-          ctx.beginPath();
-          ctx.moveTo(rx, ry);
-          ctx.lineTo(rx - 42, ry + 58);
-          ctx.stroke();
-        }
-      }
-
-      ctx.restore();
-    }
-
-    function drawGravestones(ctx, w, h, color, opacity, rand) {
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, Math.max(0.3, opacity));
-
-      ctx.fillStyle = "rgba(9,13,22,0.75)";
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      ctx.quadraticCurveTo(w * 0.5, h * 0.62, w, h * 0.78);
-      ctx.lineTo(w, h);
-      ctx.closePath();
-      ctx.fill();
-
-      const count = 11;
-      for (let i = 0; i < count; i++) {
-        const gx = 55 + i * (w / count) + (rand() - 0.5) * 35;
-        const gw = 54 + rand() * 34;
-        const gh = 78 + rand() * 68;
-        const gy = h - gh * 0.55 - rand() * 36;
-
-        ctx.fillStyle = color;
-        ctx.strokeStyle = "rgba(0,0,0,0.5)";
-        ctx.lineWidth = 3;
-
-        ctx.beginPath();
-        ctx.moveTo(gx, gy + gh);
-        ctx.lineTo(gx, gy + gw * 0.5);
-        ctx.arc(gx + gw * 0.5, gy + gw * 0.5, gw * 0.5, Math.PI, 0, false);
-        ctx.lineTo(gx + gw, gy + gh);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.strokeStyle = "rgba(15,23,42,0.65)";
-        ctx.lineWidth = 4;
-        const cx = gx + gw * 0.5;
-        const cy = gy + gw * 0.55;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - 16);
-        ctx.lineTo(cx, cy + 16);
-        ctx.moveTo(cx - 10, cy - 4);
-        ctx.lineTo(cx + 10, cy - 4);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    function drawSkull(ctx, w, h, color, opacity, rand) {
-      const cx = w * 0.34;
-      const cy = h * 0.48;
-
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, Math.max(0.45, opacity));
-      ctx.translate(cx, cy);
-      ctx.rotate(-0.14);
-
-      const aura = ctx.createRadialGradient(0, 0, 20, 0, 0, 175);
-      aura.addColorStop(0, color);
-      aura.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = aura;
-      ctx.beginPath();
-      ctx.arc(0, 0, 175, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "rgba(248, 250, 252, 0.92)";
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 24;
-      ctx.beginPath();
-      ctx.moveTo(-98, -28);
-      ctx.bezierCurveTo(-102, -118, 86, -124, 94, -22);
-      ctx.lineTo(74, 48);
-      ctx.lineTo(48, 98);
-      ctx.lineTo(-44, 102);
-      ctx.lineTo(-76, 54);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#070b14";
-      ctx.beginPath();
-      ctx.ellipse(-36, -20, 27, 22, -0.22, 0, Math.PI * 2);
-      ctx.ellipse(34, -18, 27, 22, 0.22, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.moveTo(0, 4);
-      ctx.lineTo(-16, 40);
-      ctx.lineTo(15, 40);
-      ctx.closePath();
-      ctx.fill();
-
-      for (let x = -42; x <= 36; x += 15) {
-        const toothH = 26 + (rand ? rand() * 14 : 6);
-        ctx.fillRect(x, 66, 9, toothH);
-      }
-      ctx.restore();
-    }
-
-    function drawSkullNebulaCombo(ctx, w, h, mainColor, altColor, opacity, rand) {
-      const skullX = w * 0.28;
-      const skullY = h * 0.45;
-      const alpha = Math.min(1, Math.max(0.35, opacity));
-
-      ctx.save();
-      renderOrganicField(ctx, w, h, rand, null, "nebula", mainColor, altColor);
-
-      const ribbons = [
-        { y0: h * 0.14, cp1x: w * 0.45, cp1y: -h * 0.28, cp2x: w * 0.85, cp2y: h * 0.05, x1: w * 1.08, y1: h * 0.28, lw: 42 },
-        { y0: h * 0.36, cp1x: w * 0.56, cp1y: h * 0.05, cp2x: w * 0.95, cp2y: h * 0.25, x1: w * 1.06, y1: h * 0.65, lw: 30 },
-        { y0: h * 0.66, cp1x: w * 0.42, cp1y: h * 1.12, cp2x: w * 0.88, cp2y: h * 0.98, x1: w * 1.05, y1: h * 0.44, lw: 36 },
-        { y0: h * 0.86, cp1x: w * 0.24, cp1y: h * 1.22, cp2x: w * 0.72, cp2y: h * 0.85, x1: w * 0.96, y1: h * 0.12, lw: 22 }
-      ];
-
-      ribbons.forEach((r, idx) => {
-        ctx.save();
-        ctx.globalAlpha = alpha * (0.48 + idx * 0.12);
-        ctx.strokeStyle = idx % 2 === 0 ? "rgba(248, 250, 252, 0.9)" : altColor;
-        ctx.shadowColor = mainColor;
-        ctx.shadowBlur = 26;
-        ctx.lineCap = "round";
-        ctx.lineWidth = r.lw;
-
-        ctx.beginPath();
-        ctx.moveTo(skullX - 80, r.y0);
-        ctx.bezierCurveTo(r.cp1x, r.cp1y, r.cp2x, r.cp2y, r.x1, r.y1);
-        ctx.stroke();
-
-        ctx.globalAlpha = alpha * 0.75;
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = Math.max(4, r.lw * 0.22);
-        ctx.beginPath();
-        ctx.moveTo(skullX - 40, r.y0 + 10);
-        ctx.bezierCurveTo(r.cp1x + 25, r.cp1y - 12, r.cp2x - 15, r.cp2y + 14, r.x1, r.y1 - 8);
-        ctx.stroke();
-        ctx.restore();
-      });
-
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, alpha * 1.15);
-      const tailGrad = ctx.createLinearGradient(skullX - 110, skullY, w * 0.82, skullY - 40);
-      tailGrad.addColorStop(0, "rgba(255,255,255,0.96)");
-      tailGrad.addColorStop(0.45, altColor);
-      tailGrad.addColorStop(1, "rgba(255,255,255,0)");
-
-      ctx.fillStyle = tailGrad;
-      ctx.beginPath();
-      ctx.moveTo(skullX - 95, skullY - 95);
-      ctx.quadraticCurveTo(w * 0.62, -40, w * 0.98, h * 0.16);
-      ctx.lineTo(w * 0.78, h * 0.42);
-      ctx.quadraticCurveTo(skullX + 160, skullY + 95, skullX - 45, skullY + 115);
-      ctx.closePath();
-      ctx.fill();
-
-      drawSkull(ctx, w, h, mainColor, 1, rand);
-      ctx.restore();
-
-      ctx.restore();
-    }
-
-    function drawInkSplat(ctx, w, h, color, opacity, rand) {
-      ctx.save();
-      ctx.fillStyle = color;
-      for (let i = 0; i < 14; i++) {
-        const cx = rand() * w;
-        const cy = rand() * h;
-        const r = 26 + rand() * 64;
-        ctx.globalAlpha = Math.min(1, opacity * (0.45 + rand() * 0.55));
-
-        ctx.beginPath();
-        const spikes = 10;
-        for (let s = 0; s < spikes * 2; s++) {
-          const ang = (s / (spikes * 2)) * Math.PI * 2;
-          const dist = s % 2 === 0 ? r * (0.7 + rand() * 0.65) : r * (0.3 + rand() * 0.25);
-          const px = cx + Math.cos(ang) * dist;
-          const py = cy + Math.sin(ang) * dist;
-          if (s === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.fill();
-
-        for (let d = 0; d < 5; d++) {
-          const ang = rand() * Math.PI * 2;
-          const dist = r * (1.2 + rand() * 0.9);
-          ctx.beginPath();
-          ctx.arc(cx + Math.cos(ang) * dist, cy + Math.sin(ang) * dist, 4 + rand() * 11, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      ctx.restore();
-    }
-
-    function drawPatternLayer(style, color, opacity, seedBase, combo = {}) {
-      if (!style || style === "none" || !bannerCtx) return;
-      const w = bannerCanvas.width;
-      const h = bannerCanvas.height;
-      const rand = seededRandom(`${seedBase}|${style}|${color}`);
-
-      bannerCtx.save();
-      bannerCtx.globalAlpha = Math.min(1, Math.max(0.05, opacity));
-
-      if (style === "diag") {
-        const grad = bannerCtx.createLinearGradient(0, 0, w, h);
-        grad.addColorStop(0, "transparent");
-        grad.addColorStop(1, color);
-        bannerCtx.fillStyle = grad;
-        bannerCtx.fillRect(0, 0, w, h);
-      } else if (style === "glow") {
-        const rad = bannerCtx.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, w * 0.55);
-        rad.addColorStop(0, color);
-        rad.addColorStop(1, "rgba(0,0,0,0)");
-        bannerCtx.fillStyle = rad;
-        bannerCtx.fillRect(0, 0, w, h);
-      } else if (style === "stripes") {
-        bannerCtx.strokeStyle = color;
-        bannerCtx.lineWidth = 18;
-        for (let x = -h; x < w + h; x += 64) {
-          bannerCtx.beginPath();
-          bannerCtx.moveTo(x, 0);
-          bannerCtx.lineTo(x + h, h);
-          bannerCtx.stroke();
-        }
-      } else if (style === "stripes-rev") {
-        bannerCtx.strokeStyle = color;
-        bannerCtx.lineWidth = 18;
-        for (let x = 0; x < w + h; x += 64) {
-          bannerCtx.beginPath();
-          bannerCtx.moveTo(x, 0);
-          bannerCtx.lineTo(x - h, h);
-          bannerCtx.stroke();
-        }
-      } else if (style === "chevrons") {
-        bannerCtx.strokeStyle = color;
-        bannerCtx.lineWidth = 14;
-        bannerCtx.lineCap = "round";
-        bannerCtx.lineJoin = "round";
-        const step = 110;
-        const midY = h * 0.5;
-        for (let x = -80; x < w + 160; x += step) {
-          bannerCtx.beginPath();
-          bannerCtx.moveTo(x - 65, -20);
-          bannerCtx.lineTo(x + 35, midY);
-          bannerCtx.lineTo(x - 65, h + 20);
-          bannerCtx.stroke();
-        }
-      } else if (style === "yen-rain") {
-        bannerCtx.fillStyle = color;
-        bannerCtx.textAlign = "center";
-        bannerCtx.textBaseline = "middle";
-        for (let i = 0; i < 38; i++) {
-          const x = rand() * w;
-          const y = rand() * h;
-          const size = Math.round(28 + rand() * 58);
-          const rot = (rand() - 0.5) * 0.7;
-          bannerCtx.save();
-          bannerCtx.translate(x, y);
-          bannerCtx.rotate(rot);
-          bannerCtx.globalAlpha = bannerCtx.globalAlpha * (0.45 + rand() * 0.55);
-          bannerCtx.font = `900 ${size}px system-ui, sans-serif`;
-          bannerCtx.fillText("¥", 0, 0);
-          bannerCtx.restore();
-        }
-      } else if (style === "lightning") {
-        const bolts = [
-          [[140, 0], [210, 115], [165, 130], [250, 260], [210, 275], [295, 360]],
-          [[540, 0], [485, 100], [535, 125], [450, 240], [495, 260], [430, 360]],
-          [[860, 0], [935, 110], [885, 138], [980, 255], [930, 275], [1025, 360]]
-        ];
-
-        if (combo.hasHatred) {
-          bannerCtx.fillStyle = "rgba(15,23,42,0.42)";
-          bannerCtx.fillRect(0, 0, w, 95);
-        }
-
-        bannerCtx.strokeStyle = color;
-        bannerCtx.shadowColor = color;
-        bannerCtx.shadowBlur = combo.hasHatred ? 32 : 22;
-        bannerCtx.lineCap = "round";
-        bannerCtx.lineJoin = "round";
-
-        bolts.forEach((pts, idx) => {
-          bannerCtx.lineWidth = combo.hasHatred ? 14 : (idx === 1 ? 6 : 10);
-          bannerCtx.beginPath();
-          pts.forEach(([px, py], i) => {
-            const jx = px + (rand() - 0.5) * (combo.hasHatred ? 44 : 24);
-            if (i === 0) bannerCtx.moveTo(jx, py);
-            else bannerCtx.lineTo(jx, py);
-          });
-          bannerCtx.stroke();
-        });
-      } else if (style === "football") {
-        const step = 120;
-        for (let y = 30; y < h + 60; y += step) {
-          for (let x = 20; x < w + 60; x += step) {
-            const offsetX = (Math.floor(y / step) % 2) * (step / 2);
-            const r = 24 + rand() * 14;
-            drawFootballIcon(bannerCtx, x + offsetX, y, r, color, (rand() - 0.5) * 0.6);
-          }
-        }
-      } else if (style === "ball-rush") {
-        drawBallRush(bannerCtx, w, h, color, opacity, combo);
-      } else if (style === "shatter") {
-        const focus = combo.hasBallRush ? { x: w * 0.56, y: h * 0.52 } : null;
-        drawShatter(bannerCtx, w, h, color, opacity, rand, focus);
-      } else if (style === "puzzle") {
-        const size = 96;
-        for (let y = -16; y < h + size; y += size) {
-          for (let x = -16; x < w + size; x += size) {
-            if (rand() < 0.18) continue;
-            drawPuzzlePiece(bannerCtx, x, y, size, color);
-          }
-        }
-      } else if (style === "puzzle-scatter") {
-        const count = 26;
-        for (let i = 0; i < count; i++) {
-          const size = 62 + rand() * 56;
-          const x = -size * 0.4 + rand() * (w + size * 0.4);
-          const y = -size * 0.4 + rand() * (h + size * 0.4);
-          const rot = (rand() - 0.5) * Math.PI * 1.4;
-          drawPuzzlePiece(bannerCtx, x, y, size, color, rot);
-        }
-      } else if (style === "smile") {
-        drawSmile(bannerCtx, w, h, color, opacity, combo.hasHatred);
-      } else if (style === "numbers") {
-        bannerCtx.fillStyle = color;
-        bannerCtx.textAlign = "center";
-        bannerCtx.textBaseline = "middle";
-        for (let i = 0; i < 65; i++) {
-          const x = rand() * w;
-          const y = rand() * h;
-          const size = Math.round(18 + rand() * 44);
-          const num = Math.floor(rand() * 100);
-          bannerCtx.save();
-          bannerCtx.translate(x, y);
-          bannerCtx.rotate((rand() - 0.5) * 0.5);
-          bannerCtx.globalAlpha = bannerCtx.globalAlpha * (0.35 + rand() * 0.65);
-          bannerCtx.font = `800 ${size}px monospace`;
-          bannerCtx.fillText(String(num), 0, 0);
-          bannerCtx.restore();
-        }
-      } else if (style === "smoke") {
-        const anchor = combo.hasSkull ? { x: w * 0.34, y: h * 0.48 } : null;
-        drawSmoke(bannerCtx, w, h, color, opacity, rand, anchor);
-      } else if (style === "nebula") {
-        const anchor = combo.hasSkull ? { x: w * 0.34, y: h * 0.48 } : null;
-        drawNebula(bannerCtx, w, h, color, combo.secondaryColor || "#38bdf8", opacity, rand, anchor);
-      } else if (style === "hatred") {
-        drawHatred(bannerCtx, w, h, color, opacity, rand, combo.hasLightning);
-      } else if (style === "gravestones") {
-        drawGravestones(bannerCtx, w, h, color, opacity, rand);
-      } else if (style === "skull") {
-        drawSkull(bannerCtx, w, h, color, opacity, rand);
-      } else if (style === "ink-splat") {
-        drawInkSplat(bannerCtx, w, h, color, opacity, rand);
-      }
-
-      bannerCtx.restore();
-    }
-
-    function drawBannerPreview() {
-      if (!bannerCanvas || !bannerCtx) return;
-      try {
-        const w = bannerCanvas.width;
-        const h = bannerCanvas.height;
-        const c1 = bannerC1El?.value || "#0f172a";
-        const c2 = bannerC2El?.value || "#2563eb";
-        const c3 = bannerC3El?.value || "#f59e0b";
-        const style1 = bannerStyleEl?.value || "diag";
-        const style2 = bannerStyle2El?.value || "none";
-        const op1 = (Number(bannerOp1El?.value) || 35) / 100;
-        const op2 = (Number(bannerOp2El?.value) || 35) / 100;
-
-        document.getElementById("op1-val").textContent = `${Math.round(op1 * 100)}%`;
-        document.getElementById("op2-val").textContent = `${Math.round(op2 * 100)}%`;
-
-        const seedBase = `m=${textMutations}|${c1}|${c2}|${c3}`;
-        const rand = seededRandom(seedBase + "|combo");
-        const styles = new Set([style1, style2]);
-
-        const combo = {
-          hasBallRush: styles.has("ball-rush"),
-          hasShatter: styles.has("shatter"),
-          hasPuzzleScatter: styles.has("puzzle-scatter"),
-          hasHatred: styles.has("hatred"),
-          hasSmile: styles.has("smile"),
-          hasLightning: styles.has("lightning"),
-          hasSkull: styles.has("skull"),
-          hasSmoke: styles.has("smoke"),
-          hasNebula: styles.has("nebula"),
-          hasNumbers: styles.has("numbers"),
-          secondaryColor: c2
-        };
-
-        bannerCtx.save();
-        bannerCtx.clearRect(0, 0, w, h);
-
-        const baseGrad = bannerCtx.createLinearGradient(0, 0, w, h);
-        baseGrad.addColorStop(0, c1);
-        baseGrad.addColorStop(1, "#090d16");
-        bannerCtx.fillStyle = baseGrad;
-        bannerCtx.fillRect(0, 0, w, h);
-
-        let firstStyle = style1, firstColor = c2, firstOp = op1;
-        let secondStyle = style2, secondColor = c3, secondOp = op2;
-
-        if (combo.hasBallRush && (combo.hasShatter || combo.hasPuzzleScatter) && style2 === "ball-rush") {
-          firstStyle = style2; firstColor = c3; firstOp = op2;
-          secondStyle = style1; secondColor = c2; secondOp = op1;
-        }
-
-        // Quando há combo com nebulosa, o padrão normal da nebulosa some e fica só o combo
-        if (combo.hasSkull && (combo.hasSmoke || combo.hasNebula)) {
-          const nebColor = style1 === "nebula" || style1 === "smoke" ? c2 : c3;
-          const skullColor = style1 === "skull" ? c2 : c3;
-          drawSkullNebulaCombo(bannerCtx, w, h, skullColor, nebColor, Math.max(op1, op2), rand);
-        } else if (combo.hasNumbers && combo.hasNebula) {
-          const numColor = style1 === "numbers" ? c2 : c3;
-          const auraColor = style1 === "nebula" ? c2 : c3;
-          drawNumbersNebulaCombo(bannerCtx, w, h, numColor, auraColor, Math.max(op1, op2), rand);
-        } else {
-          drawPatternLayer(firstStyle, firstColor, firstOp, seedBase + "|1", combo);
-          drawPatternLayer(secondStyle, secondColor, secondOp, seedBase + "|2", combo);
-        }
-
-        const title = (bannerTitleEl?.value || "").trim();
-        if (title) {
-          bannerCtx.globalAlpha = 0.94;
-          bannerCtx.shadowColor = "rgba(0,0,0,0.65)";
-          bannerCtx.shadowBlur = 12;
-          bannerCtx.fillStyle = "#ffffff";
-          bannerCtx.font = "800 64px system-ui, sans-serif";
-          bannerCtx.textAlign = "right";
-          bannerCtx.textBaseline = "bottom";
-          bannerCtx.fillText(title.toUpperCase(), w - 48, h - 36);
-        }
-        bannerCtx.restore();
-      } catch (err) {
-        if (bannerStatusEl) bannerStatusEl.textContent = "Erro no preview: " + err.message;
-      }
-    }
-
-    [bannerSlugEl, bannerTitleEl].forEach((el) => {
-      if (!el) return;
-      el.addEventListener("input", () => {
-        textMutations += 1;
-        drawBannerPreview();
-      });
+      statsStatusEl.textContent = `Atributos salvos! Posição: ${POSITION_CONFIG[payload.p_position].label} • OVR: ${statsOvrPreviewEl.textContent}.`;
+      await loadUsers(targetId);
     });
 
-    [bannerC1El, bannerC2El, bannerC3El, bannerStyleEl, bannerStyle2El, bannerOp1El, bannerOp2El].forEach((el) => {
-      if (!el) return;
-      el.addEventListener("input", drawBannerPreview);
-      el.addEventListener("change", drawBannerPreview);
-    });
-    drawBannerPreview();
-
-    function exportBannerBlob(callback) {
-      if (!bannerCanvas) return callback(null);
-      if (typeof bannerCanvas.toBlob === "function") {
-        bannerCanvas.toBlob((blob) => {
-          if (blob) return callback(blob);
-          fallbackDataUrlBlob(callback);
-        }, "image/webp", 0.9);
-      } else {
-        fallbackDataUrlBlob(callback);
-      }
+    function loadCollapseState() {
+      try { return JSON.parse(localStorage.getItem(COLLAPSE_KEY) || "{}"); }
+      catch { return {}; }
     }
 
-    function fallbackDataUrlBlob(callback) {
-      try {
-        const dataUrl = bannerCanvas.toDataURL("image/png");
-        fetch(dataUrl).then((r) => r.blob()).then(callback).catch(() => callback(null));
-      } catch {
-        callback(null);
-      }
-    }
-
-    document.getElementById("download-banner-btn")?.addEventListener("click", () => {
-      const slug = slugifyBanner(bannerSlugEl?.value || bannerTitleEl?.value);
-      exportBannerBlob((blob) => {
-        if (!blob) {
-          bannerStatusEl.textContent = "Falha ao exportar banner.";
-          return;
-        }
-        const ext = blob.type.includes("png") ? "png" : "webp";
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `${slug}.${ext}`;
-        a.click();
-        URL.revokeObjectURL(url);
+    function applyCollapseState() {
+      const state = loadCollapseState();
+      document.querySelectorAll("[data-toggle-section]").forEach((btn) => {
+        const key = btn.dataset.toggleSection;
+        const body = document.getElementById(`body-${key}`);
+        if (!body) return;
+        const isCollapsed = Boolean(state[key]);
+        body.classList.toggle("collapsed", isCollapsed);
+        btn.textContent = isCollapsed ? "Expandir" : "Minimizar";
+        btn.setAttribute("aria-expanded", String(!isCollapsed));
       });
-    });
+    }
 
-    document.getElementById("upload-banner-btn")?.addEventListener("click", () => {
-      const slug = slugifyBanner(bannerSlugEl?.value || bannerTitleEl?.value);
-      bannerStatusEl.textContent = "Gerando e enviando...";
-
-      exportBannerBlob(async (blob) => {
-        if (!blob) {
-          bannerStatusEl.textContent = "Falha ao exportar imagem.";
-          return;
-        }
-
-        const isPng = blob.type.includes("png");
-        const path = `banners/${slug}.${isPng ? "png" : "webp"}`;
-        const { error } = await db.storage
-          .from("profile-media")
-          .upload(path, blob, { contentType: isPng ? "image/png" : "image/webp", upsert: true });
-
-        if (error) {
-          bannerStatusEl.textContent = "Erro no upload: " + error.message;
-          return;
-        }
-
-        bannerStatusEl.textContent = `Enviado para profile-media/${path}. Cadastre o item cosmético com slug "${slug}".`;
+    document.querySelectorAll("[data-toggle-section]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.toggleSection;
+        const state = loadCollapseState();
+        state[key] = !Boolean(state[key]);
+        localStorage.setItem(COLLAPSE_KEY, JSON.stringify(state));
+        applyCollapseState();
       });
     });
 
     categoryEl.addEventListener("change", () => {
       cosmeticWrap.style.display = categoryEl.value === "cosmetic" ? "block" : "none";
+      consumableXpWrap.style.display = categoryEl.value === "consumable" ? "block" : "none";
+      if (categoryEl.value !== "consumable") itemXpRewardEl.value = 0;
     });
 
     rarityEl.addEventListener("change", () => {
@@ -1445,12 +561,7 @@
         window.location.href = "index.html";
         return null;
       }
-      const { data: me, error } = await db
-        .from("profiles")
-        .select("role")
-        .eq("id", sessionData.session.user.id)
-        .single();
-
+      const { data: me, error } = await db.from("profiles").select("role").eq("id", sessionData.session.user.id).single();
       if (error || me?.role !== "admin") {
         alert("Acesso negado: você não é ADM.");
         window.location.href = "perfil.html";
@@ -1459,80 +570,94 @@
       return me;
     }
 
-    async function loadUsers() {
+    async function loadUsers(preserveUserId = "") {
       const { data: users, error } = await db
         .from("profiles")
-        .select("id, username, role, balance")
+        .select("id, username, role, balance, level, xp, player_position, attr_attack, attr_shooting, attr_dribbling, attr_control, attr_passing, attr_defense")
         .order("username", { ascending: true });
 
-      if (error) {
-        usersListEl.innerHTML = `<p class="empty-msg">Erro: ${error.message}</p>`;
-        return;
-      }
+      if (error) return (usersListEl.innerHTML = `<p class="empty-msg">Erro: ${error.message}</p>`);
+      if (!users?.length) return (usersListEl.innerHTML = `<p class="empty-msg">Nenhum jogador encontrado.</p>`);
 
-      if (!users?.length) {
-        usersListEl.innerHTML = `<p class="empty-msg">Nenhum jogador encontrado.</p>`;
-        return;
-      }
+      cachedUsers = users;
 
-      usersListEl.innerHTML = users.map((u) => `
-        <div class="user-row">
-          <div class="user-meta">
-            <strong>@${u.username}</strong>
-            <small>${String(u.role || "user").toUpperCase()} • Saldo atual: ${u.balance ?? 0} ¥</small>
+      const selectedId = preserveUserId || statsUserSelectEl.value || users[0].id;
+      statsUserSelectEl.innerHTML = users.map((u) => {
+        const vals = [u.attr_attack, u.attr_shooting, u.attr_dribbling, u.attr_control, u.attr_passing, u.attr_defense].map(clampStat);
+        const ovr = roundHalfUp(vals.reduce((a, b) => a + b, 0) / 6);
+        const posLabel = POSITION_CONFIG[u.player_position]?.label || "Ata";
+        return `<option value="${u.id}" ${u.id === selectedId ? "selected" : ""}>@${u.username} • ${posLabel} • Lv ${u.level ?? 1} • OVR ${ovr}</option>`;
+      }).join("");
+      fillStatsFormForUser(selectedId);
+
+      usersListEl.innerHTML = users.map((u) => {
+        const lvl = Math.max(1, Number(u.level) || 1);
+        return `
+          <div class="user-row">
+            <div class="user-meta">
+              <strong>@${u.username}</strong>
+              <small>${String(u.role || "user").toUpperCase()} • Lv ${lvl} (+${lvl}%) • Saldo: ${u.balance ?? 0} ¥</small>
+            </div>
+            <div class="pay-box">
+              <input type="number" min="1" placeholder="Salário" id="pay-${u.id}" />
+              <button type="button" class="btn-small primary" onclick="sendSalary('${u.id}', ${u.balance ?? 0}, '${u.username}')">Pagar</button>
+            </div>
           </div>
-          <div class="pay-box">
-            <input type="number" min="1" placeholder="Salário" id="pay-${u.id}" />
-            <button type="button" class="btn-small primary" onclick="sendSalary('${u.id}', ${u.balance ?? 0}, '${u.username}')">
-              Pagar
-            </button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
-    async function loadItemsForGrant() {
-      const { data: items, error } = await db
-        .from("shop_items")
-        .select("id, name, rarity, available")
-        .order("name", { ascending: true });
+    deleteUserForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const targetUsername = document.getElementById("delete-username").value.trim().replace(/^@/, "");
+      const confirmText = document.getElementById("delete-confirm").value.trim();
 
+      if (!targetUsername) return (deleteUserStatusEl.textContent = "Informe o username.");
+      if (confirmText !== "EXCLUIR") return (deleteUserStatusEl.textContent = 'Digite "EXCLUIR" para confirmar.');
+
+      deleteUserStatusEl.textContent = "Localizando conta...";
+
+      const { data: sessionData } = await db.auth.getSession();
+      const adminId = sessionData?.session?.user?.id;
+
+      const { data: target, error: findErr } = await db
+        .from("profiles")
+        .select("id, username")
+        .eq("username", targetUsername)
+        .maybeSingle();
+
+      if (findErr || !target) return (deleteUserStatusEl.textContent = "Usuário não encontrado em profiles.");
+      if (target.id === adminId) return (deleteUserStatusEl.textContent = "Você não pode excluir a própria conta ADM.");
+      if (!confirm(`Confirmar exclusão permanente de @${target.username}?`)) return;
+
+      const { error: delErr } = await db.rpc("adm_delete_user", { target_user_id: target.id });
+      if (delErr) return (deleteUserStatusEl.textContent = "Erro ao excluir conta: " + delErr.message);
+
+      deleteUserStatusEl.textContent = `Conta @${target.username} excluída.`;
+      deleteUserForm.reset();
+      loadUsers();
+    });
+
+    async function loadItemsForGrant() {
+      const { data: items, error } = await db.from("shop_items").select("id, name, rarity, available").order("name", { ascending: true });
       if (error) {
         grantItemSelectEl.innerHTML = `<option value="">Erro ao carregar itens</option>`;
         grantStatusEl.textContent = "Erro ao listar itens: " + error.message;
         return;
       }
-
       grantItemSelectEl.innerHTML =
         `<option value="">Selecione um item...</option>` +
-        (items || [])
-          .map((it) => {
-            const tag = it.available === false ? " • bloqueado/evento" : "";
-            return `<option value="${it.id}">${it.name} (${it.rarity || "Comum"}${tag})</option>`;
-          })
-          .join("");
+        (items || []).map((it) => `<option value="${it.id}">${it.name} (${it.rarity || "Comum"}${it.available === false ? " • bloqueado/evento" : ""})</option>`).join("");
     }
 
     window.grantItemToUser = async () => {
       const targetUsername = grantUsernameEl.value.trim().replace(/^@/, "");
       const targetItemId = grantItemSelectEl.value;
-
-      if (!targetUsername || !targetItemId) {
-        grantStatusEl.textContent = "Informe o username e escolha um item.";
-        return;
-      }
+      if (!targetUsername || !targetItemId) return (grantStatusEl.textContent = "Informe o username e escolha um item.");
 
       grantStatusEl.textContent = "Entregando item...";
-
-      const { error } = await db.rpc("adm_give_item", {
-        target_username: targetUsername,
-        target_item_id: targetItemId
-      });
-
-      if (error) {
-        grantStatusEl.textContent = "Erro ao entregar: " + error.message;
-        return;
-      }
+      const { error } = await db.rpc("adm_give_item", { target_username: targetUsername, target_item_id: targetItemId });
+      if (error) return (grantStatusEl.textContent = "Erro ao entregar: " + error.message);
 
       grantStatusEl.textContent = `Item entregue para @${targetUsername}.`;
       grantUsernameEl.value = "";
@@ -1541,24 +666,20 @@
     window.sendSalary = async (userId, _currentBalance, username) => {
       const input = document.getElementById("pay-" + userId);
       const amount = Number(input.value);
-      if (!Number.isFinite(amount) || amount <= 0) {
-        payStatusEl.textContent = "Digite um valor maior que 0.";
-        return;
-      }
+      if (!Number.isFinite(amount) || amount <= 0) return (payStatusEl.textContent = "Digite um valor maior que 0.");
 
-      const { data: newBalance, error } = await db.rpc("pay_salary", {
-        target_user_id: userId,
-        amount
-      });
+      const targetUser = cachedUsers.find((u) => u.id === userId);
+      const lvl = Math.max(1, Number(targetUser?.level) || 1);
+      const bonus = roundHalfUp(amount * lvl * 0.01);
+      const expectedTotal = amount + bonus;
 
-      if (error) {
-        payStatusEl.textContent = "Erro ao pagar @" + username + ": " + error.message;
-        return;
-      }
+      const { data: newBalance, error } = await db.rpc("pay_salary", { target_user_id: userId, amount });
+      if (error) return (payStatusEl.textContent = "Erro ao pagar @" + username + ": " + error.message);
 
-      payStatusEl.textContent = `Pago +${amount} ¥ para @${username} (novo saldo: ${newBalance} ¥).`;
+      payStatusEl.textContent =
+        `Pago ${amount} ¥ + ${bonus} ¥ (bônus Lv ${lvl}: +${lvl}%) = ${expectedTotal} ¥ para @${username} (novo saldo: ${newBalance} ¥).`;
       input.value = "";
-      loadUsers();
+      loadUsers(userId);
     };
 
     itemForm.addEventListener("submit", async (e) => {
@@ -1567,91 +688,78 @@
       const description = document.getElementById("item-desc").value.trim() || null;
       const price = Number(document.getElementById("item-price").value);
       const category = categoryEl.value;
+      const xp_reward = category === "consumable"
+        ? Math.max(0, Math.floor(Number(itemXpRewardEl.value) || 0))
+        : 0;
       const rarity = rarityEl.value;
       const cosmetic_slot = category === "cosmetic" ? document.getElementById("item-slot").value : null;
-
       const isLimited = LIMITED_RARITIES.has(rarity);
       const rawChance = isLimited ? Number(document.getElementById("item-chance").value || 5) : FIXED_CHANCES[rarity];
       const drop_chance = Math.min(100, Math.max(0.5, rawChance));
 
       const { error } = await db.from("shop_items").insert({
-        name,
-        description,
-        price,
-        category,
-        rarity,
-        cosmetic_slot,
-        drop_chance,
-        available: true
+        name, description, price, category, xp_reward, rarity, cosmetic_slot, drop_chance, available: true
       });
-
-      if (error) {
-        itemStatusEl.textContent = "Erro ao criar item: " + error.message;
-        return;
-      }
+      if (error) return (itemStatusEl.textContent = "Erro ao criar item: " + error.message);
 
       itemStatusEl.textContent = `Item "${name}" (${rarity} • ${drop_chance}%) adicionado.`;
       itemForm.reset();
       chanceWrap.style.display = "none";
       cosmeticWrap.style.display = "none";
+      consumableXpWrap.style.display = "block";
+      itemXpRewardEl.value = 0;
       loadManageItems();
       loadItemsForGrant();
     });
 
-    async function loadManageItems() {
-      const { data: items, error } = await db
-        .from("shop_items")
-        .select("*")
-        .order("category", { ascending: true })
-        .order("name", { ascending: true });
+    function renderManageItems() {
+      const query = String(manageSearchEl.value || "").trim().toLowerCase();
+      const rarities = ["Comum", "Raro", "Épico", "Lendário", "Limited", "Egoist", "New Gen", "Word Class"];
 
-      if (error) {
-        manageListEl.innerHTML = `<p class="empty-msg">Erro: ${error.message}</p>`;
+      const filtered = cachedManageItems.filter((it) => {
+        if (activeManageCat !== "all" && it.category !== activeManageCat) return false;
+        if (activeManageCat === "cosmetic" && activeManageSlot !== "all") {
+          if (it.cosmetic_slot !== activeManageSlot) return false;
+        }
+        if (query && !String(it.name || "").toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        manageListEl.innerHTML = `<p class="empty-msg">Nenhum item encontrado com esses filtros.</p>`;
         return;
       }
 
-      const rarities = ["Comum", "Raro", "Épico", "Lendário", "Limited", "Egoist", "New Gen", "Word Class"];
-
-      manageListEl.innerHTML = (items || []).map((it) => {
+      manageListEl.innerHTML = filtered.map((it) => {
         const isLim = LIMITED_RARITIES.has(it.rarity);
         const forcedActive = it.forced_next_rotation || (it.forced_until && new Date(it.forced_until) > new Date());
-
+        const slotTag = it.category === "cosmetic" && it.cosmetic_slot
+          ? ` • ${SLOT_LABELS[it.cosmetic_slot] || it.cosmetic_slot}`
+          : "";
         return `
           <div class="item-manage-card" id="card-${it.id}">
+            ${bannerThumbHtml(it)}
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <strong>${it.name} <span class="item-tag">${it.category}</span></strong>
+              <strong>${escapeHtml(it.name)} <span class="item-tag">${it.category}${slotTag}</span></strong>
               <small style="color:#93c5fd;">${forcedActive ? "FORÇADO ATIVO" : `Chance: ${it.drop_chance}%`}</small>
             </div>
-
             <div class="item-manage-grid">
-              <input type="text" id="name-${it.id}" value="${(it.name || "").replace(/"/g, "&quot;")}" placeholder="Nome" />
+              <input type="text" id="name-${it.id}" value="${escapeHtml(it.name)}" placeholder="Nome" />
               <input type="number" id="price-${it.id}" min="0" value="${it.price}" placeholder="Preço ¥" />
+              <input type="number" id="xp-${it.id}" min="0" step="1" value="${it.xp_reward ?? 0}" placeholder="XP (consumível)" title="XP concedido ao consumir" />
               <select id="rarity-${it.id}" onchange="onManageRarityChange('${it.id}')">
                 ${rarities.map((r) => `<option value="${r}" ${r === it.rarity ? "selected" : ""}>${r}</option>`).join("")}
               </select>
-              <input
-                type="number"
-                id="chance-${it.id}"
-                min="0.5"
-                max="100"
-                step="0.5"
-                value="${it.drop_chance}"
-                ${isLim ? "" : "disabled"}
-                title="Apenas raridades limitadas"
-              />
+              <input type="number" id="chance-${it.id}" min="0.5" max="100" step="0.5" value="${it.drop_chance}" ${isLim ? "" : "disabled"} title="Apenas raridades limitadas" />
             </div>
-
-            <input type="text" id="desc-${it.id}" value="${(it.description || "").replace(/"/g, "&quot;")}" placeholder="Descrição" style="margin:0;" />
-
+            <input type="text" id="desc-${it.id}" value="${escapeHtml(it.description)}" placeholder="Descrição" style="margin:0;" />
             <div class="force-row">
               <label style="display:flex; align-items:center; gap:6px; margin:0; font-size:0.85rem;">
                 <input type="checkbox" id="avail-${it.id}" ${it.available !== false ? "checked" : ""} style="width:auto; margin:0;" />
                 Disponível no sorteio
               </label>
-
               <button type="button" class="btn-small primary" onclick="saveItem('${it.id}')">Salvar</button>
               <button type="button" class="btn-small" onclick="forceItem('${it.id}', 'next_rotation')">Forçar próx. rotação</button>
-
               <input type="number" id="hours-${it.id}" min="0.5" step="0.5" value="4" placeholder="Horas" />
               <button type="button" class="btn-small" onclick="forceItem('${it.id}', 'hours')">Forçar X h</button>
               <button type="button" class="btn-small danger" onclick="forceItem('${it.id}', 'clear')">Limpar forçado</button>
@@ -1662,18 +770,56 @@
       }).join("");
     }
 
+    async function loadManageItems() {
+      const { data: items, error } = await db.from("shop_items").select("*").order("category", { ascending: true }).order("name", { ascending: true });
+      if (error) return (manageListEl.innerHTML = `<p class="empty-msg">Erro: ${error.message}</p>`);
+
+      cachedManageItems = items || [];
+      renderManageItems();
+    }
+
+    manageSearchEl.addEventListener("input", renderManageItems);
+
+    document.querySelectorAll("[data-manage-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeManageCat = btn.dataset.manageCat;
+        document.querySelectorAll("[data-manage-cat]").forEach((b) => {
+          b.classList.toggle("primary", b === btn);
+        });
+
+        const isCosmetic = activeManageCat === "cosmetic";
+        manageCosmeticSubfiltersEl.style.display = isCosmetic ? "flex" : "none";
+        if (!isCosmetic) {
+          activeManageSlot = "all";
+          document.querySelectorAll("[data-manage-slot]").forEach((b) => {
+            b.classList.toggle("primary", b.dataset.manageSlot === "all");
+          });
+        }
+
+        renderManageItems();
+      });
+    });
+
+    document.querySelectorAll("[data-manage-slot]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeManageSlot = btn.dataset.manageSlot;
+        document.querySelectorAll("[data-manage-slot]").forEach((b) => {
+          b.classList.toggle("primary", b === btn);
+        });
+        renderManageItems();
+      });
+    });
+
     window.onManageRarityChange = (id) => {
       const r = document.getElementById("rarity-" + id).value;
       const chanceInp = document.getElementById("chance-" + id);
-      if (LIMITED_RARITIES.has(r)) {
-        chanceInp.disabled = false;
-      } else {
-        chanceInp.disabled = true;
-        chanceInp.value = FIXED_CHANCES[r] ?? 50;
-      }
+      if (LIMITED_RARITIES.has(r)) chanceInp.disabled = false;
+      else { chanceInp.disabled = true; chanceInp.value = FIXED_CHANCES[r] ?? 50; }
     };
 
     window.saveItem = async (id) => {
+      const xpReward = Math.max(0, Math.floor(Number(document.getElementById("xp-" + id).value) || 0));
+
       const { error } = await db.rpc("adm_update_shop_item", {
         p_item_id: id,
         p_name: document.getElementById("name-" + id).value.trim(),
@@ -1684,18 +830,20 @@
         p_available: document.getElementById("avail-" + id).checked
       });
       if (error) return (manageStatusEl.textContent = "Erro ao salvar: " + error.message);
-      manageStatusEl.textContent = "Item atualizado.";
-      loadManageItems();
-      loadItemsForGrant();
+
+      const { error: xpErr } = await db.rpc("adm_update_shop_item_xp", {
+        p_item_id: id,
+        p_xp_reward: xpReward
+      });
+      if (xpErr) return (manageStatusEl.textContent = "Item salvo, mas erro ao atualizar XP: " + xpErr.message);
+
+      manageStatusEl.textContent = "Item e XP atualizados.";
+      loadManageItems(); loadItemsForGrant();
     };
 
     window.forceItem = async (id, mode) => {
       const hours = Number(document.getElementById("hours-" + id)?.value || 4);
-      const { error } = await db.rpc("adm_force_shop_item", {
-        p_item_id: id,
-        p_mode: mode,
-        p_hours: hours
-      });
+      const { error } = await db.rpc("adm_force_shop_item", { p_item_id: id, p_mode: mode, p_hours: hours });
       if (error) return (manageStatusEl.textContent = "Erro ao forçar: " + error.message);
       manageStatusEl.textContent = "Regra de aparição atualizada.";
       loadManageItems();
@@ -1706,8 +854,7 @@
       const { error } = await db.rpc("adm_delete_shop_item", { p_item_id: id });
       if (error) return (manageStatusEl.textContent = "Erro ao excluir: " + error.message);
       manageStatusEl.textContent = `"${name}" excluído.`;
-      loadManageItems();
-      loadItemsForGrant();
+      loadManageItems(); loadItemsForGrant();
     };
 
     window.forceReroll = async () => {
@@ -1723,13 +870,10 @@
     });
 
     (async () => {
+      applyCollapseState();
       const me = await guardAdmin();
       if (!me) return;
-      await Promise.allSettled([
-        loadUsers(),
-        loadItemsForGrant(),
-        loadManageItems()
-      ]);
+      await Promise.allSettled([loadUsers(), loadItemsForGrant(), loadManageItems()]);
     })();
   </script>
 </body>

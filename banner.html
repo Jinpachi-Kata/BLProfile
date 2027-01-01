@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLProfile — Criador de Banners</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .banner-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+    .item-manage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .grant-grid {
+      display: grid;
+      gap: 10px;
+    }
+    .grant-grid input,
+    .grant-grid select {
+      margin: 0;
+    }
+    .color-field {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+    .color-field input[type="color"] {
+      width: 42px;
+      height: 34px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    .color-field.is-null input[type="color"] {
+      opacity: 0.3;
+    }
+    .color-field.is-null span {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+    .null-color-btn {
+      margin-left: auto;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card, #111827);
+      color: #cbd5e1;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .null-color-btn.active {
+      border-color: #60a5fa;
+      background: rgba(96, 165, 250, 0.2);
+      color: #93c5fd;
+    }
+    .range-field {
+      display: grid;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+    .range-field input[type="range"] {
+      margin: 0;
+      width: 100%;
+    }
+  </style>
+</head>
+<body class="dashboard">
+  <header class="topbar">
+    <strong style="color: #60a5fa; font-size: 1.2rem;">BLProfile • Banners</strong>
+    <nav class="nav-links">
+      <a href="admin.html" class="btn-small">Voltar ao ADM</a>
+      <a href="loja.html" class="btn-small">Lojinha</a>
+      <button type="button" id="logout-btn" class="btn-small danger">Sair</button>
+    </nav>
+  </header>
+
+  <main class="banner-wrap">
+    <section class="section-card">
+      <h3>Criador de Banners (ADM)</h3>
+
+      <canvas id="banner-canvas" width="1200" height="360" style="width:100%; border-radius:12px; border:1px solid var(--border); display:block; margin-bottom:10px;"></canvas>
+
+      <div class="grant-grid">
+        <label for="banner-slug">Slug / Nome do banner (vira o arquivo)</label>
+        <input id="banner-slug" type="text" placeholder="ex: eclipse-egoist" />
+
+        <label for="banner-title">Texto principal</label>
+        <input id="banner-title" type="text" placeholder="ex: ECLIPSE" />
+
+        <div class="item-manage-grid">
+          <div class="color-field" data-color-field="c1">
+            <input id="banner-c1" type="color" value="#0f172a" />
+            <span>Cor 1</span>
+            <button type="button" class="null-color-btn" data-null-for="c1" title="Nulo">N</button>
+          </div>
+          <div class="color-field" data-color-field="c2">
+            <input id="banner-c2" type="color" value="#2563eb" />
+            <span>Cor 2</span>
+            <button type="button" class="null-color-btn" data-null-for="c2" title="Nulo">N</button>
+          </div>
+          <div class="color-field" data-color-field="c3">
+            <input id="banner-c3" type="color" value="#f59e0b" />
+            <span>Cor Camada 2</span>
+            <button type="button" class="null-color-btn" data-null-for="c3" title="Nulo">N</button>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input id="banner-file" type="file" style="flex:1; min-width:0;" />
+            <button type="button" id="clear-banner-file-btn" class="btn-small">Limpar</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="banner-fit">Ajuste da imagem importada</label>
+          <select id="banner-fit">
+            <option value="contain" selected>Encaixar sem cortar (contain)</option>
+            <option value="cover">Preencher cortando bordas (cover)</option>
+          </select>
+        </div>
+
+        <div class="item-manage-grid">
+          <div>
+            <label for="banner-style">Padrão 1 (base)</label>
+            <select id="banner-style">
+              <option value="diag">Gradiente Diagonal</option>
+              <option value="glow">Glow Central</option>
+              <option value="stripes">Listras Táticas (\\\\)</option>
+              <option value="stripes-rev">Listras Invertidas (////)</option>
+              <option value="chevrons">Chevrons (》》》)</option>
+              <option value="yen-rain">Chuva de ¥</option>
+              <option value="lightning">Raios (⚡)</option>
+              <option value="football">Futebol (⚽)</option>
+              <option value="ball-rush">Bola em Movimento (⚽→)</option>
+              <option value="shatter">Vidro Quebrado</option>
+              <option value="puzzle">Quebra-cabeça (🧩)</option>
+              <option value="puzzle-scatter">Quebra-cabeça Desmontado</option>
+              <option value="smile">Sorriso (Boca Dourada)</option>
+              <option value="numbers">Números</option>
+              <option value="smoke">Esfumaçado</option>
+              <option value="nebula">Nebulosa</option>
+              <option value="hatred">Ódio</option>
+              <option value="gravestones">Cemitério (Lápides)</option>
+              <option value="skull">Caveira</option>
+              <option value="ink-splat">Manchas de Tinta</option>
+              <option value="rose">Rosa com Vinhas</option>
+              <option value="eye">Olho (Pupila Vertical)</option>
+              <option value="black-hole">Buraco Negro / Singularidade</option>
+              <option value="hand">Mão Esticada</option>
+              <option value="sword">Espada Medieval</option>
+              <option value="gear">Engrenagem (Corte Inferior)</option>
+              <option value="photons">Fótons Acelerados</option>
+              <option value="scar">Cicatriz em Cruz + Olho</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="banner-style-2">Padrão 2 (mesclar por cima)</label>
+            <select id="banner-style-2">
+              <option value="none">Nenhum (só Padrão 1)</option>
+              <option value="diag">Gradiente Diagonal</option>
+              <option value="glow">Glow Central</option>
+              <option value="stripes">Listras Táticas (\\\\)</option>
+              <option value="stripes-rev">Listras Invertidas (////)</option>
+              <option value="chevrons">Chevrons (》》》)</option>
+              <option value="yen-rain">Chuva de ¥</option>
+              <option value="lightning">Raios (⚡)</option>
+              <option value="football">Futebol (⚽)</option>
+              <option value="ball-rush">Bola em Movimento (⚽→)</option>
+              <option value="shatter">Vidro Quebrado</option>
+              <option value="puzzle">Quebra-cabeça (🧩)</option>
+              <option value="puzzle-scatter">Quebra-cabeça Desmontado</option>
+              <option value="smile">Sorriso (Boca Dourada)</option>
+              <option value="numbers">Números</option>
+              <option value="smoke">Esfumaçado</option>
+              <option value="nebula">Nebulosa</option>
+              <option value="hatred">Ódio</option>
+              <option value="gravestones">Cemitério (Lápides)</option>
+              <option value="skull">Caveira</option>
+              <option value="ink-splat">Manchas de Tinta</option>
+              <option value="rose">Rosa com Vinhas</option>
+              <option value="eye">Olho (Pupila Vertical)</option>
+              <option value="black-hole">Buraco Negro / Singularidade</option>
+              <option value="hand">Mão Esticada</option>
+              <option value="sword">Espada Medieval</option>
+              <option value="gear">Engrenagem (Corte Inferior)</option>
+              <option value="photons">Fótons Acelerados</option>
+              <option value="scar">Cicatriz em Cruz + Olho</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="item-manage-grid">
+          <div class="range-field">
+            <span>Opacidade Padrão 1: <strong id="op1-val">35%</strong></span>
+            <input id="banner-op1" type="range" min="5" max="100" value="35" />
+          </div>
+          <div class="range-field">
+            <span>Opacidade Padrão 2: <strong id="op2-val">35%</strong></span>
+            <input id="banner-op2" type="range" min="5" max="100" value="35" />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="upload-banner-btn" class="btn-small primary">Subir no Storage</button>
+          <button type="button" id="download-banner-btn" class="btn-small">Baixar .webp</button>
+        </div>
+      </div>
+      <div id="banner-status" class="adm-msg"></div>
+    </section>
+
+    <section class="section-card">
+      <h3>Cadastrar Item na Lojinha</h3>
+      <form id="item-form">
+        <label for="item-name">Nome do item</label>
+        <input id="item-name" type="text" required placeholder="ex: eclipse-egoist" />
+
+        <label for="item-desc">Descrição</label>
+        <textarea id="item-desc" rows="2" placeholder="O que isso faz ou onde aparece..."></textarea>
+
+        <label for="item-price">Preço (¥)</label>
+        <input id="item-price" type="number" min="0" value="100" required />
+
+        <label for="item-category">Categoria</label>
+        <select id="item-category" required>
+          <option value="cosmetic" selected>Cosmético</option>
+          <option value="consumable">Consumível</option>
+          <option value="collectible">Colecionável</option>
+        </select>
+
+        <label for="item-rarity">Raridade</label>
+        <select id="item-rarity" required>
+          <option value="Comum">Comum (ilimitado)</option>
+          <option value="Raro">Raro (ilimitado)</option>
+          <option value="Épico">Épico (ilimitado)</option>
+          <option value="Lendário">Lendário (ilimitado)</option>
+          <option value="Limited">Limited (único)</option>
+          <option value="Egoist">Egoist (único)</option>
+          <option value="New Gen">New Gen (único)</option>
+          <option value="Word Class">Word Class (único)</option>
+        </select>
+
+        <div id="chance-wrap" style="display: none;">
+          <label for="item-chance">% de aparecer na loja (0.5 a 100 — Limitadas)</label>
+          <input id="item-chance" type="number" min="0.5" max="100" step="0.5" value="5" />
+        </div>
+
+        <div id="cosmetic-wrap">
+          <label for="item-slot">Slot do cosmético</label>
+          <select id="item-slot">
+            <option value="banner" selected>Banner</option>
+            <option value="title">Título</option>
+            <option value="frame">Moldura</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-small primary" style="width: 100%; padding: 11px;">
+          Adicionar à loja
+        </button>
+      </form>
+      <div id="item-status" class="adm-msg"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script>
+    const LIMITED_RARITIES = new Set(["Limited", "Egoist", "New Gen", "Word Class"]);
+    const FIXED_CHANCES = { "Comum": 80, "Raro": 45, "Épico": 25, "Lendário": 15 };
+
+    const bannerCanvas = document.getElementById("banner-canvas");
+    const bannerCtx = bannerCanvas?.getContext("2d");
+    const bannerSlugEl = document.getElementById("banner-slug");
+    const bannerTitleEl = document.getElementById("banner-title");
+    const bannerC1El = document.getElementById("banner-c1");
+    const bannerC2El = document.getElementById("banner-c2");
+    const bannerC3El = document.getElementById("banner-c3");
+    const bannerFitEl = document.getElementById("banner-fit");
+    const bannerStyleEl = document.getElementById("banner-style");
+    const bannerStyle2El = document.getElementById("banner-style-2");
+    const bannerOp1El = document.getElementById("banner-op1");
+    const bannerOp2El = document.getElementById("banner-op2");
+    const bannerStatusEl = document.getElementById("banner-status");
+
+    const itemForm = document.getElementById("item-form");
+    const itemNameEl = document.getElementById("item-name");
+    const categoryEl = document.getElementById("item-category");
+    const rarityEl = document.getElementById("item-rarity");
+    const chanceWrap = document.getElementById("chance-wrap");
+    const cosmeticWrap = document.getElementById("cosmetic-wrap");
+    const itemStatusEl = document.getElementById("item-status");
+    const bannerFileEl = document.getElementById("banner-file");
+    const clearBannerFileBtn = document.getElementById("clear-banner-file-btn");
+
+    const nullColors = { c1: false, c2: false, c3: false };
+    let importedBannerImg = null;
+    let importedBannerDims = null;
+    let importedObjectUrl = null;
+    let textMutations = 0;
+
+    function syncNullColorUI(key) {
+      const field = document.querySelector(`[data-color-field="${key}"]`);
+      const btn = document.querySelector(`[data-null-for="${key}"]`);
+      const isNull = Boolean(nullColors[key]);
+      field?.classList.toggle("is-null", isNull);
+      btn?.classList.toggle("active", isNull);
+    }
+
+    document.querySelectorAll("[data-null-for]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.nullFor;
+        nullColors[key] = !nullColors[key];
+        syncNullColorUI(key);
+        drawBannerPreview();
+      });
+    });
+
+    [
+      ["c1", bannerC1El],
+      ["c2", bannerC2El],
+      ["c3", bannerC3El]
+    ].forEach(([key, el]) => {
+      const clearNull = () => {
+        if (nullColors[key]) {
+          nullColors[key] = false;
+          syncNullColorUI(key);
+        }
+      };
+      el?.addEventListener("input", clearNull);
+      el?.addEventListener("change", clearNull);
+    });
+
+    function clearImportedBanner() {
+      if (importedObjectUrl) {
+        URL.revokeObjectURL(importedObjectUrl);
+        importedObjectUrl = null;
+      }
+      if (importedBannerImg && typeof importedBannerImg.close === "function") {
+        try { importedBannerImg.close(); } catch (_) {}
+      }
+      importedBannerImg = null;
+      importedBannerDims = null;
+      if (bannerFileEl) bannerFileEl.value = "";
+      drawBannerPreview();
+    }
+
+    bannerFileEl?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const isImage =
+        /^image\//i.test(file.type || "") ||
+        /\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name || "");
+
+      if (!isImage) {
+        if (bannerStatusEl) {
+          bannerStatusEl.textContent = `Arquivo não suportado: ${file.name || "desconhecido"}.`;
+        }
+        return;
+      }
+
+      if (importedObjectUrl) {
+        URL.revokeObjectURL(importedObjectUrl);
+        importedObjectUrl = null;
+      }
+      if (importedBannerImg && typeof importedBannerImg.close === "function") {
+        try { importedBannerImg.close(); } catch (_) {}
+      }
+
+      const finishLoad = (source, width, height) => {
+        importedBannerImg = source;
+        importedBannerDims = { width, height };
+        if (bannerSlugEl && !bannerSlugEl.value.trim()) {
+          bannerSlugEl.value = slugifyBanner(file.name.replace(/\.[^.]+$/, ""));
+        }
+        if (bannerStatusEl) {
+          bannerStatusEl.textContent = `Imagem "${file.name}" (${width}x${height}) carregada no preview.`;
+        }
+        drawBannerPreview();
+      };
+
+      if (typeof createImageBitmap === "function") {
+        try {
+          const bitmap = await createImageBitmap(file);
+          finishLoad(bitmap, bitmap.width, bitmap.height);
+          return;
+        } catch (_) {}
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => finishLoad(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+        img.onerror = () => {
+          if (bannerStatusEl) {
+            bannerStatusEl.textContent = `Falha ao decodificar "${file.name}" (${file.type || "sem MIME"}).`;
+          }
+        };
+        img.src = String(reader.result || "");
+      };
+      reader.onerror = () => {
+        if (bannerStatusEl) {
+          bannerStatusEl.textContent = `Sem permissão para ler "${file.name}".`;
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    clearBannerFileBtn?.addEventListener("click", () => {
+      clearImportedBanner();
+      if (bannerStatusEl) bannerStatusEl.textContent = "Imagem importada removida.";
+    });
+
+    function slugifyBanner(raw) {
+      return String(raw || "banner")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9-_]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "banner";
+    }
+
+    function seededRandom(seedStr) {
+      let h = 2166136261 >>> 0;
+      const s = String(seedStr || "seed");
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return () => {
+        h = (h + 0x6d2b79f5) >>> 0;
+        let t = Math.imul(h ^ (h >>> 15), 1 | h);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function createNoiseGrid(w, h, rand) {
+      const grid = new Float32Array(w * h);
+      for (let i = 0; i < grid.length; i++) grid[i] = rand();
+      return grid;
+    }
+
+    function sampleNoise(grid, gw, gh, x, y) {
+      const xi = Math.floor(x), yi = Math.floor(y);
+      const xf = x - xi, yf = y - yi;
+      const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+      const x0 = ((xi % gw) + gw) % gw, x1 = (x0 + 1) % gw;
+      const y0 = Math.max(0, Math.min(gh - 1, yi)), y1 = Math.max(0, Math.min(gh - 1, yi + 1));
+      const n00 = grid[y0 * gw + x0], n10 = grid[y0 * gw + x1];
+      const n01 = grid[y1 * gw + x0], n11 = grid[y1 * gw + x1];
+      return (n00 + (n10 - n00) * u) + ((n01 + (n11 - n01) * u) - (n00 + (n10 - n00) * u)) * v;
+    }
+
+    function fbm(grid, gw, gh, x, y, octaves = 4) {
+      let val = 0, amp = 0.5, freq = 1, norm = 0;
+      for (let o = 0; o < octaves; o++) {
+        val += sampleNoise(grid, gw, gh, x * freq, y * freq) * amp;
+        norm += amp; amp *= 0.52; freq *= 2.05;
+      }
+      return val / norm;
+    }
+
+    function hexToRgb(hex) {
+      const clean = String(hex || "#64748b").replace("#", "");
+      if (clean.length !== 6) return { r: 148, g: 163, b: 184 };
+      return {
+        r: parseInt(clean.slice(0, 2), 16),
+        g: parseInt(clean.slice(2, 4), 16),
+        b: parseInt(clean.slice(4, 6), 16)
+      };
+    }
+
+    function renderOrganicField(ctx, w, h, rand, anchor, mode, cMain, cAlt) {
+      const sw = 240, sh = 72;
+      const off = document.createElement("canvas");
+      off.width = sw; off.height = sh;
+      const octx = off.getContext("2d");
+      const img = octx.createImageData(sw, sh);
+      const data = img.data;
+      const gridA = createNoiseGrid(64, 32, rand);
+      const gridB = createNoiseGrid(64, 32, rand);
+      const rgb1 = hexToRgb(cMain), rgb2 = hexToRgb(cAlt || cMain);
+      const warpAmt = 1.6 + rand() * 1.4;
+      const angle = (rand() - 0.5) * 0.9;
+      const cosA = Math.cos(angle), sinA = Math.sin(angle);
+
+      for (let py = 0; py < sh; py++) {
+        const ny = py / sh;
+        for (let px = 0; px < sw; px++) {
+          const nx = px / sw;
+          const rx = nx * cosA - ny * sinA, ry = nx * sinA + ny * cosA;
+          const qx = fbm(gridA, 64, 32, rx * 4.2 + 1.7, ry * 5.4 + 3.1, 4);
+          const qy = fbm(gridB, 64, 32, rx * 4.8 + 8.3, ry * 4.2 + 2.4, 4);
+          const field = fbm(gridA, 64, 32, (rx + (qx - 0.5) * warpAmt) * 5.2, (ry + (qy - 0.5) * warpAmt) * 6.0, 4);
+          const ridge = 1 - Math.abs(fbm(gridB, 64, 32, (rx + qx * 0.7) * 7.5, (ry - qy * 0.7) * 9.0, 3) * 2 - 1);
+          const filaments = Math.pow(Math.max(0, ridge), 2.6);
+
+          let mask = 1;
+          if (anchor) {
+            const ax = anchor.x / w, ay = anchor.y / h;
+            const dx = ax - nx, dy = (ay - ny) * 1.45;
+            if (dx < -0.06) mask = 0;
+            else {
+              const trail = Math.max(0, 1 - Math.max(0, dx) / (ax + 0.28));
+              const spread = Math.exp(-(dy * dy) / (0.045 + Math.max(0, dx) * 0.42));
+              mask = Math.pow(trail, 0.75) * spread;
+            }
+          }
+
+          let alpha = 0, r = rgb1.r, g = rgb1.g, b = rgb1.b;
+          if (mode === "smoke") {
+            const density = Math.max(0, (field - 0.36) / 0.52);
+            alpha = Math.min(1, Math.pow(density, 1.35) * mask * 1.35);
+            const highlight = Math.pow(filaments, 1.4) * 0.45;
+            r = Math.min(255, rgb1.r + (235 - rgb1.r) * highlight);
+            g = Math.min(255, rgb1.g + (240 - rgb1.g) * highlight);
+            b = Math.min(255, rgb1.b + (248 - rgb1.b) * highlight);
+          } else {
+            const body = Math.max(0, (field - 0.31) / 0.55);
+            const mixT = Math.min(1, Math.max(0, qx * 1.25));
+            const coreGlow = filaments * 0.85;
+            alpha = Math.min(1, (Math.pow(body, 1.15) * 0.9 + coreGlow * 0.55) * mask * 1.25);
+            r = Math.min(255, rgb1.r * (1 - mixT) + rgb2.r * mixT + coreGlow * 120);
+            g = Math.min(255, rgb1.g * (1 - mixT) + rgb2.g * mixT + coreGlow * 110);
+            b = Math.min(255, rgb1.b * (1 - mixT) + rgb2.b * mixT + coreGlow * 145);
+          }
+
+          const idx = (py * sw + px) * 4;
+          data[idx] = r; data[idx + 1] = g; data[idx + 2] = b; data[idx + 3] = Math.round(alpha * 255);
+        }
+      }
+      octx.putImageData(img, 0, 0);
+
+      ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(off, 0, 0, w, h);
+      if (mode === "nebula") {
+        const stars = anchor ? 26 : 48;
+        for (let i = 0; i < stars; i++) {
+          const sx = anchor ? rand() * (anchor.x + 40) : rand() * w;
+          const sy = anchor ? anchor.y + (rand() - 0.5) * 180 : rand() * h;
+          ctx.globalAlpha = 0.45 + rand() * 0.55;
+          ctx.fillStyle = i % 5 === 0 ? "#fde68a" : "#ffffff";
+          ctx.shadowColor = i % 2 === 0 ? cMain : (cAlt || cMain); ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.arc(sx, sy, 1 + rand() * 3.1, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawSmoke(ctx, w, h, color, opacity, rand, anchor = null) {
+      ctx.save(); ctx.globalAlpha = Math.min(1, Math.max(0.2, opacity));
+      renderOrganicField(ctx, w, h, rand, anchor, "smoke", color, "#cbd5e1"); ctx.restore();
+    }
+
+    function drawNebula(ctx, w, h, color, secondaryColor, opacity, rand, anchor = null) {
+      ctx.save(); ctx.globalAlpha = Math.min(1, Math.max(0.25, opacity));
+      renderOrganicField(ctx, w, h, rand, anchor, "nebula", color, secondaryColor || color); ctx.restore();
+    }
+
+    function drawNumbersNebulaCombo(ctx, w, h, numColor, auraColor, opacity, rand) {
+      const alpha = Math.min(1, Math.max(0.35, opacity));
+      ctx.save();
+      const sw = 200, sh = 60;
+      const off = document.createElement("canvas"); off.width = sw; off.height = sh;
+      const octx = off.getContext("2d");
+      const img = octx.createImageData(sw, sh); const data = img.data;
+      const gridA = createNoiseGrid(48, 24, rand), gridB = createNoiseGrid(48, 24, rand);
+      const rgbAura = hexToRgb(auraColor);
+
+      for (let py = 0; py < sh; py++) {
+        const ny = py / sh;
+        for (let px = 0; px < sw; px++) {
+          const nx = px / sw;
+          const q = fbm(gridA, 48, 24, nx * 5.2, ny * 6.4, 3);
+          const n = fbm(gridB, 48, 24, nx * 8.5 + q * 2.2, ny * 9.0 - q * 1.9, 3);
+          const arcY = 0.52 - Math.sin(nx * Math.PI * 1.15 - 0.1) * 0.28 + (q - 0.5) * 0.24;
+          const dist = Math.abs(ny - arcY);
+          const band = Math.exp(-(dist * dist) / (0.045 + Math.sin(nx * Math.PI) * 0.04));
+          const shred = Math.max(0, (n - 0.34) / 0.58);
+          const a = Math.min(1, band * Math.pow(shred, 0.9) * 1.85);
+          const idx = (py * sw + px) * 4;
+          data[idx] = Math.min(255, rgbAura.r * 0.75 + shred * 85);
+          data[idx + 1] = Math.min(255, rgbAura.g * 0.75 + shred * 85);
+          data[idx + 2] = Math.min(255, rgbAura.b * 0.75 + shred * 95);
+          data[idx + 3] = Math.round(a * 255);
+        }
+      }
+      octx.putImageData(img, 0, 0);
+      ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = true; ctx.drawImage(off, 0, 0, w, h);
+
+      ctx.fillStyle = auraColor;
+      for (let i = 0; i < 95; i++) {
+        const t = rand(), x = t * w + (rand() - 0.5) * 110;
+        const arcY = h * (0.52 - Math.sin(t * Math.PI * 1.15 - 0.1) * 0.28);
+        const y = arcY + (rand() - 0.5) * 170, r = 1.5 + rand() * 7.5;
+        ctx.globalAlpha = alpha * (0.25 + rand() * 0.65);
+        ctx.beginPath(); ctx.ellipse(x, y, r * (1 + rand() * 1.4), r * 0.65, (rand() - 0.5) * 1.2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (let s = 0; s < 16; s++) {
+        const t = (s + 0.3) / 16, x = t * w + (rand() - 0.5) * 48;
+        const arcY = h * (0.52 - Math.sin(t * Math.PI * 1.15 - 0.1) * 0.28);
+        const y = arcY + (rand() - 0.5) * 110, len = 4 + Math.floor(rand() * 6);
+        let digits = ""; for (let d = 0; d < len; d++) digits += String(Math.floor(rand() * 10));
+        ctx.save(); ctx.translate(x, y); ctx.rotate((rand() - 0.5) * 0.55);
+        ctx.globalAlpha = Math.min(1, alpha * (0.72 + rand() * 0.28));
+        ctx.font = `900 ${Math.round(20 + rand() * 24)}px Georgia, "Times New Roman", serif`;
+        ctx.lineWidth = 4; ctx.strokeStyle = "rgba(9, 13, 22, 0.85)"; ctx.strokeText(digits, 0, 0);
+        ctx.fillStyle = numColor; ctx.fillText(digits, 0, 0); ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function drawPuzzlePiece(ctx, x, y, size, color, rotation = 0) {
+      const tab = size * 0.22;
+      ctx.save(); ctx.translate(x, y);
+      if (rotation) { ctx.translate(size * 0.5, size * 0.5); ctx.rotate(rotation); ctx.translate(-size * 0.5, -size * 0.5); }
+      ctx.fillStyle = color; ctx.strokeStyle = "rgba(0,0,0,0.42)"; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(size * 0.35, 0); ctx.arc(size * 0.5, 0, tab, Math.PI, 0, false);
+      ctx.lineTo(size, 0); ctx.lineTo(size, size * 0.35); ctx.arc(size, size * 0.5, tab, -Math.PI / 2, Math.PI / 2, false);
+      ctx.lineTo(size, size); ctx.lineTo(size * 0.65, size); ctx.arc(size * 0.5, size, tab, 0, Math.PI, true);
+      ctx.lineTo(0, size); ctx.lineTo(0, size * 0.65); ctx.arc(0, size * 0.5, tab, Math.PI / 2, -Math.PI / 2, true);
+      ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+
+    function drawFootballIcon(ctx, x, y, radius, color, spin = 0) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(spin);
+      ctx.fillStyle = "rgba(248,250,252,0.92)";
+      ctx.beginPath(); ctx.arc(0, 0, radius, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = Math.max(2.5, radius * 0.08);
+      ctx.beginPath(); ctx.arc(0, 0, radius, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) {
+        const ang = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+        const px = Math.cos(ang) * radius * 0.35, py = Math.sin(ang) * radius * 0.35;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill();
+      for (let i = 0; i < 5; i++) {
+        const ang = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+        ctx.beginPath(); ctx.moveTo(Math.cos(ang) * radius * 0.35, Math.sin(ang) * radius * 0.35);
+        ctx.lineTo(Math.cos(ang) * radius * 0.96, Math.sin(ang) * radius * 0.96); ctx.stroke();
+        const edgeAng = ang + Math.PI / 5;
+        ctx.beginPath(); ctx.arc(0, 0, radius * 0.78, edgeAng - 0.28, edgeAng + 0.28); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawBallRush(ctx, w, h, color, opacity, combo) {
+      const ballX = w * 0.45, ballY = h * 0.52, radius = 118;
+      ctx.save(); ctx.globalAlpha = Math.min(1, Math.max(0.25, opacity));
+      const trail = ctx.createLinearGradient(0, ballY, ballX + radius * 1.15, ballY);
+      trail.addColorStop(0, "rgba(255,255,255,0)"); trail.addColorStop(0.65, color); trail.addColorStop(1, "rgba(255,255,255,0.85)");
+      ctx.strokeStyle = trail; ctx.lineCap = "round";
+      for (let i = -3; i <= 3; i++) {
+        const yOff = i * 28, len = 340 - Math.abs(i) * 55;
+        ctx.lineWidth = i === 0 ? 14 : 7; ctx.globalAlpha = Math.min(1, opacity * (i === 0 ? 0.95 : 0.45));
+        ctx.beginPath(); ctx.moveTo(ballX - len, ballY + yOff); ctx.lineTo(ballX + radius * 0.85, ballY + yOff * 0.75); ctx.stroke();
+      }
+      if (combo.hasShatter) {
+        const impactX = ballX + radius * 0.95;
+        ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+        [
+          [[impactX + 18, ballY - 70], [impactX + 85, ballY - 110], [impactX + 58, ballY - 42]],
+          [[impactX + 35, ballY - 10], [impactX + 125, ballY - 26], [impactX + 92, ballY + 28]],
+          [[impactX + 12, ballY + 62], [impactX + 96, ballY + 108], [impactX + 42, ballY + 122]],
+          [[impactX - 24, ballY - 125], [impactX + 20, ballY - 155], [impactX + 12, ballY - 96]]
+        ].forEach((pts) => {
+          ctx.beginPath(); pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        });
+      }
+      if (combo.hasPuzzleScatter) {
+        const impactX = ballX + radius * 0.95;
+        [
+          [impactX + 24, ballY - 92, 54, 0.7], [impactX + 115, ballY - 42, 62, -0.5],
+          [impactX + 86, ballY + 56, 58, 1.1], [impactX + 175, ballY + 14, 48, -0.9],
+          [impactX - 18, ballY + 95, 52, 0.4]
+        ].forEach(([px, py, sz, rot]) => drawPuzzlePiece(ctx, px, py, sz, color, rot));
+      }
+      ctx.globalAlpha = Math.min(1, Math.max(0.75, opacity * 1.35));
+      drawFootballIcon(ctx, ballX, ballY, radius, color, 0.35); ctx.restore();
+    }
+
+    function drawShatter(ctx, w, h, color, opacity, rand, focusPoint = null) {
+      const cx = focusPoint ? focusPoint.x : w * 0.56, cy = focusPoint ? focusPoint.y : h * 0.5;
+      ctx.save(); ctx.globalAlpha = Math.min(1, Math.max(0.2, opacity));
+      const rayCount = 22, angles = [];
+      for (let i = 0; i < rayCount; i++) angles.push((i / rayCount) * Math.PI * 2 + (rand() - 0.5) * 0.16);
+      for (let i = 0; i < rayCount; i++) {
+        const a1 = angles[i], a2 = angles[(i + 1) % rayCount];
+        const rInner = focusPoint ? 115 + rand() * 30 : 12 + rand() * 45, rOuter = 240 + rand() * 680;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a1) * rInner, cy + Math.sin(a1) * rInner);
+        ctx.lineTo(cx + Math.cos(a1) * rOuter, cy + Math.sin(a1) * rOuter);
+        ctx.lineTo(cx + Math.cos(a2) * rOuter, cy + Math.sin(a2) * rOuter);
+        ctx.lineTo(cx + Math.cos(a2) * rInner, cy + Math.sin(a2) * rInner);
+        ctx.closePath();
+        ctx.fillStyle = i % 3 === 0 ? "rgba(255,255,255,0.14)" : i % 2 === 0 ? "rgba(255,255,255,0.05)" : "rgba(15,23,42,0.14)";
+        ctx.fill(); ctx.strokeStyle = i % 4 === 0 ? color : "rgba(255,255,255,0.88)";
+        ctx.lineWidth = i % 4 === 0 ? 4 : 2.2; ctx.stroke();
+      }
+      [145, 250, 390].forEach((ringR, idx) => {
+        ctx.beginPath();
+        for (let s = 0; s <= 14; s++) {
+          const ang = (s / 14) * Math.PI * 2, jitter = ringR + (rand() - 0.5) * 48;
+          const px = cx + Math.cos(ang) * jitter, py = cy + Math.sin(ang) * jitter;
+          if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = idx === 0 ? color : "rgba(255,255,255,0.75)";
+        ctx.lineWidth = idx === 0 ? 4.5 : 2; ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    function drawSmile(ctx, w, h, color, opacity, angryDrool = false) {
+      const cx = w * 0.5, cy = h * 0.52;
+      ctx.save(); ctx.globalAlpha = Math.min(1, Math.max(0.45, opacity));
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+
+      const goldGrad = ctx.createLinearGradient(0, cy - 90, 0, cy + 95);
+      goldGrad.addColorStop(0, "#fef08a");
+      goldGrad.addColorStop(0.5, "#f59e0b");
+      goldGrad.addColorStop(1, "#b45309");
+
+      ctx.fillStyle = "#2b1605";
+      ctx.strokeStyle = goldGrad;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(cx - 235, cy - 8);
+      ctx.quadraticCurveTo(cx - 110, cy - 42, cx, cy - 26);
+      ctx.quadraticCurveTo(cx + 110, cy - 42, cx + 235, cy - 8);
+      ctx.quadraticCurveTo(cx + 145, cy + 108, cx, cy + 114);
+      ctx.quadraticCurveTo(cx - 145, cy + 108, cx - 235, cy - 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.save();
+      ctx.clip();
+      const teethGrad = ctx.createLinearGradient(0, cy - 35, 0, cy + 88);
+      teethGrad.addColorStop(0, "#fffbeb");
+      teethGrad.addColorStop(0.65, "#fde68a");
+      teethGrad.addColorStop(1, "#d97706");
+      ctx.fillStyle = teethGrad;
+      ctx.fillRect(cx - 250, cy - 36, 500, 155);
+
+      ctx.strokeStyle = "rgba(120, 53, 15, 0.55)";
+      ctx.lineWidth = 3;
+      for (let x = cx - 195; x <= cx + 195; x += 39) {
+        ctx.beginPath(); ctx.moveTo(x, cy - 36); ctx.lineTo(x, cy + 118); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(cx - 245, cy + 38); ctx.lineTo(cx + 245, cy + 38); ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(cx - 255, cy - 6);
+      ctx.quadraticCurveTo(cx - 130, cy - 68, cx - 32, cy - 58);
+      ctx.quadraticCurveTo(cx, cy - 86, cx + 32, cy - 58);
+      ctx.quadraticCurveTo(cx + 130, cy - 68, cx + 255, cy - 6);
+      ctx.quadraticCurveTo(cx + 120, cy - 38, cx, cy - 22);
+      ctx.quadraticCurveTo(cx - 120, cy - 38, cx - 255, cy - 6);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(cx - 245, cy - 4);
+      ctx.quadraticCurveTo(cx - 130, cy + 126, cx, cy + 134);
+      ctx.quadraticCurveTo(cx + 130, cy + 126, cx + 245, cy - 4);
+      ctx.quadraticCurveTo(cx + 145, cy + 92, cx, cy + 98);
+      ctx.quadraticCurveTo(cx - 145, cy + 92, cx - 245, cy - 4);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 135, cy + 114);
+      ctx.quadraticCurveTo(cx, cy + 123, cx + 135, cy + 114);
+      ctx.stroke();
+
+      if (angryDrool) {
+        ctx.fillStyle = "rgba(250, 204, 21, 0.85)";
+        [[cx - 110, cy + 98, 8, 42], [cx + 88, cy + 94, 7, 36]].forEach(([dx, dy, r, len]) => {
+          ctx.beginPath(); ctx.moveTo(dx - r, dy); ctx.lineTo(dx, dy + len); ctx.lineTo(dx + r, dy); ctx.closePath(); ctx.fill();
+        });
+      }
+      ctx.restore();
+    }
+
+    function drawHatred(ctx, w, h, color, opacity, rand, stormMode = false) {
+      ctx.save(); ctx.globalAlpha = Math.min(1, Math.max(0.25, opacity));
+      const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, h * 0.2, w * 0.5, h * 0.5, w * 0.65);
+      vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "#dc2626");
+      ctx.fillStyle = vig; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = color; ctx.lineCap = "round";
+      for (let i = 0; i < 18; i++) {
+        let x = rand() * w, y = rand() < 0.5 ? 0 : h;
+        ctx.lineWidth = 2 + rand() * 4.5; ctx.beginPath(); ctx.moveTo(x, y);
+        for (let step = 0; step < 6; step++) {
+          x += (rand() - 0.5) * 140; y += (y < h * 0.5 ? 1 : -1) * (35 + rand() * 55); ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      if (stormMode) {
+        ctx.strokeStyle = "rgba(186,230,253,0.45)"; ctx.lineWidth = 2;
+        for (let r = 0; r < 95; r++) {
+          const rx = rand() * (w + 180), ry = rand() * h;
+          ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 42, ry + 58); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawGravestones(ctx, w, h, color, opacity, rand) {
+      ctx.save(); ctx.globalAlpha = Math.min(1, Math.max(0.3, opacity));
+      ctx.fillStyle = "rgba(9,13,22,0.75)";
+      ctx.beginPath(); ctx.moveTo(0, h); ctx.quadraticCurveTo(w * 0.5, h * 0.62, w, h * 0.78); ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+      for (let i = 0; i < 11; i++) {
+        const gx = 55 + i * (w / 11) + (rand() - 0.5) * 35, gw = 54 + rand() * 34, gh = 78 + rand() * 68;
+        const gy = h - gh * 0.55 - rand() * 36;
+        ctx.fillStyle = color; ctx.strokeStyle = "rgba(0,0,0,0.5)"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(gx, gy + gh); ctx.lineTo(gx, gy + gw * 0.5);
+        ctx.arc(gx + gw * 0.5, gy + gw * 0.5, gw * 0.5, Math.PI, 0, false); ctx.lineTo(gx + gw, gy + gh); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "rgba(15,23,42,0.65)"; ctx.lineWidth = 4;
+        const cx = gx + gw * 0.5, cy = gy + gw * 0.55;
+        ctx.beginPath(); ctx.moveTo(cx, cy - 16); ctx.lineTo(cx, cy + 16); ctx.moveTo(cx - 10, cy - 4); ctx.lineTo(cx + 10, cy - 4); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawSkull(ctx, w, h, color, opacity, rand) {
+      const cx = w * 0.34, cy = h * 0.48;
+      ctx.save(); ctx.globalAlpha = Math.min(1, Math.max(0.45, opacity));
+      ctx.translate(cx, cy); ctx.rotate(-0.14);
+      const aura = ctx.createRadialGradient(0, 0, 20, 0, 0, 175);
+      aura.addColorStop(0, color); aura.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(0, 0, 175, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(248, 250, 252, 0.92)"; ctx.shadowColor = color; ctx.shadowBlur = 24;
+      ctx.beginPath(); ctx.moveTo(-98, -28); ctx.bezierCurveTo(-102, -118, 86, -124, 94, -22);
+      ctx.lineTo(74, 48); ctx.lineTo(48, 98); ctx.lineTo(-44, 102); ctx.lineTo(-76, 54); ctx.closePath(); ctx.fill();
+      ctx.shadowBlur = 0; ctx.fillStyle = "#070b14";
+      ctx.beginPath(); ctx.ellipse(-36, -20, 27, 22, -0.22, 0, Math.PI * 2); ctx.ellipse(34, -18, 27, 22, 0.22, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(-16, 40); ctx.lineTo(15, 40); ctx.closePath(); ctx.fill();
+      for (let x = -42; x <= 36; x += 15) ctx.fillRect(x, 66, 9, 26 + (rand ? rand() * 14 : 6));
+      ctx.restore();
+    }
+
+    function drawSkullNebulaCombo(ctx, w, h, mainColor, altColor, opacity, rand) {
+      const skullX = w * 0.28, skullY = h * 0.45, alpha = Math.min(1, Math.max(0.35, opacity));
+      ctx.save(); renderOrganicField(ctx, w, h, rand, null, "nebula", mainColor, altColor);
+      [
+        { y0: h * 0.14, cp1x: w * 0.45, cp1y: -h * 0.28, cp2x: w * 0.85, cp2y: h * 0.05, x1: w * 1.08, y1: h * 0.28, lw: 42 },
+        { y0: h * 0.36, cp1x: w * 0.56, cp1y: h * 0.05, cp2x: w * 0.95, cp2y: h * 0.25, x1: w * 1.06, y1: h * 0.65, lw: 30 },
+        { y0: h * 0.66, cp1x: w * 0.42, cp1y: h * 1.12, cp2x: w * 0.88, cp2y: h * 0.98, x1: w * 1.05, y1: h * 0.44, lw: 36 },
+        { y0: h * 0.86, cp1x: w * 0.24, cp1y: h * 1.22, cp2x: w * 0.72, cp2y: h * 0.85, x1: w * 0.96, y1: h * 0.12, lw: 22 }
+      ].forEach((r, idx) => {
+        ctx.save(); ctx.globalAlpha = alpha * (0.48 + idx * 0.12);
+        ctx.strokeStyle = idx % 2 === 0 ? "rgba(248, 250, 252, 0.9)" : altColor;
+        ctx.shadowColor = mainColor; ctx.shadowBlur = 26; ctx.lineCap = "round"; ctx.lineWidth = r.lw;
+        ctx.beginPath(); ctx.moveTo(skullX - 80, r.y0); ctx.bezierCurveTo(r.cp1x, r.cp1y, r.cp2x, r.cp2y, r.x1, r.y1); ctx.stroke();
+        ctx.globalAlpha = alpha * 0.75; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = Math.max(4, r.lw * 0.22);
+        ctx.beginPath(); ctx.moveTo(skullX - 40, r.y0 + 10); ctx.bezierCurveTo(r.cp1x + 25, r.cp1y - 12, r.cp2x - 15, r.cp2y + 14, r.x1, r.y1 - 8); ctx.stroke();
+        ctx.restore();
+      });
+      ctx.save(); ctx.globalAlpha = Math.min(1, alpha * 1.15);
+      const tailGrad = ctx.createLinearGradient(skullX - 110, skullY, w * 0.82, skullY - 40);
+      tailGrad.addColorStop(0, "rgba(255,255,255,0.96)"); tailGrad.addColorStop(0.45, altColor); tailGrad.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = tailGrad;
+      ctx.beginPath(); ctx.moveTo(skullX - 95, skullY - 95); ctx.quadraticCurveTo(w * 0.62, -40, w * 0.98, h * 0.16);
+      ctx.lineTo(w * 0.78, h * 0.42); ctx.quadraticCurveTo(skullX + 160, skullY + 95, skullX - 45, skullY + 115); ctx.closePath(); ctx.fill();
+      drawSkull(ctx, w, h, mainColor, 1, rand); ctx.restore(); ctx.restore();
+    }
+
+    function drawInkSplat(ctx, w, h, color, opacity, rand) {
+      ctx.save(); ctx.fillStyle = color;
+      for (let i = 0; i < 14; i++) {
+        const cx = rand() * w, cy = rand() * h, r = 26 + rand() * 64;
+        ctx.globalAlpha = Math.min(1, opacity * (0.45 + rand() * 0.55));
+        ctx.beginPath();
+        for (let s = 0; s < 20; s++) {
+          const ang = (s / 20) * Math.PI * 2, dist = s % 2 === 0 ? r * (0.7 + rand() * 0.65) : r * (0.3 + rand() * 0.25);
+          const px = cx + Math.cos(ang) * dist, py = cy + Math.sin(ang) * dist;
+          if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.fill();
+        for (let d = 0; d < 5; d++) {
+          const ang = rand() * Math.PI * 2, dist = r * (1.2 + rand() * 0.9);
+          ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * dist, cy + Math.sin(ang) * dist, 4 + rand() * 11, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawRoseWithVines(ctx, w, h, color, opacity, rand) {
+      const rx = w * (0.28 + rand() * 0.44);
+      const ry = h * (0.34 + rand() * 0.34);
+      const scale = 0.85 + rand() * 0.25;
+
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, Math.max(0.45, opacity));
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      const edges = [
+        { x: -30, y: h * (0.15 + rand() * 0.7) },
+        { x: w + 30, y: h * (0.15 + rand() * 0.7) },
+        { x: w * (0.15 + rand() * 0.7), y: -30 },
+        { x: w * (0.15 + rand() * 0.7), y: h + 30 },
+        { x: -25, y: h * 0.88 },
+        { x: w + 25, y: h * 0.16 }
+      ];
+
+      edges.forEach((edge) => {
+        const pts = [{ x: edge.x, y: edge.y }];
+        const steps = 6;
+        for (let i = 1; i < steps; i++) {
+          const t = i / steps;
+          const wobble = (rand() - 0.5) * 95 * Math.sin(t * Math.PI);
+          const bx = edge.x + (rx - edge.x) * t;
+          const by = edge.y + (ry - edge.y) * t;
+          const ang = Math.atan2(ry - edge.y, rx - edge.x) + Math.PI / 2;
+          pts.push({ x: bx + Math.cos(ang) * wobble, y: by + Math.sin(ang) * wobble });
+        }
+        pts.push({ x: rx, y: ry + 26 * scale });
+
+        ctx.lineWidth = 5.5 * scale;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const mx = (pts[i].x + pts[i + 1].x) * 0.5;
+          const my = (pts[i].y + pts[i + 1].y) * 0.5;
+          ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+        }
+        ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+        ctx.stroke();
+
+        for (let i = 1; i < pts.length - 1; i++) {
+          const p = pts[i];
+          const prev = pts[i - 1];
+          const segAng = Math.atan2(p.y - prev.y, p.x - prev.x);
+          const side = rand() < 0.5 ? -1 : 1;
+
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x + Math.cos(segAng + side * 1.05) * 15, p.y + Math.sin(segAng + side * 1.05) * 15);
+          ctx.lineTo(p.x + Math.cos(segAng + 0.35) * 7, p.y + Math.sin(segAng + 0.35) * 7);
+          ctx.closePath();
+          ctx.fill();
+
+          if (i % 2 === 1) {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(segAng + side * 0.65);
+            ctx.globalAlpha = Math.min(1, opacity * 0.78);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(24, -14, 46, 0);
+            ctx.quadraticCurveTo(24, 14, 0, 0);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+      });
+
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.scale(scale, scale);
+
+      [-0.75, -0.25, 0.25, 0.75].forEach((ang, idx) => {
+        ctx.save();
+        ctx.translate(0, 28);
+        ctx.rotate(ang);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(10, 26, 0, 48 - (idx % 2) * 8);
+        ctx.quadraticCurveTo(-10, 26, 0, 0);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      ctx.strokeStyle = "rgba(9, 13, 22, 0.55)";
+      ctx.lineWidth = 2.5;
+      [-1, 1].forEach((dir) => {
+        ctx.beginPath();
+        ctx.moveTo(dir * 10, 28);
+        ctx.bezierCurveTo(dir * 86, 26, dir * 96, -42, dir * 44, -74);
+        ctx.bezierCurveTo(dir * 62, -26, dir * 48, 12, dir * 6, 28);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      ctx.beginPath();
+      ctx.moveTo(-48, 26);
+      ctx.bezierCurveTo(-56, -45, -32, -88, 0, -92);
+      ctx.bezierCurveTo(34, -88, 56, -45, 48, 26);
+      ctx.quadraticCurveTo(0, 38, -48, 26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-24, 20);
+      ctx.bezierCurveTo(-28, -28, -8, -68, 14, -76);
+      ctx.moveTo(22, 20);
+      ctx.bezierCurveTo(26, -24, 12, -56, -6, -64);
+      ctx.stroke();
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function drawEye(ctx, w, h, color, opacity, cx = w * 0.5, cy = h * 0.5, rx = 250, ry = 115) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, Math.max(0.35, opacity));
+
+      ctx.fillStyle = "rgba(241, 245, 249, 0.92)";
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(cx - rx, cy);
+      ctx.quadraticCurveTo(cx, cy - ry * 1.45, cx + rx, cy);
+      ctx.quadraticCurveTo(cx, cy + ry * 1.45, cx - rx, cy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      const irisGrad = ctx.createRadialGradient(cx, cy, 12, cx, cy, ry * 0.85);
+      irisGrad.addColorStop(0, "#090d16");
+      irisGrad.addColorStop(0.55, color);
+      irisGrad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = irisGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, ry * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#05070d";
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, ry * 0.19, ry * 0.68, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.beginPath();
+      ctx.ellipse(cx - ry * 0.25, cy - ry * 0.25, 16, 9, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawBlackHole(ctx, w, h, color, opacity) {
+      const cx = w * 0.52, cy = h * 0.52;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, Math.max(0.4, opacity));
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.22);
+      const disk = ctx.createRadialGradient(0, 0, 58, 0, 0, 390);
+      disk.addColorStop(0, "rgba(0,0,0,0)");
+      disk.addColorStop(0.22, "#ffffff");
+      disk.addColorStop(0.42, color);
+      disk.addColorStop(0.75, "rgba(245,158,11,0.45)");
+      disk.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = disk;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 420, 96, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 28;
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.arc(0, 0, 94, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#03050a";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 86, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawHand(ctx, w, h, color, opacity) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, Math.max(0.35, opacity));
+      ctx.fillStyle = color;
+      ctx.strokeStyle = "rgba(9,13,22,0.75)";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+
+      ctx.beginPath();
+      ctx.moveTo(-20, h * 0.43);
+      ctx.lineTo(w * 0.34, h * 0.46);
+      ctx.lineTo(w * 0.34, h * 0.68);
+      ctx.lineTo(-20, h * 0.72);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      ctx.beginPath();
+      ctx.roundRect(w * 0.32, h * 0.42, 130, 110, 26);
+      ctx.fill(); ctx.stroke();
+
+      const fingers = [
+        { y: h * 0.45, len: 145, w: 22, ang: -0.06 },
+        { y: h * 0.52, len: 168, w: 24, ang: 0 },
+        { y: h * 0.60, len: 156, w: 23, ang: 0.05 },
+        { y: h * 0.68, len: 125, w: 21, ang: 0.12 }
+      ];
+      fingers.forEach((f) => {
+        ctx.save(); ctx.translate(w * 0.43, f.y); ctx.rotate(f.ang);
+        ctx.beginPath(); ctx.roundRect(0, -f.w * 0.5, f.len, f.w, f.w * 0.5);
+        ctx.fill(); ctx.stroke(); ctx.restore();
+      });
+
+      ctx.save(); ctx.translate(w * 0.39, h * 0.44); ctx.rotate(-0.65);
+      ctx.beginPath(); ctx.roundRect(0, -14, 92, 26, 13);
+      ctx.fill(); ctx.stroke(); ctx.restore();
+      ctx.restore();
+    }
+
+    function drawSword(ctx, w, h, color, opacity, titleText = "") {
+      const midY = h * 0.5;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, Math.max(0.45, opacity));
+
+      ctx.fillStyle = "#78350f";
+      ctx.strokeStyle = "rgba(0,0,0,0.65)";
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.roundRect(45, midY - 16, 145, 32, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(42, midY, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.roundRect(182, midY - 88, 30, 176, 8); ctx.fill(); ctx.stroke();
+
+      const bladeGrad = ctx.createLinearGradient(212, midY - 36, 212, midY + 36);
+      bladeGrad.addColorStop(0, "#f8fafc");
+      bladeGrad.addColorStop(0.5, "#cbd5e1");
+      bladeGrad.addColorStop(1, "#64748b");
+      ctx.fillStyle = bladeGrad;
+      ctx.beginPath();
+      ctx.moveTo(212, midY - 34);
+      ctx.lineTo(w - 175, midY - 30);
+      ctx.lineTo(w - 42, midY);
+      ctx.lineTo(w - 175, midY + 30);
+      ctx.lineTo(212, midY + 34);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      ctx.strokeStyle = "rgba(15,23,42,0.45)";
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(226, midY); ctx.lineTo(w - 185, midY); ctx.stroke();
+
+      if (titleText) {
+        ctx.save();
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "900 30px Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(titleText.toUpperCase(), (235 + (w - 190)) * 0.5, midY + 1);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function drawGear(ctx, w, h, color, opacity) {
+      const cx = w * 0.5, cy = h + 135;
+      const rOuter = 270, rInner = 215, teeth = 18;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, Math.max(0.35, opacity));
+      ctx.fillStyle = color;
+      ctx.strokeStyle = "rgba(9,13,22,0.65)";
+      ctx.lineWidth = 4;
+
+      ctx.beginPath();
+      for (let i = 0; i < teeth; i++) {
+        const a0 = (i / teeth) * Math.PI * 2;
+        const a1 = a0 + (Math.PI / teeth) * 0.55;
+        const a2 = a0 + (Math.PI / teeth) * 0.85;
+        const a3 = a0 + (Math.PI / teeth) * 1.4;
+        const p0x = cx + Math.cos(a0) * rInner, p0y = cy + Math.sin(a0) * rInner;
+        if (i === 0) ctx.moveTo(p0x, p0y); else ctx.lineTo(p0x, p0y);
+        ctx.lineTo(cx + Math.cos(a1) * rOuter, cy + Math.sin(a1) * rOuter);
+        ctx.lineTo(cx + Math.cos(a2) * rOuter, cy + Math.sin(a2) * rOuter);
+        ctx.lineTo(cx + Math.cos(a3) * rInner, cy + Math.sin(a3) * rInner);
+      }
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath(); ctx.arc(cx, cy, 110, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPhotons(ctx, w, h, color, opacity, rand) {
+      const cx = w * 0.52, cy = h * 0.5;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, Math.max(0.35, opacity));
+      ctx.lineCap = "round";
+      for (let i = 0; i < 64; i++) {
+        const ang = rand() * Math.PI * 2;
+        const rStart = 28 + rand() * 110;
+        const rEnd = rStart + 180 + rand() * 520;
+        const grad = ctx.createLinearGradient(
+          cx + Math.cos(ang) * rStart, cy + Math.sin(ang) * rStart,
+          cx + Math.cos(ang) * rEnd, cy + Math.sin(ang) * rEnd
+        );
+        grad.addColorStop(0, "rgba(255,255,255,0)");
+        grad.addColorStop(0.55, color);
+        grad.addColorStop(1, "#ffffff");
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2 + rand() * 7;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * rStart, cy + Math.sin(ang) * rStart);
+        ctx.lineTo(cx + Math.cos(ang) * rEnd, cy + Math.sin(ang) * rEnd);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawScar(ctx, w, h, color, opacity) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, Math.max(0.5, opacity));
+
+      drawEye(ctx, w, h, color, 0.95, w * 0.12, h * 0.24, 86, 44);
+
+      const cx = w * 0.58;
+      const cy = h * 0.52;
+
+      const drawScarStroke = (x1, y1, x2, y2, width, jaggedAmp) => {
+        const steps = 14;
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        ctx.strokeStyle = "rgba(5, 7, 13, 0.85)";
+        ctx.lineWidth = width + 8;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        for (let i = 1; i < steps; i++) {
+          const t = i / steps;
+          const off = Math.sin(i * 2.7) * jaggedAmp;
+          ctx.lineTo(x1 + dx * t + nx * off, y1 + dy * t + ny * off);
+        }
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.strokeStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = width;
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(255, 241, 242, 0.65)";
+        ctx.lineWidth = Math.max(2, width * 0.22);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(9, 13, 22, 0.75)";
+        ctx.lineWidth = 2.5;
+        for (let i = 2; i < steps - 1; i += 2) {
+          const t = i / steps;
+          const px = x1 + dx * t;
+          const py = y1 + dy * t;
+          ctx.beginPath();
+          ctx.moveTo(px - nx * (width * 0.75), py - ny * (width * 0.75));
+          ctx.lineTo(px + nx * (width * 0.75), py + ny * (width * 0.75));
+          ctx.stroke();
+        }
+        ctx.restore();
+      };
+
+      drawScarStroke(cx - 390, cy - 155, cx + 410, cy + 165, 24, 14);
+      drawScarStroke(cx + 120, cy - 185, cx - 95, cy + 185, 13, 11);
+
+      ctx.restore();
+    }
+
+    function drawPatternLayer(style, color, opacity, seedBase, combo = {}) {
+      if (!style || style === "none" || !color || !bannerCtx) return;
+      const w = bannerCanvas.width, h = bannerCanvas.height;
+      const rand = seededRandom(`${seedBase}|${style}|${color}`);
+      bannerCtx.save(); bannerCtx.globalAlpha = Math.min(1, Math.max(0.05, opacity));
+
+      if (style === "diag") {
+        const grad = bannerCtx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, "transparent"); grad.addColorStop(1, color);
+        bannerCtx.fillStyle = grad; bannerCtx.fillRect(0, 0, w, h);
+      } else if (style === "glow") {
+        const rad = bannerCtx.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, w * 0.55);
+        rad.addColorStop(0, color); rad.addColorStop(1, "rgba(0,0,0,0)");
+        bannerCtx.fillStyle = rad; bannerCtx.fillRect(0, 0, w, h);
+      } else if (style === "stripes") {
+        bannerCtx.strokeStyle = color; bannerCtx.lineWidth = 18;
+        for (let x = -h; x < w + h; x += 64) { bannerCtx.beginPath(); bannerCtx.moveTo(x, 0); bannerCtx.lineTo(x + h, h); bannerCtx.stroke(); }
+      } else if (style === "stripes-rev") {
+        bannerCtx.strokeStyle = color; bannerCtx.lineWidth = 18;
+        for (let x = 0; x < w + h; x += 64) { bannerCtx.beginPath(); bannerCtx.moveTo(x, 0); bannerCtx.lineTo(x - h, h); bannerCtx.stroke(); }
+      } else if (style === "chevrons") {
+        bannerCtx.strokeStyle = color; bannerCtx.lineWidth = 14; bannerCtx.lineCap = "round"; bannerCtx.lineJoin = "round";
+        for (let x = -80; x < w + 160; x += 110) {
+          bannerCtx.beginPath(); bannerCtx.moveTo(x - 65, -20); bannerCtx.lineTo(x + 35, h * 0.5); bannerCtx.lineTo(x - 65, h + 20); bannerCtx.stroke();
+        }
+      } else if (style === "yen-rain") {
+        bannerCtx.fillStyle = color; bannerCtx.textAlign = "center"; bannerCtx.textBaseline = "middle";
+        for (let i = 0; i < 38; i++) {
+          bannerCtx.save(); bannerCtx.translate(rand() * w, rand() * h); bannerCtx.rotate((rand() - 0.5) * 0.7);
+          bannerCtx.globalAlpha = bannerCtx.globalAlpha * (0.45 + rand() * 0.55);
+          bannerCtx.font = `900 ${Math.round(28 + rand() * 58)}px system-ui, sans-serif`;
+          bannerCtx.fillText("¥", 0, 0); bannerCtx.restore();
+        }
+      } else if (style === "lightning") {
+        const bolts = [
+          [[140, 0], [210, 115], [165, 130], [250, 260], [210, 275], [295, 360]],
+          [[540, 0], [485, 100], [535, 125], [450, 240], [495, 260], [430, 360]],
+          [[860, 0], [935, 110], [885, 138], [980, 255], [930, 275], [1025, 360]]
+        ];
+        if (combo.hasHatred) { bannerCtx.fillStyle = "rgba(15,23,42,0.42)"; bannerCtx.fillRect(0, 0, w, 95); }
+        bannerCtx.strokeStyle = color; bannerCtx.shadowColor = color; bannerCtx.shadowBlur = combo.hasHatred ? 32 : 22;
+        bannerCtx.lineCap = "round"; bannerCtx.lineJoin = "round";
+        bolts.forEach((pts, idx) => {
+          bannerCtx.lineWidth = combo.hasHatred ? 14 : (idx === 1 ? 6 : 10);
+          bannerCtx.beginPath();
+          pts.forEach(([px, py], i) => {
+            const jx = px + (rand() - 0.5) * (combo.hasHatred ? 44 : 24);
+            if (i === 0) bannerCtx.moveTo(jx, py); else bannerCtx.lineTo(jx, py);
+          });
+          bannerCtx.stroke();
+        });
+      } else if (style === "football") {
+        for (let y = 30; y < h + 60; y += 120) {
+          for (let x = 20; x < w + 60; x += 120) {
+            drawFootballIcon(bannerCtx, x + (Math.floor(y / 120) % 2) * 60, y, 24 + rand() * 14, color, (rand() - 0.5) * 0.6);
+          }
+        }
+      } else if (style === "ball-rush") drawBallRush(bannerCtx, w, h, color, opacity, combo);
+      else if (style === "shatter") drawShatter(bannerCtx, w, h, color, opacity, rand, combo.hasBallRush ? { x: w * 0.56, y: h * 0.52 } : null);
+      else if (style === "puzzle") {
+        for (let y = -16; y < h + 96; y += 96) {
+          for (let x = -16; x < w + 96; x += 96) {
+            if (rand() < 0.18) continue;
+            drawPuzzlePiece(bannerCtx, x, y, 96, color);
+          }
+        }
+      } else if (style === "puzzle-scatter") {
+        for (let i = 0; i < 26; i++) {
+          const size = 62 + rand() * 56;
+          drawPuzzlePiece(bannerCtx, -size * 0.4 + rand() * (w + size * 0.4), -size * 0.4 + rand() * (h + size * 0.4), size, color, (rand() - 0.5) * Math.PI * 1.4);
+        }
+      } else if (style === "smile") drawSmile(bannerCtx, w, h, color, opacity, combo.hasHatred);
+      else if (style === "numbers") {
+        bannerCtx.fillStyle = color; bannerCtx.textAlign = "center"; bannerCtx.textBaseline = "middle";
+        for (let i = 0; i < 65; i++) {
+          bannerCtx.save(); bannerCtx.translate(rand() * w, rand() * h); bannerCtx.rotate((rand() - 0.5) * 0.5);
+          bannerCtx.globalAlpha = bannerCtx.globalAlpha * (0.35 + rand() * 0.65);
+          bannerCtx.font = `800 ${Math.round(18 + rand() * 44)}px monospace`;
+          bannerCtx.fillText(String(Math.floor(rand() * 100)), 0, 0); bannerCtx.restore();
+        }
+      } else if (style === "smoke") drawSmoke(bannerCtx, w, h, color, opacity, rand, combo.hasSkull ? { x: w * 0.34, y: h * 0.48 } : null);
+      else if (style === "nebula") drawNebula(bannerCtx, w, h, color, combo.secondaryColor || color, opacity, rand, combo.hasSkull ? { x: w * 0.34, y: h * 0.48 } : null);
+      else if (style === "hatred") drawHatred(bannerCtx, w, h, color, opacity, rand, combo.hasLightning);
+      else if (style === "gravestones") drawGravestones(bannerCtx, w, h, color, opacity, rand);
+      else if (style === "skull") drawSkull(bannerCtx, w, h, color, opacity, rand);
+      else if (style === "ink-splat") drawInkSplat(bannerCtx, w, h, color, opacity, rand);
+      else if (style === "rose") drawRoseWithVines(bannerCtx, w, h, color, opacity, rand);
+      else if (style === "eye") drawEye(bannerCtx, w, h, color, opacity);
+      else if (style === "black-hole") drawBlackHole(bannerCtx, w, h, color, opacity);
+      else if (style === "hand") drawHand(bannerCtx, w, h, color, opacity);
+      else if (style === "sword") drawSword(bannerCtx, w, h, color, opacity, combo.titleText || "");
+      else if (style === "gear") drawGear(bannerCtx, w, h, color, opacity);
+      else if (style === "photons") drawPhotons(bannerCtx, w, h, color, opacity, rand);
+      else if (style === "scar") drawScar(bannerCtx, w, h, color, opacity);
+
+      bannerCtx.restore();
+    }
+
+    function drawBannerPreview() {
+      if (!bannerCanvas || !bannerCtx) return;
+      try {
+        const w = bannerCanvas.width, h = bannerCanvas.height;
+        const c1 = nullColors.c1 ? null : (bannerC1El?.value || "#0f172a");
+        const c2 = nullColors.c2 ? null : (bannerC2El?.value || "#2563eb");
+        const c3 = nullColors.c3 ? null : (bannerC3El?.value || "#f59e0b");
+        const fitMode = bannerFitEl?.value || "contain";
+        const style1 = bannerStyleEl?.value || "diag", style2 = bannerStyle2El?.value || "none";
+        const op1 = (Number(bannerOp1El?.value) || 35) / 100, op2 = (Number(bannerOp2El?.value) || 35) / 100;
+        const title = (bannerTitleEl?.value || "").trim();
+
+        document.getElementById("op1-val").textContent = `${Math.round(op1 * 100)}%`;
+        document.getElementById("op2-val").textContent = `${Math.round(op2 * 100)}%`;
+
+        const seedBase = `m=${textMutations}|${c1 || "null"}|${c2 || "null"}|${c3 || "null"}`;
+        const rand = seededRandom(seedBase + "|combo");
+        const styles = new Set([style1, style2]);
+        const combo = {
+          hasBallRush: styles.has("ball-rush"), hasShatter: styles.has("shatter"), hasPuzzleScatter: styles.has("puzzle-scatter"),
+          hasHatred: styles.has("hatred"), hasSmile: styles.has("smile"), hasLightning: styles.has("lightning"),
+          hasSkull: styles.has("skull"), hasSmoke: styles.has("smoke"), hasNebula: styles.has("nebula"),
+          hasNumbers: styles.has("numbers"), hasSword: styles.has("sword"), secondaryColor: c2 || c3, titleText: title
+        };
+
+        bannerCtx.save(); bannerCtx.clearRect(0, 0, w, h);
+
+        if (c1) {
+          const baseGrad = bannerCtx.createLinearGradient(0, 0, w, h);
+          baseGrad.addColorStop(0, c1); baseGrad.addColorStop(1, "#090d16");
+          bannerCtx.fillStyle = baseGrad; bannerCtx.fillRect(0, 0, w, h);
+        }
+
+        if (importedBannerImg && importedBannerDims) {
+          const imgRatio = importedBannerDims.width / importedBannerDims.height;
+          const canvasRatio = w / h;
+          let drawW = w, drawH = h, dx = 0, dy = 0;
+
+          if (fitMode === "contain") {
+            if (imgRatio > canvasRatio) {
+              drawH = w / imgRatio;
+              dy = (h - drawH) * 0.5;
+            } else {
+              drawW = h * imgRatio;
+              dx = (w - drawW) * 0.5;
+            }
+          } else {
+            if (imgRatio > canvasRatio) {
+              drawW = h * imgRatio;
+              dx = (w - drawW) * 0.5;
+            } else {
+              drawH = w / imgRatio;
+              dy = (h - drawH) * 0.5;
+            }
+          }
+          bannerCtx.drawImage(importedBannerImg, dx, dy, drawW, drawH);
+        }
+
+        let firstStyle = style1, firstColor = c2, firstOp = op1;
+        let secondStyle = style2, secondColor = c3, secondOp = op2;
+        if (combo.hasBallRush && (combo.hasShatter || combo.hasPuzzleScatter) && style2 === "ball-rush") {
+          firstStyle = style2; firstColor = c3; firstOp = op2; secondStyle = style1; secondColor = c2; secondOp = op1;
+        }
+        if (combo.hasSkull && (combo.hasSmoke || combo.hasNebula) && c2 && c3) {
+          drawSkullNebulaCombo(bannerCtx, w, h, style1 === "skull" ? c2 : c3, style1 === "nebula" || style1 === "smoke" ? c2 : c3, Math.max(op1, op2), rand);
+        } else if (combo.hasNumbers && combo.hasNebula && c2 && c3) {
+          drawNumbersNebulaCombo(bannerCtx, w, h, style1 === "numbers" ? c2 : c3, style1 === "nebula" ? c2 : c3, Math.max(op1, op2), rand);
+        } else {
+          if (firstColor) drawPatternLayer(firstStyle, firstColor, firstOp, seedBase + "|1", combo);
+          if (secondColor) drawPatternLayer(secondStyle, secondColor, secondOp, seedBase + "|2", combo);
+        }
+
+        if (title && !combo.hasSword) {
+          bannerCtx.globalAlpha = 0.94; bannerCtx.shadowColor = "rgba(0,0,0,0.65)"; bannerCtx.shadowBlur = 12;
+          bannerCtx.fillStyle = "#ffffff"; bannerCtx.font = "800 64px system-ui, sans-serif";
+          bannerCtx.textAlign = "right"; bannerCtx.textBaseline = "bottom";
+          bannerCtx.fillText(title.toUpperCase(), w - 48, h - 36);
+        }
+        bannerCtx.restore();
+      } catch (err) {
+        if (bannerStatusEl) bannerStatusEl.textContent = "Erro no preview: " + err.message;
+      }
+    }
+
+    [bannerSlugEl, bannerTitleEl].forEach((el) => el?.addEventListener("input", () => { textMutations += 1; drawBannerPreview(); }));
+    [bannerC1El, bannerC2El, bannerC3El, bannerFitEl, bannerStyleEl, bannerStyle2El, bannerOp1El, bannerOp2El].forEach((el) => {
+      el?.addEventListener("input", drawBannerPreview);
+      el?.addEventListener("change", drawBannerPreview);
+    });
+    drawBannerPreview();
+
+    function exportBannerBlob(callback) {
+      if (!bannerCanvas) return callback(null);
+      if (typeof bannerCanvas.toBlob === "function") {
+        bannerCanvas.toBlob((blob) => blob ? callback(blob) : fallbackDataUrlBlob(callback), "image/webp", 0.9);
+      } else fallbackDataUrlBlob(callback);
+    }
+
+    function fallbackDataUrlBlob(callback) {
+      try { fetch(bannerCanvas.toDataURL("image/png")).then((r) => r.blob()).then(callback).catch(() => callback(null)); }
+      catch { callback(null); }
+    }
+
+    document.getElementById("download-banner-btn")?.addEventListener("click", () => {
+      const slug = slugifyBanner(bannerSlugEl?.value || bannerTitleEl?.value);
+      exportBannerBlob((blob) => {
+        if (!blob) return (bannerStatusEl.textContent = "Falha ao exportar banner.");
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `${slug}.${blob.type.includes("png") ? "png" : "webp"}`;
+        a.click(); URL.revokeObjectURL(url);
+      });
+    });
+
+    document.getElementById("upload-banner-btn")?.addEventListener("click", () => {
+      const slug = slugifyBanner(bannerSlugEl?.value || bannerTitleEl?.value);
+      bannerStatusEl.textContent = "Gerando e enviando...";
+      exportBannerBlob(async (blob) => {
+        if (!blob) return (bannerStatusEl.textContent = "Falha ao exportar imagem.");
+        const isPng = blob.type.includes("png");
+        const path = `banners/${slug}.${isPng ? "png" : "webp"}`;
+        const { error } = await db.storage.from("profile-media").upload(path, blob, {
+          contentType: isPng ? "image/png" : "image/webp", upsert: true
+        });
+        if (error) return (bannerStatusEl.textContent = "Erro no upload: " + error.message);
+        if (itemNameEl && !itemNameEl.value.trim()) itemNameEl.value = slug;
+        bannerStatusEl.textContent = `Enviado para profile-media/${path}. Preencha preço/raridade abaixo e adicione à loja.`;
+      });
+    });
+
+    categoryEl.addEventListener("change", () => {
+      cosmeticWrap.style.display = categoryEl.value === "cosmetic" ? "block" : "none";
+    });
+
+    rarityEl.addEventListener("change", () => {
+      chanceWrap.style.display = LIMITED_RARITIES.has(rarityEl.value) ? "block" : "none";
+    });
+
+    itemForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = itemNameEl.value.trim();
+      const description = document.getElementById("item-desc").value.trim() || null;
+      const price = Number(document.getElementById("item-price").value);
+      const category = categoryEl.value;
+      const rarity = rarityEl.value;
+      const cosmetic_slot = category === "cosmetic" ? document.getElementById("item-slot").value : null;
+      const isLimited = LIMITED_RARITIES.has(rarity);
+      const rawChance = isLimited ? Number(document.getElementById("item-chance").value || 5) : FIXED_CHANCES[rarity];
+      const drop_chance = Math.min(100, Math.max(0.5, rawChance));
+
+      const { error } = await db.from("shop_items").insert({
+        name, description, price, category, rarity, cosmetic_slot, drop_chance, available: true
+      });
+      if (error) return (itemStatusEl.textContent = "Erro ao criar item: " + error.message);
+
+      itemStatusEl.textContent = `Item "${name}" (${rarity} • ${drop_chance}%) adicionado.`;
+      itemForm.reset();
+      categoryEl.value = "cosmetic";
+      document.getElementById("item-slot").value = "banner";
+      chanceWrap.style.display = "none";
+      cosmeticWrap.style.display = "block";
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await db.auth.signOut();
+      window.location.href = "index.html";
+    });
+
+    (async () => {
+      const { data: sessionData } = await db.auth.getSession();
+      if (!sessionData?.session) return (window.location.href = "index.html");
+      const { data: me, error } = await db.from("profiles").select("role").eq("id", sessionData.session.user.id).single();
+      if (error || me?.role !== "admin") {
+        alert("Acesso negado: você não é ADM.");
+        window.location.href = "perfil.html";
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -397,6 +397,10 @@
       else if (ownedByOther) btnLabel = "Esgotado (Único)";
       else if (cantAfford) btnLabel = "Sem ¥";
 
+      const xpHint = item.category !== "consumable" && Number(item.price) > 0
+        ? `<small style="color:#93c5fd;display:block;margin-top:4px;">+${Number(item.price)} XP na compra</small>`
+        : "";
+
       return `
         <article class="item-card">
           <div>
@@ -407,6 +411,7 @@
             </div>
             <h4>${escapeHtml(item.name)}</h4>
             <p>${escapeHtml(item.description || "Sem descrição.")}</p>
+            ${xpHint}
           </div>
           <div class="item-footer">
             <span class="item-price">${item.price} ¥</span>
@@ -464,7 +469,7 @@
 
       const { data: items, error } = await db
         .from("shop_items")
-        .select("id, name, description, price, category, rarity, cosmetic_slot, drop_chance, available");
+        .select("id, name, description, price, category, rarity, cosmetic_slot, drop_chance, available, xp_reward");
 
       if (error) {
         catalogAvailEl.innerHTML = `<p class="empty-msg">Erro: ${escapeHtml(error.message)}</p>`;
@@ -502,6 +507,11 @@
       const isUnique = UNIQUE_RARITIES.has(it.rarity);
       const owners = isUnique ? [...(ownersByItem[it.id] || [])] : [];
       const typeLabel = formatItemType(it);
+      const xpNote = it.category === "consumable"
+        ? ` • +${Number(it.xp_reward || 0)} XP ao usar`
+        : Number(it.price) > 0
+          ? ` • +${Number(it.price)} XP na compra`
+          : "";
 
       return `
         <article class="catalog-card">
@@ -510,7 +520,7 @@
             <strong>${escapeHtml(it.name)}</strong>
             <div>
               <span class="catalog-type-pill">${escapeHtml(typeLabel)}</span>
-              <span style="font-size:0.78rem; opacity:0.8; margin-left:4px;">• ${escapeHtml(it.rarity || "Comum")}</span>
+              <span style="font-size:0.78rem; opacity:0.8; margin-left:4px;">• ${escapeHtml(it.rarity || "Comum")}${escapeHtml(xpNote)}</span>
             </div>
           </div>
           <div class="catalog-meta">
@@ -629,7 +639,22 @@
       const row = Array.isArray(data) ? data[0] : data;
       currentBalance = row?.new_balance ?? currentBalance;
       balanceEl.textContent = currentBalance + " ¥";
-      statusEl.textContent = `Comprou "${itemName}"! Agora você tem ${row?.new_quantity ?? 1}x no inventário.`;
+
+      const boughtItem = itemsById.get(itemId);
+      let xpMsg = "";
+      if (boughtItem && boughtItem.category !== "consumable" && Number(boughtItem.price) > 0) {
+        const xpGain = Math.floor(Number(boughtItem.price));
+        const { data: xpRes, error: xpErr } = await db.rpc("apply_xp_rollover", {
+          p_user_id: currentUserId,
+          p_xp_gain: xpGain
+        });
+        if (!xpErr) {
+          const xr = Array.isArray(xpRes) ? xpRes[0] : xpRes;
+          xpMsg = ` (+${xpGain} XP • LV ${xr?.new_level ?? "?"})`;
+        }
+      }
+
+      statusEl.textContent = `Comprou "${itemName}"!${xpMsg} Agora você tem ${row?.new_quantity ?? 1}x no inventário.`;
 
       await loadUniqueOwners();
       renderSlots();
