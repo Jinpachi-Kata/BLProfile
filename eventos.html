@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLProfile — Eventos</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .events-wrap { max-width: 960px; margin: 22px auto; padding: 0 16px 40px; display: grid; gap: 16px; }
+    .events-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .event-card { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: grid; gap: 12px; }
+    .event-card.finished { border-color: #22c55e; }
+    .event-card.cancelled { border-color: #ef4444; opacity: 0.85; }
+    .event-top-row { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .event-top-actions { display: flex; gap: 6px; align-items: center; position: relative; flex-shrink: 0; }
+    .event-more-btn { padding: 4px 10px; font-weight: 800; letter-spacing: 1px; line-height: 1.2; }
+    .event-more-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 210px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      display: grid;
+      gap: 6px;
+      z-index: 25;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+    .event-more-menu button { width: 100%; text-align: left; }
+    .event-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 0.85rem; color: var(--muted); }
+    .rewards-list { display: flex; gap: 8px; flex-wrap: wrap; }
+    .reward-pill { background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 5px 11px; font-size: 0.82rem; color: #93c5fd; font-weight: 600; }
+    .winner-banner { background: rgba(34, 197, 94, 0.14); border: 1px solid #22c55e; border-radius: 12px; padding: 12px 14px; color: #dcfce7; }
+    .cancelled-banner { background: rgba(239, 68, 68, 0.14); border: 1px solid #ef4444; border-radius: 12px; padding: 12px 14px; color: #fecaca; }
+    .reward-builder { display: grid; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .reward-row { display: grid; grid-template-columns: 140px 1fr auto; gap: 8px; align-items: center; }
+    @media (max-width: 600px) { .reward-row { grid-template-columns: 1fr; } }
+    .vote-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .vote-row select { margin: 0; flex: 1; min-width: 210px; }
+    .audit-box { background: var(--bg); border: 1px dashed var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; }
+  </style>
+</head>
+<body class="dashboard">
+  <header class="topbar">
+    <strong style="color: #60a5fa; font-size: 1.2rem;">BLProfile • Eventos</strong>
+    <nav class="nav-links">
+      <a href="perfil.html" class="btn-small">Meu Perfil</a>
+      <a href="usuario.html" class="btn-small">Jogadores</a>
+      <a href="loja.html" class="btn-small primary">Lojinha</a>
+      <a href="eventos.html" class="btn-small primary">Eventos</a>
+      <a href="admin.html" id="adm-link" class="btn-small" style="display: none;">Painel ADM</a>
+      <button type="button" id="logout-btn" class="btn-small danger">Sair</button>
+    </nav>
+  </header>
+
+  <main class="events-wrap">
+    <div class="events-head">
+      <div>
+        <h2 style="margin: 0;">Eventos</h2>
+        <small style="color: var(--muted);">Concursos com votação secreta e premiação automática.</small>
+      </div>
+      <button type="button" id="new-event-btn" class="btn-small primary" style="display: none;">+ Novo Evento</button>
+    </div>
+
+    <section class="section-card" id="create-event-panel" style="display: none; border-color: #2563eb;">
+      <h3>Criar Novo Evento</h3>
+      <form id="create-event-form" style="display: grid; gap: 10px;">
+        <label for="ev-title">Título</label>
+        <input id="ev-title" type="text" required placeholder="ex: Melhor Atacante da Semana" />
+
+        <label for="ev-desc">Descrição</label>
+        <textarea id="ev-desc" rows="2" placeholder="Regras ou contexto do concurso..."></textarea>
+
+        <label for="ev-type">Tipo de evento</label>
+        <select id="ev-type" required>
+          <option value="contest_vote">Concurso (votação)</option>
+        </select>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;">
+          <div>
+            <label for="ev-start">Horário de início</label>
+            <input id="ev-start" type="datetime-local" required />
+          </div>
+          <div>
+            <label for="ev-end">Horário de fim</label>
+            <input id="ev-end" type="datetime-local" required />
+          </div>
+        </div>
+
+        <label>Recompensas do vencedor</label>
+        <div id="rewards-builder" class="reward-builder"></div>
+        <button type="button" id="add-reward-btn" class="btn-small" style="width: fit-content;">+ Adicionar recompensa</button>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px;">
+          <button type="submit" class="btn-small primary" style="padding: 10px 16px;">Lançar Evento</button>
+          <button type="button" id="cancel-event-btn" class="btn-small danger">Cancelar</button>
+        </div>
+        <div id="create-event-status" class="adm-msg"></div>
+      </form>
+    </section>
+
+    <section id="events-list" style="display: grid; gap: 12px;">
+      <p class="empty-msg">Carregando eventos...</p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script>
+    const eventsListEl = document.getElementById("events-list");
+    const createPanelEl = document.getElementById("create-event-panel");
+    const rewardsBuilderEl = document.getElementById("rewards-builder");
+    const createStatusEl = document.getElementById("create-event-status");
+
+    let meProfile = null;
+    let allUsers = [];
+    let allShopItems = [];
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function addRewardRow(type = "yen", value = 500, itemId = "", qty = 1) {
+      const row = document.createElement("div");
+      row.className = "reward-row";
+      const itemOptions = allShopItems.map((it) => `<option value="${it.id}" ${it.id === itemId ? "selected" : ""}>${escapeHtml(it.name)}</option>`).join("");
+
+      const renderValueField = (t) => {
+        if (t === "item") {
+          return `<div style="display:flex; gap:6px;"><select class="rw-item" style="margin:0; flex:1;">${itemOptions}</select><input type="number" class="rw-qty" min="1" value="${qty}" style="width:76px; margin:0;" /></div>`;
+        }
+        return `<input type="number" class="rw-amount" min="1" value="${value}" placeholder="${t === "yen" ? "Quantidade em ¥" : "Quantidade de XP"}" style="margin:0;" />`;
+      };
+
+      row.innerHTML = `
+        <select class="rw-type" style="margin:0;">
+          <option value="yen" ${type === "yen" ? "selected" : ""}>Dinheiro (¥)</option>
+          <option value="xp" ${type === "xp" ? "selected" : ""}>XP</option>
+          <option value="item" ${type === "item" ? "selected" : ""}>Item da loja</option>
+        </select>
+        <div class="rw-value-wrap">${renderValueField(type)}</div>
+        <button type="button" class="btn-small danger rw-remove">Remover</button>
+      `;
+
+      const typeSel = row.querySelector(".rw-type");
+      const valWrap = row.querySelector(".rw-value-wrap");
+      typeSel.addEventListener("change", () => { valWrap.innerHTML = renderValueField(typeSel.value); });
+      row.querySelector(".rw-remove").addEventListener("click", () => {
+        if (rewardsBuilderEl.children.length > 1) row.remove();
+      });
+      rewardsBuilderEl.appendChild(row);
+    }
+
+    function collectRewards() {
+      const rewards = [];
+      rewardsBuilderEl.querySelectorAll(".reward-row").forEach((row) => {
+        const type = row.querySelector(".rw-type").value;
+        if (type === "item") {
+          const item_id = row.querySelector(".rw-item")?.value;
+          const quantity = Math.max(1, Math.floor(Number(row.querySelector(".rw-qty")?.value) || 1));
+          if (item_id) rewards.push({ type: "item", item_id, quantity });
+        } else {
+          const amount = Math.max(1, Math.floor(Number(row.querySelector(".rw-amount")?.value) || 0));
+          if (amount > 0) rewards.push({ type, amount });
+        }
+      });
+      return rewards;
+    }
+
+    function formatRewardPill(rw) {
+      if (rw.type === "yen") return `¥ ${Number(rw.amount || 0).toLocaleString("pt-BR")}`;
+      if (rw.type === "xp") return `+${Number(rw.amount || 0)} XP`;
+      if (rw.type === "item") {
+        const it = allShopItems.find((x) => x.id === rw.item_id);
+        return `${rw.quantity || 1}x ${it ? it.name : "Item"}`;
+      }
+      return "Recompensa";
+    }
+
+    function formatRemaining(endsAt) {
+      const diff = new Date(endsAt).getTime() - Date.now();
+      if (diff <= 0) return "Tempo esgotado";
+      const mins = Math.floor(diff / 60000);
+      const hrs = Math.floor(mins / 60);
+      const remMins = mins % 60;
+      return hrs > 0 ? `${hrs}h ${remMins}m restantes` : `${remMins}m restantes`;
+    }
+
+    function closeAllEventMenus() {
+      document.querySelectorAll(".event-more-menu").forEach((m) => (m.style.display = "none"));
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".event-top-actions")) closeAllEventMenus();
+    });
+
+    async function loadEvents() {
+      const { data: events, error } = await db.from("events").select("*").order("created_at", { ascending: false });
+      if (error) return (eventsListEl.innerHTML = `<p class="empty-msg">Erro ao carregar eventos: ${error.message}</p>`);
+      if (!events?.length) return (eventsListEl.innerHTML = `<p class="empty-msg">Nenhum evento ativo ou recente.</p>`);
+
+      const isAdmin = meProfile?.role === "admin";
+      const userMap = Object.fromEntries(allUsers.map((u) => [u.id, u.username]));
+
+      const cards = await Promise.all(events.map(async (ev) => {
+        let currentEv = ev;
+        if (ev.status === "active" && new Date(ev.ends_at) <= new Date()) {
+          const { data: fin } = await db.rpc("finalize_event_if_ready", { p_event_id: ev.id });
+          const row = Array.isArray(fin) ? fin[0] : fin;
+          if (row?.status === "finished") {
+            currentEv = { ...ev, status: "finished", winner_id: row.winner_id, winner_votes: row.winner_votes };
+          }
+        }
+
+        const isFinished = currentEv.status === "finished";
+        const isCancelled = currentEv.status === "cancelled";
+        const isActive = currentEv.status === "active";
+
+        const statusLabel = isFinished ? "Encerrado" : isCancelled ? "Cancelado" : "Em andamento";
+        const cardClass = isFinished ? "finished" : isCancelled ? "cancelled" : "";
+        const rewardsHtml = (currentEv.rewards || []).map((r) => `<span class="reward-pill">${escapeHtml(formatRewardPill(r))}</span>`).join("");
+        const winnerName = currentEv.winner_id ? `@${userMap[currentEv.winner_id] || "jogador"}` : "Sem votos";
+
+        const candidateOptions = allUsers
+          .filter((u) => u.id !== meProfile?.id)
+          .map((u) => `<option value="${u.id}">@${escapeHtml(u.username)}</option>`)
+          .join("");
+
+        const safeTitleArg = escapeHtml(currentEv.title).replace(/'/g, "\\'");
+
+        const adminMenuHtml = isAdmin ? `
+          <button type="button" class="btn-small event-more-btn" onclick="toggleEventMenu('${currentEv.id}')" aria-label="Gerenciar evento">...</button>
+          <div id="menu-${currentEv.id}" class="event-more-menu" style="display:none;">
+            ${isActive ? `
+              <button type="button" class="btn-small primary" onclick="endEventNow('${currentEv.id}')">Encerrar imediatamente</button>
+              <button type="button" class="btn-small danger" onclick="cancelEvent('${currentEv.id}')">Cancelar evento</button>
+            ` : ""}
+            <button type="button" class="btn-small" onclick="toggleAudit('${currentEv.id}')">Ver votos (ADM)</button>
+            <button type="button" class="btn-small danger" onclick="deleteEventRecord('${currentEv.id}', '${safeTitleArg}')">Excluir registro</button>
+          </div>
+        ` : "";
+
+        return `
+          <article class="event-card ${cardClass}" id="ev-${currentEv.id}">
+            <div class="event-top-row">
+              <h3 style="margin:0;">${escapeHtml(currentEv.title)}</h3>
+              <div class="event-top-actions">
+                <span class="item-tag">${statusLabel}</span>
+                ${adminMenuHtml}
+              </div>
+            </div>
+            <p style="margin:0; color:var(--text);">${escapeHtml(currentEv.description)}</p>
+            <div class="event-meta">
+              <span>Concurso (votação)</span>
+              <span>•</span>
+              <span>${isActive ? formatRemaining(currentEv.ends_at) : statusLabel}</span>
+            </div>
+            <div class="rewards-list">${rewardsHtml || `<span class="empty-msg">Sem recompensas</span>`}</div>
+
+            ${isFinished ? `
+              <div class="winner-banner">
+                <strong>🏆 Vencedor: ${escapeHtml(winnerName)}</strong> (${currentEv.winner_votes || 0} voto(s)) — recompensas enviadas automaticamente.
+              </div>
+            ` : isCancelled ? `
+              <div class="cancelled-banner">
+                <strong>Evento cancelado pelo ADM.</strong> Nenhuma recompensa foi distribuída.
+              </div>
+            ` : `
+              <div class="vote-row">
+                <select id="vote-select-${currentEv.id}">
+                  <option value="">Escolha um jogador para votar...</option>
+                  ${candidateOptions}
+                </select>
+                <button type="button" class="btn-small primary" onclick="confirmVote('${currentEv.id}')">Confirmar</button>
+              </div>
+              <div id="vote-msg-${currentEv.id}" class="adm-msg"></div>
+            `}
+
+            ${isAdmin ? `<div id="audit-${currentEv.id}" class="audit-box" style="display:none;"></div>` : ""}
+          </article>
+        `;
+      }));
+
+      eventsListEl.innerHTML = cards.join("");
+    }
+
+    window.toggleEventMenu = (eventId) => {
+      const target = document.getElementById(`menu-${eventId}`);
+      if (!target) return;
+      const opening = target.style.display === "none";
+      closeAllEventMenus();
+      if (opening) target.style.display = "grid";
+    };
+
+    window.endEventNow = async (eventId) => {
+      closeAllEventMenus();
+      if (!confirm("Encerrar este evento agora, apurar os votos e entregar as recompensas ao vencedor?")) return;
+      const { error } = await db.rpc("adm_end_event_now", { p_event_id: eventId });
+      if (error) return alert("Erro ao encerrar evento: " + error.message);
+      await loadEvents();
+    };
+
+    window.cancelEvent = async (eventId) => {
+      closeAllEventMenus();
+      if (!confirm("Cancelar este evento? Nenhuma recompensa será paga.")) return;
+      const { error } = await db.rpc("adm_cancel_event", { p_event_id: eventId });
+      if (error) return alert("Erro ao cancelar evento: " + error.message);
+      await loadEvents();
+    };
+
+    window.deleteEventRecord = async (eventId, title) => {
+      closeAllEventMenus();
+      if (!confirm(`Apagar permanentemente o registro do evento "${title}" e os votos associados?`)) return;
+      const { error } = await db.rpc("adm_delete_event", { p_event_id: eventId });
+      if (error) return alert("Erro ao excluir evento: " + error.message);
+      await loadEvents();
+    };
+
+    window.confirmVote = async (eventId) => {
+      const sel = document.getElementById(`vote-select-${eventId}`);
+      const msgEl = document.getElementById(`vote-msg-${eventId}`);
+      const candidateId = sel?.value;
+      if (!candidateId) return (msgEl.textContent = "Selecione um usuário antes de confirmar.");
+      if (candidateId === meProfile?.id) return (msgEl.textContent = "Você não pode votar em si mesmo.");
+
+      msgEl.textContent = "Registrando voto secreto...";
+      const { error } = await db.rpc("cast_event_vote", { p_event_id: eventId, p_candidate_id: candidateId });
+      if (error) return (msgEl.textContent = "Erro: " + error.message);
+
+      msgEl.textContent = "Voto confirmado!";
+      await loadEvents();
+    };
+
+    window.toggleAudit = async (eventId) => {
+      closeAllEventMenus();
+      const box = document.getElementById(`audit-${eventId}`);
+      if (!box) return;
+      if (box.style.display !== "none") return (box.style.display = "none");
+
+      box.style.display = "block";
+      box.textContent = "Carregando auditoria...";
+      const { data, error } = await db.rpc("adm_get_event_votes", { p_event_id: eventId });
+      if (error) return (box.textContent = "Erro: " + error.message);
+      if (!data?.length) return (box.textContent = "Nenhum voto registrado ainda.");
+
+      box.innerHTML = data.map((row) => `<div><strong>@${escapeHtml(row.voter_username)}</strong> → @${escapeHtml(row.candidate_username)}</div>`).join("");
+    };
+
+    document.getElementById("new-event-btn").addEventListener("click", () => {
+      const now = new Date();
+      const plus2h = new Date(now.getTime() + 2 * 3600 * 1000);
+      const toLocal = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      if (!document.getElementById("ev-start").value) document.getElementById("ev-start").value = toLocal(now);
+      if (!document.getElementById("ev-end").value) document.getElementById("ev-end").value = toLocal(plus2h);
+      createPanelEl.style.display = createPanelEl.style.display === "none" ? "block" : "none";
+    });
+    document.getElementById("cancel-event-btn").addEventListener("click", () => (createPanelEl.style.display = "none"));
+    document.getElementById("add-reward-btn").addEventListener("click", () => addRewardRow("xp", 100));
+
+    document.getElementById("create-event-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("ev-title").value.trim();
+      const description = document.getElementById("ev-desc").value.trim();
+      const startsAt = new Date(document.getElementById("ev-start").value).toISOString();
+      const endsAt = new Date(document.getElementById("ev-end").value).toISOString();
+      const rewards = collectRewards();
+
+      createStatusEl.textContent = "Lançando evento...";
+      const { error } = await db.rpc("adm_create_event", {
+        p_title: title,
+        p_description: description,
+        p_starts_at: startsAt,
+        p_ends_at: endsAt,
+        p_rewards: rewards
+      });
+      if (error) return (createStatusEl.textContent = "Erro ao criar evento: " + error.message);
+
+      createStatusEl.textContent = "Evento lançado!";
+      e.target.reset();
+      createPanelEl.style.display = "none";
+      await loadEvents();
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await db.auth.signOut();
+      window.location.href = "index.html";
+    });
+
+    (async () => {
+      const { data: sessionData } = await db.auth.getSession();
+      if (!sessionData?.session) return (window.location.href = "index.html");
+
+      const { data: me } = await db.from("profiles").select("id, username, role").eq("id", sessionData.session.user.id).single();
+      meProfile = me;
+
+      if (me?.role === "admin") {
+        document.getElementById("adm-link").style.display = "inline-block";
+        document.getElementById("new-event-btn").style.display = "inline-block";
+      }
+
+      const [{ data: users }, { data: items }] = await Promise.all([
+        db.from("profiles").select("id, username").order("username", { ascending: true }),
+        db.from("shop_items").select("id, name").order("name", { ascending: true })
+      ]);
+      allUsers = users || [];
+      allShopItems = items || [];
+
+      addRewardRow("yen", 500);
+      await loadEvents();
+    })();
+  </script>
+</body>
+</html>
